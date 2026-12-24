@@ -1,0 +1,53 @@
+{
+  "naijavox": {
+    "files": {
+      "README.md": {
+        "blobId": "76a7aec1cd82b607b5b4009eedecbb7f7ca75c24",
+        "rfilename": "README.md",
+        "size": 17430
+      },
+      "config.json": {
+        "blobId": "7dae54dcf2b7441005ddc35756071e3899b05e9b",
+        "rfilename": "config.json",
+        "size": 1225
+      },
+      "generation_config.json": {
+        "blobId": "83c0143653f573939612e8c6e28d68f6e1eca026",
+        "rfilename": "generation_config.json",
+        "size": 203
+      },
+      "model.safetensors": {
+        "blobId": "d402b58a57022e2b6c2a82c79e7da4b420a0fa18",
+        "lfs": {
+          "pointerSize": 135,
+          "sha256": "7d026e7088605bf2cfa35c8e00985ab4284f6a02ef29e80c2d2465556a6309f7",
+          "size": 3087136096
+        },
+        "rfilename": "model.safetensors",
+        "size": 3087136096
+      },
+      "preprocessor_config.json": {
+        "blobId": "931c77a740890c46365c7ae0c9d350ba3cca908f",
+        "rfilename": "preprocessor_config.json",
+        "size": 340
+      },
+      "processor_config.json": {
+        "blobId": "22755f693c72f1a96070a4fa82465ca007d5ab91",
+        "rfilename": "processor_config.json",
+        "size": 410
+      },
+      "tokenizer.json": {
+        "blobId": "30aa56235b1e59abfd56522389c9a0b8b219114c",
+        "rfilename": "tokenizer.json",
+        "size": 3931010
+      },
+      "tokenizer_config.json": {
+        "blobId": "539cee294546d951e1f9ab6ba75cdfecb6040bb3",
+        "rfilename": "tokenizer_config.json",
+        "size": 2069
+      }
+    },
+    "repo": "Axiveri/NaijaVox-2.0",
+    "revision": "22b94de94e59419cc9d6e25e6eaeceb1f1c42d00"
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "large-v3": {
+    "eos": 50257,
+    "first": [
+      220,
+      50257
+    ],
+    "full_frames": 1500,
+    "layers": 32,
+    "max_positions": 448,
+    "prompts": {
+      "en": [
+        50258,
+        50259,
+        50360,
+        50364
+      ],
+      "ha": [
+        50258,
+        50354,
+        50360,
+        50364
+      ],
+      "yo": [
+        50258,
+        50325,
+        50360,
+        50364
+      ]
+    },
+    "repo": "openai/whisper-large-v3",
+    "revision": "06f233fe06e710322aca913c1bc4249a0d71fce1",
+    "suppress_count": 1690,
+    "suppress_sha256": "840e1a39967d1753281d26f081f7db27fe734cc63efd789826e43d434eaca71e",
+    "vocab": 51866,
+    "weights_sha256": "a8e94b85976e5864ba3e9525c7e6c83b2a1eca42d4b797a0c7c24d778e40fd95"
+  },
+  "naijavox": {
+    "eos": 50257,
+    "first": [
+      220,
+      50257
+    ],
+    "full_frames": 1500,
+    "layers": 32,
+    "max_positions": 448,
+    "prompts": {
+      "en": [
+        50258,
+        50259,
+        50360,
+        50364
+      ],
+      "ha": [
+        50258,
+        50354,
+        50360,
+        50364
+      ],
+      "ig": [
+        50258,
+        51866,
+        50360,
+        50364
+      ],
+      "pcm": [
+        50258,
+        51867,
+        50360,
+        50364
+      ],
+      "yo": [
+        50258,
+        50325,
+        50360,
+        50364
+      ]
+    },
+    "repo": "Axiveri/NaijaVox-2.0",
+    "revision": "22b94de94e59419cc9d6e25e6eaeceb1f1c42d00",
+    "suppress_count": 1610,
+    "suppress_sha256": "8690b099bf76a417586f43b3065c45df20012204d29d83592b53e697d4440c97",
+    "vocab": 51868,
+    "weights_sha256": "7d026e7088605bf2cfa35c8e00985ab4284f6a02ef29e80c2d2465556a6309f7"
+  },
+  "turbo": {
+    "eos": 50257,
+    "first": [
+      220,
+      50257
+    ],
+    "full_frames": 1500,
+    "layers": 4,
+    "max_positions": 448,
+    "prompts": {
+      "en": [
+        50258,
+        50259,
+        50360,
+        50364
+      ],
+      "ha": [
+        50258,
+        50354,
+        50360,
+        50364
+      ],
+      "yo": [
+        50258,
+        50325,
+        50360,
+        50364
+      ]
+    },
+    "repo": "openai/whisper-large-v3-turbo",
+    "revision": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
+    "suppress_count": 1690,
+    "suppress_sha256": "840e1a39967d1753281d26f081f7db27fe734cc63efd789826e43d434eaca71e",
+    "vocab": 51866,
+    "weights_sha256": "542566a422ae4f3fd23f1ba11add198fca01bbf82e66e6a2857b3f608b1eb9d1"
+  }
+}

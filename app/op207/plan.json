@@ -1,0 +1,27 @@
+{
+  "aic_reference": null,
+  "arch": "dav-2201",
+  "args": "30000000",
+  "compiler_sha256": "9463caeca50c6790152ec114a68394756c05f4f060f7c0cf0bb3e0bb37e5c193",
+  "exports": [
+    "res204_launch"
+  ],
+  "host_meta": "00000400010000000400040003000000",
+  "inputs": {
+    "attention175.py": "38bd157e33ed8f139d7eda5dcbd3ce8aad2176e540c512bef1e785052aeb8d3b",
+    "compile204.py": "a21ebe8677e49a27ab34799f5682cde7f35774944bdff5a5cc0aeb0f0bd6a80a",
+    "fuse204.py": "845f7f52a5754b3ba8d2c2e9568c79f30efcd8fd55dfd922d74ba16c1875a49f",
+    "ops201.py": "8a10c00819fdec11d6c4479776a2a58285f0b54e01f900207a67e9403582e647",
+    "res204.asc": "b26cfd53982b22feea870e9b55b9b7096a90e35463b15e65edc4173fb7047047",
+    "trunk182.py": "9008f8feb1af6517639e35f611050302e9d6c3b211f04769122359997ae6e037"
+  },
+  "job": "E204-A2-01",
+  "kernels": {
+    "res204_words": "AIV_ONLY"
+  },
+  "library": "res204.so",
+  "mix_pair_hex": null,
+  "retired_sha256": [],
+  "schema": "asc-plan-v1",
+  "source": "res204.asc"
+}

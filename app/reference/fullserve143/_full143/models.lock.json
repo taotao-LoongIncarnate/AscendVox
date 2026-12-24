@@ -1,0 +1,195 @@
+{
+  "large-v3": {
+    "files": {
+      "README.md": {
+        "blobId": "f98e6afab120b2c8cc504933527659c5adcc6d30",
+        "rfilename": "README.md",
+        "size": 21829
+      },
+      "added_tokens.json": {
+        "blobId": "1b33526d33aaa60d79f78ae8651dae50b730185a",
+        "rfilename": "added_tokens.json",
+        "size": 34648
+      },
+      "config.json": {
+        "blobId": "14c6c8cf48b64ebb1cb8b637e2b0fab3a9774972",
+        "rfilename": "config.json",
+        "size": 1272
+      },
+      "generation_config.json": {
+        "blobId": "f3294dfe3654ac4e362570867369ec48104af59f",
+        "rfilename": "generation_config.json",
+        "size": 3903
+      },
+      "merges.txt": {
+        "blobId": "6038932a2a1f09a66991b1c2adae0d14066fa29e",
+        "rfilename": "merges.txt",
+        "size": 493869
+      },
+      "model.safetensors": {
+        "blobId": "8cd5f415ca1a4669f588af4dfe1c02f3d509a3b3",
+        "lfs": {
+          "pointerSize": 135,
+          "sha256": "a8e94b85976e5864ba3e9525c7e6c83b2a1eca42d4b797a0c7c24d778e40fd95",
+          "size": 3087130976
+        },
+        "rfilename": "model.safetensors",
+        "size": 3087130976
+      },
+      "normalizer.json": {
+        "blobId": "dd6ae819ad738ac1a546e9f9282ef325c33b9ea0",
+        "rfilename": "normalizer.json",
+        "size": 52666
+      },
+      "preprocessor_config.json": {
+        "blobId": "931c77a740890c46365c7ae0c9d350ba3cca908f",
+        "rfilename": "preprocessor_config.json",
+        "size": 340
+      },
+      "special_tokens_map.json": {
+        "blobId": "3c18e97162d572f2b1d62e7e1c7b805f1be11dbe",
+        "rfilename": "special_tokens_map.json",
+        "size": 2072
+      },
+      "tokenizer.json": {
+        "blobId": "3a5e2ba63acdcac9a19ba56cf9bd27f185bfff61",
+        "rfilename": "tokenizer.json",
+        "size": 2480617
+      },
+      "tokenizer_config.json": {
+        "blobId": "06ffdc8308eae6bb7bd1fdd81e94b0a881a539ab",
+        "rfilename": "tokenizer_config.json",
+        "size": 282843
+      },
+      "vocab.json": {
+        "blobId": "0f3456460629e21d559c6daa23ab6ce3644e8271",
+        "rfilename": "vocab.json",
+        "size": 1036558
+      }
+    },
+    "repo": "openai/whisper-large-v3",
+    "revision": "06f233fe06e710322aca913c1bc4249a0d71fce1"
+  },
+  "naijavox": {
+    "files": {
+      "README.md": {
+        "blobId": "76a7aec1cd82b607b5b4009eedecbb7f7ca75c24",
+        "rfilename": "README.md",
+        "size": 17430
+      },
+      "config.json": {
+        "blobId": "7dae54dcf2b7441005ddc35756071e3899b05e9b",
+        "rfilename": "config.json",
+        "size": 1225
+      },
+      "generation_config.json": {
+        "blobId": "83c0143653f573939612e8c6e28d68f6e1eca026",
+        "rfilename": "generation_config.json",
+        "size": 203
+      },
+      "model.safetensors": {
+        "blobId": "d402b58a57022e2b6c2a82c79e7da4b420a0fa18",
+        "lfs": {
+          "pointerSize": 135,
+          "sha256": "7d026e7088605bf2cfa35c8e00985ab4284f6a02ef29e80c2d2465556a6309f7",
+          "size": 3087136096
+        },
+        "rfilename": "model.safetensors",
+        "size": 3087136096
+      },
+      "preprocessor_config.json": {
+        "blobId": "931c77a740890c46365c7ae0c9d350ba3cca908f",
+        "rfilename": "preprocessor_config.json",
+        "size": 340
+      },
+      "processor_config.json": {
+        "blobId": "22755f693c72f1a96070a4fa82465ca007d5ab91",
+        "rfilename": "processor_config.json",
+        "size": 410
+      },
+      "tokenizer.json": {
+        "blobId": "30aa56235b1e59abfd56522389c9a0b8b219114c",
+        "rfilename": "tokenizer.json",
+        "size": 3931010
+      },
+      "tokenizer_config.json": {
+        "blobId": "539cee294546d951e1f9ab6ba75cdfecb6040bb3",
+        "rfilename": "tokenizer_config.json",
+        "size": 2069
+      }
+    },
+    "repo": "Axiveri/NaijaVox-2.0",
+    "revision": "22b94de94e59419cc9d6e25e6eaeceb1f1c42d00"
+  },
+  "turbo": {
+    "files": {
+      "README.md": {
+        "blobId": "0bbe30273338d7e19f779c1343808e32617e64d1",
+        "rfilename": "README.md",
+        "size": 21196
+      },
+      "added_tokens.json": {
+        "blobId": "1b33526d33aaa60d79f78ae8651dae50b730185a",
+        "rfilename": "added_tokens.json",
+        "size": 34648
+      },
+      "config.json": {
+        "blobId": "ad2f44ff1ed66e12765b2392dc041469db91a462",
+        "rfilename": "config.json",
+        "size": 1256
+      },
+      "generation_config.json": {
+        "blobId": "cbe752958dc3e4671b0e0220aa1c545423a6d5f5",
+        "rfilename": "generation_config.json",
+        "size": 3772
+      },
+      "merges.txt": {
+        "blobId": "6038932a2a1f09a66991b1c2adae0d14066fa29e",
+        "rfilename": "merges.txt",
+        "size": 493869
+      },
+      "model.safetensors": {
+        "blobId": "d31c58c2bcd43b726463567df91f9a2b0581dd8e",
+        "lfs": {
+          "pointerSize": 135,
+          "sha256": "542566a422ae4f3fd23f1ba11add198fca01bbf82e66e6a2857b3f608b1eb9d1",
+          "size": 1617824864
+        },
+        "rfilename": "model.safetensors",
+        "size": 1617824864
+      },
+      "normalizer.json": {
+        "blobId": "dd6ae819ad738ac1a546e9f9282ef325c33b9ea0",
+        "rfilename": "normalizer.json",
+        "size": 52666
+      },
+      "preprocessor_config.json": {
+        "blobId": "931c77a740890c46365c7ae0c9d350ba3cca908f",
+        "rfilename": "preprocessor_config.json",
+        "size": 340
+      },
+      "special_tokens_map.json": {
+        "blobId": "312bc106291bb51bf2cc1648df070bef963a0639",
+        "rfilename": "special_tokens_map.json",
+        "size": 2186
+      },
+      "tokenizer.json": {
+        "blobId": "17456db595adc78a973f97d69d8cb50bc87c0b1c",
+        "rfilename": "tokenizer.json",
+        "size": 2710337
+      },
+      "tokenizer_config.json": {
+        "blobId": "06ffdc8308eae6bb7bd1fdd81e94b0a881a539ab",
+        "rfilename": "tokenizer_config.json",
+        "size": 282843
+      },
+      "vocab.json": {
+        "blobId": "0f3456460629e21d559c6daa23ab6ce3644e8271",
+        "rfilename": "vocab.json",
+        "size": 1036558
+      }
+    },
+    "repo": "openai/whisper-large-v3-turbo",
+    "revision": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9"
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "online": {
+    "pass120": {
+      "both": 59,
+      "entrances": 119
+    },
+    "pass170": {
+      "both": 60,
+      "entrances": 120
+    },
+    "streams": 144,
+    "requests": 286021,
+    "seconds": 1800,
+    "startup_s": 270.0687901659403,
+    "window_s": 30,
+    "timings": {
+      "audio_rate": 143.97333,
+      "final": 119.6515,
+      "final99": 143.7691,
+      "first": 113.1085,
+      "first99": 130.1577,
+      "late_final": 5,
+      "sentence_rate": 50.03131,
+      "visible": 113.1156
+    },
+    "duration_with_drain_s": 1800.07274
+  },
+  "offline": {
+    "fast": {
+      "ready_s": 73.192361488,
+      "cold_first_s": 92.022715308,
+      "cold_first_x": 147.69932026574753,
+      "drained": true,
+      "orders": [
+        {
+          "count": 1000,
+          "audio_s": 13591.6925,
+          "elapsed_s": 18.816919523,
+          "rtx": 722.3123042741835
+        },
+        {
+          "count": 48,
+          "audio_s": 573.7749375,
+          "elapsed_s": 2.090080433,
+          "rtx": 274.52289799030905
+        },
+        {
+          "count": 1000,
+          "audio_s": 13591.6925,
+          "elapsed_s": 18.731946297,
+          "rtx": 725.588910223214
+        }
+      ]
+    },
+    "auto": {
+      "ready_s": 111.888065799,
+      "cold_first_s": 154.364490557,
+      "cold_first_x": 88.04934639408657,
+      "drained": true,
+      "orders": [
+        {
+          "count": 1000,
+          "audio_s": 13591.6925,
+          "elapsed_s": 42.476248657,
+          "rtx": 319.98335375033446
+        },
+        {
+          "count": 48,
+          "audio_s": 573.7749375,
+          "elapsed_s": 2.246029674,
+          "rtx": 255.46186862177672
+        },
+        {
+          "count": 1000,
+          "audio_s": 13591.6925,
+          "elapsed_s": 42.296245556,
+          "rtx": 321.34512936862615
+        }
+      ]
+    }
+  },
+  "errors": {
+    "all": {
+      "recordings": 1000,
+      "words": 22557,
+      "auto": 6563,
+      "fast": 6610
+    },
+    "en": {
+      "recordings": 200,
+      "words": 4117,
+      "auto": 738,
+      "fast": 745
+    },
+    "ha": {
+      "recordings": 200,
+      "words": 4807,
+      "auto": 1107,
+      "fast": 1128
+    },
+    "ig": {
+      "recordings": 200,
+      "words": 4821,
+      "auto": 1736,
+      "fast": 1739
+    },
+    "pcm": {
+      "recordings": 200,
+      "words": 4119,
+      "auto": 712,
+      "fast": 718
+    },
+    "yo": {
+      "recordings": 200,
+      "words": 4693,
+      "auto": 2270,
+      "fast": 2280
+    }
+  }
+}

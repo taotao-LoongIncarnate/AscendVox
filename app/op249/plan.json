@@ -1,0 +1,23 @@
+{
+  "aic_reference": null,
+  "arch": "dav-2201",
+  "args": "30000000",
+  "compiler_sha256": "9463caeca50c6790152ec114a68394756c05f4f060f7c0cf0bb3e0bb37e5c193",
+  "exports": [
+    "rn249_launch"
+  ],
+  "host_meta": "00000400010000000400040003000000",
+  "inputs": {
+    "compile249.py": "8c30c92c93cd511e4eb440a8fc8ecd419db3eeaac86c7d9bbba0d1076a9531c7",
+    "rn249.asc": "0abae64dce54618c0644ea99068c8e8c8ffaf95daf0c0da8bf4a3f3b43b11236"
+  },
+  "job": "N249-A2-01",
+  "kernels": {
+    "rn249_words": "AIV_ONLY"
+  },
+  "library": "rn249.so",
+  "mix_pair_hex": null,
+  "retired_sha256": [],
+  "schema": "asc-plan-v1",
+  "source": "rn249.asc"
+}

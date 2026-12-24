@@ -1,0 +1,40 @@
+{
+  "card": "Ascend910B3",
+  "models": {
+    "large-v3": {
+      "languages": [
+        "en",
+        "ha",
+        "yo"
+      ],
+      "revision": "06f233fe06e710322aca913c1bc4249a0d71fce1",
+      "vocabulary": 51866,
+      "weights_sha256": "a8e94b85976e5864ba3e9525c7e6c83b2a1eca42d4b797a0c7c24d778e40fd95"
+    },
+    "naijavox": {
+      "languages": [
+        "en",
+        "ha",
+        "ig",
+        "pcm",
+        "yo"
+      ],
+      "revision": "22b94de94e59419cc9d6e25e6eaeceb1f1c42d00",
+      "vocabulary": 51868,
+      "weights_sha256": "7d026e7088605bf2cfa35c8e00985ab4284f6a02ef29e80c2d2465556a6309f7"
+    }
+  },
+  "producer": "241",
+  "production": false,
+  "quality_approved": false,
+  "registration": {
+    "dynamic_local_identity": true,
+    "independent_weights": true,
+    "model_family": "whisper-large-v3",
+    "quantization": "eager only with model-bound held-out validation",
+    "short_profile": "short144",
+    "sources812": "0b0bb3c355e9733201e0993bf1f479205856fb8cde1553cae3580a51465d516b"
+  },
+  "research_only": true,
+  "version": "730"
+}

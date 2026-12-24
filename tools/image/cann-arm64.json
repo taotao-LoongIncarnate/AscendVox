@@ -1,0 +1,45 @@
+{
+ "image": {
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+  "config": {
+   "mediaType": "application/vnd.docker.container.image.v1+json",
+   "digest": "sha256:ad3ce5f108eda968eeadce44e99199e3d7822a242b08c9a1556d3edf1e7cf368",
+   "size": 17761
+  },
+  "layers": [
+   {
+    "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+    "digest": "sha256:c36472b3458398be28ecbfebbaac44143c040eae73411baded48a22060d3055b",
+    "size": 27384944
+   },
+   {
+    "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+    "digest": "sha256:188e2b06b56a80a07f0ef55fc71815e50cd89bf661c4673a4331de4e0cb23e93",
+    "size": 147825337
+   },
+   {
+    "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+    "digest": "sha256:af686e62f5c5deda36783c8636a7047fad19971d30b20374b448f89b412765b9",
+    "size": 84874100
+   },
+   {
+    "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+    "digest": "sha256:65b43563b0ffd8742210cb242d9bf2ccfbc49b607310158aa7d3ccd4d39bd642",
+    "size": 3796806195
+   },
+   {
+    "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+    "digest": "sha256:205f0afc760ddca51407046dea374d48696b902a01e4fc325303b56fcccbf495",
+    "size": 216
+   },
+   {
+    "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+    "digest": "sha256:06d0d69210eecf0af1e8e32f8d232f3e0373ea4e729a665b1d97bb2cb55d487d",
+    "size": 1892
+   }
+  ]
+ },
+ "ref": "sha256:5f3e719edaf03382efb679a7917f921108ed8cf1f8cf749b9d2bd8823fa61e58",
+ "tag": "8.5.1-910b-ubuntu22.04-py3.11"
+}
