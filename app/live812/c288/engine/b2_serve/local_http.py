@@ -57,6 +57,7 @@ class Probe781:
         with (self.folder/'gc781.json').open('x') as f:json.dump(payload,f,separators=(',',':'))
 
 from collections import Counter, deque
+from contextlib import ExitStack
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import gc, io, json, re, struct, threading, time, uuid, wave, os
@@ -93,6 +94,7 @@ class Job:
     over18:str="plain"
     state19:int=0
     chosen9:str="base"
+    client_timed_out:bool=field(default=False,init=False)
 
     @property
     def duration(self):
@@ -133,25 +135,14 @@ def warm9(eng):
     return dict(k=k,slots=count,min_ids=low,warm_first_differences=mismatches)
 
 def check_memory(eng,width):
-    read=getattr(eng.acc,'mem_get_info',None)
-    if not callable(read):return  # mock backend or older torch_npu
-    free,total=map(int,read())
-    reserve=int(os.getenv('BUCKET_MIN_FREE_MIB','2048'))*1048576
-    if reserve<0:raise ValueError('BUCKET_MIN_FREE_MIB must be nonnegative')
-    if free<reserve:
-        raise RuntimeError(f'width {width}: {free}/{total} bytes free below reserve {reserve}')
+    from core.memory import check_reserve
+    reserve = int(os.getenv("BUCKET_MIN_FREE_MIB", "2048")) * 1048576
+    check_reserve(eng.acc, width, reserve)
 
-def warm_plan(cfg):
-    # Keep the existing singleton (when possible) and full-width warmups.
-    # Extra roots must fit in the explicitly allocated decoder slot budget.
-    widths=getattr(cfg,'warm_shapes',()) or ()
-    full=cfg.batch_size
-    if any(n<1 or n>full for n in widths):raise ValueError('warm shapes must be in 1..batch-size')
-    warm={full,*widths}
-    if cfg.max_shapes>=2:warm.add(1)
-    if len(warm)>cfg.max_shapes:
-        raise ValueError(f'prewarming {sorted(warm)} requires --max-shapes {len(warm)} or greater')
-    return sorted(warm)
+
+from core.graph import eviction_key, warm_plan
+from serving.admission import take_batch, admit
+
 
 class Shapes:
     """Bound top-level KV roots. Child and bank graphs are owned by each root."""
@@ -165,7 +156,7 @@ class Shapes:
 
     @staticmethod
     def key(width):
-        # Only 30-second NaijaVox, d_model=1280, 4-token known-language prefix.
+        # Large-v3, d_model=1280, four-token known-language prompt.
         return ((width,288,1280),4)
 
     def release(self,keys):
@@ -201,7 +192,7 @@ class Shapes:
         e=self.eng
         if key not in e.slots and len(e.slots)>=self.limit:
             # Keep the largest graph when possible and evict the oldest tail.
-            victim=min(e.slots,key=lambda k:(k==self.key(self.full),k in self.preferred,self.last.get(k,0)))
+            victim=eviction_key(e.slots, self.key(self.full), self.preferred, self.last)
             self.release([victim])
         if trace is not None:
             rows,metrics=trace.infer(e,items,send)
@@ -255,24 +246,20 @@ class Controller:
     def health(self):
         with self.gate:
             return dict(state=('draining' if self.draining and not self.stop.is_set() else self.status),run_id=self.run_id,queue=len(self.queue),outstanding=len(self.active),
+                        # All early replies can precede final placement and text
+                        # verification. Only a checked batch increments batches.
+                        backend_active=self.batch_index!=self.stats['batches'],
                         queue_limit=self.cfg.queue_size,batch_limit=self.cfg.batch_size,
                         stats=dict(self.stats),shapes=dict(self.shapes),**self.info)
 
     def submit(self,job):
         with self.gate:
-            if self.draining or self.status!='ready' or self.stop.is_set():raise RequestError(503,'not_ready')
-            if job.id in self.active:raise RequestError(409,'duplicate_active_id')
-            if len(self.queue)>=self.cfg.queue_size:
-                self.stats['queue_full']+=1
-                raise RequestError(429,'queue_full')
-            self.active[job.id]=job
-            self.queue.append(job)
-            self.stats['admitted']+=1
-            self.gate.notify()
+            admit(self, job, RequestError, clock=now)
         if not job.ready.wait(max(0.,job.deadline-now())):
             with self.gate:
                 if not job.ready.is_set():
                     self.stats['http_timeouts']+=1
+                    job.client_timed_out=True
                     # Queued clients can be removed immediately. In-flight device
                     # work must release ownership on the backend thread instead.
                     if job in self.queue:
@@ -284,9 +271,18 @@ class Controller:
 
     def finish(self,job,status,**payload):
         with self.gate:
-            if self.active.pop(job.id,None) is not job:raise RuntimeError('unexpected request ownership')
-            payload.update(ingress_clock=job.start,dispatch_clock=getattr(job,'dispatch8',None),reply_clock=now())
+            # IDs are reusable after completion. A stale callback must never
+            # release another request's reservation, even on the failure path.
+            if self.active.get(job.id) is not job:
+                raise RuntimeError('unexpected request ownership')
+            # Last check under the admission lock. Generating the result or
+            # acquiring this lock can itself straddle the HTTP deadline.
+            stamp=now()
+            if job.client_timed_out or stamp>=job.deadline:
+                status,payload=504,dict(error='deadline_exceeded')
+            payload.update(ingress_clock=job.start,dispatch_clock=getattr(job,'dispatch8',None),reply_clock=stamp)
             job.response=(status,payload)
+            del self.active[job.id]
             self.stats['http_'+str(status)]+=1
             job.ready.set()
 
@@ -294,33 +290,26 @@ class Controller:
         return self.cfg.batch_size
 
     def request_drain(self,*_):
+        # A Python signal can arrive inside this thread's event/lock code.
+        # Do not block or acquire a second lock in the signal handler. The
+        # worker checks the flag under the admission lock before exiting.
         self.draining=True
 
     def take(self):
-        with self.gate:
-            if not self.queue and not self.stop.is_set():self.gate.wait(.2)
-            if self.stop.is_set() or not self.queue:return []
-            first=self.queue[0]
-            cutoff=min(first.deadline,first.start+self.cfg.wait_ms/1000)
-            cap776=self.dequeue_limit776()
-            while len(self.queue)<cap776 and not self.stop.is_set():
-                left=cutoff-now()
-                if left<=0:break
-                self.gate.wait(min(left,.1))
-            jobs=[]
-            while self.queue and len(jobs)<cap776 and not self.stop.is_set():
-                item=self.queue.popleft()
-                if now()>=item.deadline:self.finish(item,504,error='deadline_exceeded')
-                else:jobs.append(item)
-            return jobs
+        return take_batch(self, now)
 
     def close(self,state):
-        self.stop.set()
         with self.gate:
+            self.stop.set()
             self.status=state
             self.queue.clear()
             for job in list(self.active.values()):self.finish(job,503,error=state)
             self.gate.notify_all()
+
+    def _release_shapes(self,shapes):
+        shapes.release(list(shapes.eng.slots))
+        snapshot=shapes.overview()
+        with self.gate:self.shapes=snapshot
 
     def run(self,eng,warm_items,info):
         widths=warm_plan(self.cfg)
@@ -337,7 +326,7 @@ class Controller:
         eng._movek9=dict(mode=mode9,tables=0,launches=0,rows=0,bytes=0,checked=False)
         info['movek9']=eng._movek9
         info['qk9']=eng._encoder_opt.qk9
-        info['compact8'].update(front8=True,period8=2,label8='cfd22x288')
+        info['compact8'].update(front8=True,period8=2,label8=eng._encoder_opt.meta['live8']['method22'])
         block_meta=dict(size=1)
         if os.getenv("WHISPER_BLOCK","1")!="1":
             import block_step,adaptive
@@ -364,6 +353,7 @@ class Controller:
         with self.gate:
             self.info=dict(info,block=block_meta,dkernel8=eng.host.get('dkernel8'))
             self.status='warming'
+        pipe18=None
         try:
             # Warm real shapes, no dummy PCM or padded requests. Full width stays hot.
             warm_ms={}
@@ -432,8 +422,9 @@ class Controller:
                 with eng.torch.inference_mode():
                     pipe18.front.fold802=Bank(pipe18.front,warm_items)
             print('OVER18 warmed',pipe18.meta,flush=True)
+            snap8=shapes.overview()
             with self.gate:
-                self.shapes=shapes.overview()
+                self.shapes=snap8
                 if self.shapes['roots']!=widths:raise RuntimeError('warm shape retention mismatch')
                 assert {(k[0],k[1]) for k in enc.graphs}=={(arm,w) for arm in ('pair',) for w in widths}
                 self.info.update(compact_checks={str(x.b):x.stats['prefill_checks'] for x in eng.slots.values()},
@@ -454,7 +445,8 @@ class Controller:
                 jobs,start,detail18=pipe18.take()
                 if not jobs:
                     shapes.expire()
-                    with self.gate:self.shapes=shapes.overview()
+                    snapshot=shapes.overview()
+                    with self.gate:self.shapes=snapshot
                     continue
                 self.batch_index+=1
                 bid=self.batch_index
@@ -503,8 +495,12 @@ class Controller:
                 if padding:del rows[real:]
                 del batch
                 end=now()
+                # Only the backend thread reads graph state and device memory.
+                # A slow allocator query must not block admission or timeout
+                # handling on either listener. Publish the complete snapshot.
+                snapshot=shapes.overview()
                 with self.gate:
-                    self.shapes=shapes.overview()
+                    self.shapes=snapshot
                     self.stats['batch_'+str(len(jobs))]+=1
                     self.stats['batches']+=1
                     self.stats['padding_rows']+=padding
@@ -528,15 +524,23 @@ class Controller:
                     if not eos:data['error']='token_limit'
                     self.finish(job,200 if eos else 422,**data)
                 # Do not keep the last caller's PCM, text or tokens while idle.
-                del job,jobs,row,rows,data
+                del item,job,jobs,row,rows,data
         except BaseException:
             self.close('engine_failed')
             raise
         finally:
             if self.status!='engine_failed':self.close('stopping')
-            if hasattr(self,'probe781'):self.probe781.finish()
-            shapes.release(list(eng.slots))
-            with self.gate:self.shapes=shapes.overview()
+            try:
+                # Preserve the cleanup order even when the GC report cannot
+                # be written or the auxiliary stream has an orphaned ticket.
+                with ExitStack() as cleanup:
+                    cleanup.callback(self._release_shapes,shapes)
+                    if pipe18 is not None:
+                        cleanup.callback(pipe18.close,failed=self.status=='engine_failed')
+                    if hasattr(self,'probe781'):self.probe781.finish()
+            except BaseException:
+                self.close('engine_failed')
+                raise
 
 class Handler(BaseHTTPRequestHandler):
     server_version='LocalWhisper'
@@ -577,7 +581,10 @@ class Handler(BaseHTTPRequestHandler):
         raise RequestError(404,'unknown_path')
 
     def do_GET(self):
-        with self.server.ctrl.replies.writing():
+        with self.server.ctrl.replies.writing() as accepted:
+            if not accepted:
+                self.close_connection=True
+                return
             return self.exchange812()
     def exchange812(self):
         self.rid=uuid.uuid4().hex
@@ -609,11 +616,36 @@ class LocalServer(ThreadingHTTPServer):
             except OSError:pass
             finally:self.shutdown_request(request)
             return
-        try:super().process_request(request,addr)
-        except BaseException:
-            self.capacity.release()
-            raise
+        # A thread can bootstrap even when start() raises. Only after that
+        # call returns may it own this socket and its one capacity credit.
+        # This barrier runs once per connection, outside request timing.
+        attached=handed_off=False
+        try:
+            # Drain must see even a successfully launched handler that has
+            # not run yet. Return the connection slot before unregistering.
+            attached=self.ctrl.replies.attach(request)
+            if not attached:
+                self.shutdown_request(request)
+                return
+            gate=threading.Lock()
+            def handle():
+                with gate:
+                    if not handed_off:return
+                self.process_request_thread(request,addr)
+            with gate:
+                threading.Thread(target=handle,daemon=self.daemon_threads).start()
+                handed_off=True
+        finally:
+            if not handed_off:
+                self.capacity.release()
+                if attached:self.ctrl.replies.detach(request)
 
     def process_request_thread(self,request,addr):
-        try:super().process_request_thread(request,addr)
-        finally:self.capacity.release()
+        try:
+            if self.ctrl.replies.closed:
+                self.shutdown_request(request)
+            else:
+                super().process_request_thread(request,addr)
+        finally:
+            self.capacity.release()
+            self.ctrl.replies.detach(request)

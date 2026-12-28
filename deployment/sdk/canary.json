@@ -1,0 +1,22 @@
+{
+  "name": "canary",
+  "role": "model",
+  "version": "0.1.0.dev6",
+  "libraries": [
+    "fastconformer"
+  ],
+  "inventory": "deployment/nvidia_speech/canary.sha256",
+  "inventory_sha256": "e4dfec1503f4cd8216867bcadb547708475ae446f8da435f4400f0a2bf448219",
+  "data": [],
+  "layout_sha256": "9d15cef1a88b029d58171e12eff54524582d71a5a7c556f2a81b80df45b3844c",
+  "requirements": [
+    "torch>=2.7.1,<2.10",
+    "numpy==1.26.4",
+    "safetensors==0.7.0",
+    "sentencepiece==0.2.1",
+    "PyYAML==6.0.3"
+  ],
+  "licenses": [
+    "licenses/NVIDIA-Speech-NOTICE.md"
+  ]
+}

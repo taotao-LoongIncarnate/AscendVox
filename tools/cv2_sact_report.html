@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>AscendVox · CosyVoice 2 · HTTP</title>
+<style>
+:root{--ink:#142e39;--dim:#49646a;--line:#d9e4e3;--paper:#f3f7f6;--teal:#006e61;--mint:#9af3cf;--amber:#994808;--navy:#102f3b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,"Noto Sans CJK SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,.wrap{width:min(1140px,92%);margin:auto}
+header{background:var(--navy);color:white}
+nav,.line,.top,.tools,.legend,.chips{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+nav,.top,.tools{justify-content:space-between}
+nav{padding:20px 0;border-bottom:1px solid #ffffff2e}
+.brand{font-size:19px;font-weight:760;display:flex;align-items:center;gap:12px}
+.brand svg{color:var(--mint)}
+small,.dim,.note{color:var(--dim);font-size:13px}
+nav span{font-size:13px;letter-spacing:1.3px;color:var(--mint)}
+button,select{font:inherit;background:white;border:1px solid #cbdad7;border-radius:8px;cursor:pointer;color:var(--ink);padding:8px 12px}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #d8791a;outline-offset:3px}
+#lang{padding:5px 14px;background:transparent;color:white;border-color:#a4b6bc}
+.hero{padding:30px 0 36px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(27px,4.1vw,41px);line-height:1.25;letter-spacing:-.03em}
+h2{font-size:19px;letter-spacing:-.01em}
+#platform{color:#c6dcd9;margin-top:10px;max-width:88ch;overflow-wrap:anywhere}
+main{padding-bottom:42px}
+.tools{margin:22px 0 17px}
+.chips{gap:6px}
+.chips button{font-size:14px;max-width:100%}
+.chips button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:white}
+.tools select{max-width:100%}
+#protocol{margin-bottom:19px;font-size:14px;color:var(--dim)}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:23px;margin-bottom:18px}
+.legend{font-size:13px;gap:16px;color:var(--dim)}
+.key{display:inline-block;width:18px;height:10px;border-radius:2px;background:#258f7a;margin-right:6px}
+.tick{display:inline-block;border-left:3px solid var(--amber);height:13px;vertical-align:middle;margin-right:7px}
+#chart{padding:14px 0 4px}
+.bar{display:grid;align-items:center;grid-template-columns:minmax(148px,30%) 1fr 104px;gap:15px;width:100%;border:0;text-align:left;border-radius:9px;padding:9px 12px;margin:2px 0}
+.bar:hover{background:#f1f7f6}
+.bar[aria-pressed=true]{background:#e4f5ed}
+.bar strong{font-size:16px;overflow-wrap:anywhere}
+.bar span strong,.bar span small{display:block}
+.bar b{text-align:right;font-size:18px;white-space:nowrap}
+.track{background:#edf1f0;height:16px;position:relative;border-radius:4px}
+.fill{height:100%;display:block;border-radius:4px;background:#57aa99}
+.bar[aria-pressed=true] .fill{background:#006e61}
+.marker{position:absolute;height:28px;top:-6px;border-left:3px solid var(--amber)}
+#context{color:#6b421a;background:#fff5e7;padding:13px 16px;margin:14px 0 0;font-size:14px;border-left:3px solid #bf641a}
+#context a{color:inherit;font-weight:650}
+#detail{padding-top:16px;border-top:1px solid var(--line);margin-top:13px}
+#detail p{margin-top:8px}
+#table{overflow-x:auto;margin-top:17px}
+table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
+th,td{padding:11px 10px;text-align:right;border-bottom:1px solid var(--line)}
+th{text-align:right;background:#f3f7f6;font-size:13px;color:var(--dim)}
+th:first-child,td:first-child{position:sticky;left:0;text-align:left;max-width:24ch;white-space:normal;overflow-wrap:anywhere}
+td:first-child{background:white;font-weight:600}
+tr.selected td{background:#e4f5ed}
+tr.ref td{background:#fff5e7;color:#75420f}
+.note{margin-top:13px;max-width:95ch}
+#digest{display:block;font:12px/1.6 ui-monospace,monospace;overflow-wrap:anywhere;margin-top:9px;color:var(--dim)}
+[hidden]{display:none!important}
+@media(max-width:780px){.bar{grid-template-columns:1fr 92px;gap:9px;padding:12px}.track{grid-row:2;grid-column:1/-1;height:11px}.marker{height:21px;top:-5px}.card{padding:16px}.bar b{font-size:16px}nav span{display:none}.hero{padding:22px 0}.chips button{padding:7px 9px}.tools{gap:10px}.brand{font-size:17px}th:first-child,td:first-child{max-width:15ch}.top{gap:9px}}
+@media print{.tools button[aria-pressed=false],#lang{display:none}body{background:white;font-size:12px}header,nav span,#platform{background:white;color:var(--ink)}.hero,nav{padding:6px 0}.wrap,main{width:99%}.card{padding:10px;break-inside:avoid}tbody td,thead th{font-size:10px;padding:5px}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<nav><div class="brand"><svg aria-hidden="true" width="35" height="28" viewBox="0 0 36 28"><path d="M3 11v6m6-11v16m6-20v24m6-18v12m6-15v18m6-12v6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3.4"/></svg>AscendVox <span> / &nbsp; COSYVOICE 2</span></div><button id="lang" lang="en">English</button></nav>
+<div class="hero"><h1 id="title"></h1><p id="platform"></p></div>
+</div></header>
+<main>
+<div class="tools"><div id="tabs" class="chips"></div><select id="metric"></select></div>
+<p id="protocol"></p>
+<section class="card">
+<div class="top"><h2 id="chart-title"></h2><div class="legend"><span><i class="key"></i><span id="own"></span></span><span id="peer"><i class="tick"></i><span id="their"></span></span></div></div>
+<p id="setup" class="note"></p>
+<div id="chart"></div>
+<div id="detail" aria-live="polite"></div>
+<p id="context"><span id="caution"></span> <a href="https://raw.gitcode.com/Ascend-SACT/CosyVoice2-0.5B/raw/main/serving/README.md" target="_blank" rel="noopener noreferrer">Ascend-SACT ↗</a></p>
+</section>
+<section class="card"><div class="top"><h2 id="all"></h2><span id="units" class="dim"></span></div>
+<div id="table" tabindex="0"><table><thead></thead><tbody></tbody></table></div>
+<p id="basis" class="note"></p>
+<p id="onset" class="note"></p>
+<code id="digest"></code>
+</section>
+</main>
+<script id="data" type="application/json">__MEASUREMENTS__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), data=JSON.parse($('data').textContent);
+let zh=true, tab=0, metric='qps', chosen=data.tables[0].rows.at(-1).label;
+const t=(cn,en)=>zh?cn:en;
+const fields={
+ qps:['完成请求 / 秒','Completed requests / s',3],first:['首个 PCM 均值','Mean first PCM',1],
+ tail:['首个 PCM P95','First PCM P95',1],signal:['有声播放 P95','Audible playback P95',1],
+ rtf:['平均实时率 RTF','Mean RTF',4],speed:['总音频倍速','Aggregate realtime',2]
+};
+const fmt=(key,n)=>n==null?'—':n.toFixed(fields[key][2]);
+function el(tag,text,cls){
+ const node=document.createElement(tag);
+ if(text!=null)node.textContent=text;
+ if(cls)node.className=cls;
+ return node;
+}
+function control(label,selected,callback,cls){
+ const b=el('button',label,cls);
+ b.setAttribute('aria-pressed',String(selected));b.onclick=callback;return b;
+}
+function scene(name){return {short:t('中文短句','Short SFT'),mixed:t('混合长度','Mixed SFT'),clone:t('零样本复刻','Zero-shot')}[name]}
+function protocol(s,kind){
+ if(s==='sact')return 'Ascend-SACT';
+ if(s==='ascendvox-form')return kind==='clone'?t('逐次上传','WAV per request'):t('原版表单','HTTP form');
+ return kind==='clone'?t('预注册声线','Enrolled voice'):'JSON';
+}
+function keyOf(r){return r.label+' / '+r.server}
+function draw(){
+ const item=data.tables[tab],p=item.protocol,rows=item.rows,pub=item.public;
+ const pick=rows.find(r=>keyOf(r)===chosen)||rows.find(r=>r.label===chosen)||rows.at(-1);
+ chosen=keyOf(pick);
+ document.documentElement.lang=t('zh-Hans','en');$('lang').textContent=t('English','中文');
+ $('lang').lang=t('en','zh-Hans');
+ $('title').textContent=t('语音合成服务实测','Speech synthesis benchmarks');
+ $('platform').textContent=data.platform;
+ $('setup').textContent=t(...data.note);$('setup').hidden=!$('setup').textContent;
+ const repeats=new Set(data.tables.map(x=>x.protocol.scenario)).size!==data.tables.length;
+ $('tabs').replaceChildren(...data.tables.map((x,i)=>{
+  const c=x.protocol;
+  const label=scene(c.scenario)+(c.prompt_count?' · '+c.prompt_count+t(' 段录音',' WAVs'):'')+(repeats?' · C'+c.concurrency+' · '+c.inputs+' · '+(i+1):'');
+  return control(label,tab===i,()=>{tab=i;draw();$('tabs').children[i].focus()});
+ }));
+ $('metric').setAttribute('aria-label',t('指标','Metric'));
+ $('metric').replaceChildren(...Object.entries(fields).map(([k,v])=>{const o=el('option',t(...v));o.value=k;return o}));
+ $('metric').value=metric;
+ $('protocol').textContent=[t('并发 ','Concurrency ')+p.concurrency,t('每轮 ','')+p.inputs+t(' 条',' requests / round'),
+  p.unique_inputs+t(' 种文本',' distinct texts'),...(p.prompt_count?[p.prompt_count+t(' 段不同参考音',' distinct WAVs')]:[]),p.buffer_ms+t(' ms 播放缓冲',' ms buffer'),p.sample_rate/1000+' kHz',
+  p.capture?t('计入写盘','WAV writes included'):t('未写盘','No WAV writes')].join('   ·   ');
+ const high=['qps','speed'].includes(metric),base=pub?.[metric],unit=['first','tail','signal'].includes(metric)?' ms':metric==='speed'?'×':'';
+ $('chart-title').textContent=t(...fields[metric])+'  '+(high?t('↑ 越高越好','↑ Higher is better'):t('↓ 越低越好','↓ Lower is better'));
+ $('own').textContent=t('本次测量','Measured');
+ $('peer').hidden=base==null;
+ $('their').textContent='Ascend-SACT '+t('公开值','published')+' '+(base??'')+unit;
+ const scale=Math.max(...rows.map(r=>r[metric]??0),base||0,0.001)*1.06;
+ $('chart').replaceChildren(...rows.map((r,i)=>{
+  const b=control(null,pick===r,()=>{chosen=keyOf(r);draw();$('chart').children[i].focus()},'bar');
+  const title=el('span'),track=el('span',null,'track'),fill=el('i',null,'fill');
+  title.append(el('strong',r.label),el('small',protocol(r.server,p.scenario)+' · '+r.rounds+t(' 轮',' rounds')));
+  fill.style.width=100*(r[metric]||0)/scale+'%';track.append(fill);
+  if(base!=null){const tick=el('i',null,'marker');tick.style.left=100*base/scale+'%';track.append(tick)}
+  b.append(title,track,el('b',fmt(metric,r[metric])+(r[metric]==null?'':unit)));return b;
+ }));
+ const d=$('detail'),r=pick;
+ d.replaceChildren(el('strong',r.label+'  ·  '+r.ok+'/'+r.requests+t(' 完成',' completed')));
+ d.append(el('p',t('墙钟 ','Wall time ')+r.wall.toFixed(3)+' s   ·   '+t('生成音频 ','Audio ')+r.audio.toFixed(2)+' s   ·   '+
+  t('各轮 QPS ','Round QPS ')+r.min_qps.toFixed(2)+' – '+r.max_qps.toFixed(2)+'   ·   '+t('欠载次数 ','Stalls ')+r.stalls+
+  '   ·   '+t('低能量音频 ','Quiet replies ')+r.quiet+'   ·   '+t('未检测到发声 ','No onset ')+r.missing_onset));
+ if(pub && r.ok===r.requests && !r.quiet && r.server!=='sact'){
+  const delta=r.first-pub.first;
+  d.append(el('p',t('相对公开值，QPS 为 ','Relative to published figures, QPS is ')+(r.qps/pub.qps).toFixed(2)+
+   t(' 倍，平均首包变化 ','× and the mean first PCM delta is ')+(delta>0?'+':'')+delta.toFixed(1)+' ms'+t('。','.')));
+ }
+ $('context').hidden=!pub;
+ $('caution').textContent=t('橙色数据来自 910B3 的公开报告。对方使用八个服务进程，未在本机重跑。权重、音频长度、质量与运行环境可能有差别。','Orange values come from the public 910B3 report using eight service processes. We have no local rerun of that service. Weights, audio length, quality and runtime may differ. ')+
+  (p.scenario==='clone'?t('对方每次上传录音，预注册声线不承担这部分开销。','Their service uploads a recording on every call. Enrolled voices avoid that cost. '):
+   p.scenario==='short'?t('对方短句示例命令未指定长度，实际输入有待确认。','Their short example omits the length flag. The actual inputs remain unconfirmed. '):'');
+ $('all').textContent=t('完整指标','Measurements');
+ $('units').textContent=t('时延单位为毫秒 · 缺项显示为 —','Latency in ms  ·  — means unavailable');
+ const tr=el('tr');
+ for(const h of [t('配置','Setup'),t('完成','Done'),'QPS',t('首包均值','Mean PCM'),t('首包 P95','PCM P95'),t('发声 P95','Audible P95'),'RTF',t('总倍速','Speed'),t('欠载','Stalls')])tr.append(el('th',h));
+ document.querySelector('thead').replaceChildren(tr);
+ const body=document.querySelector('tbody');body.replaceChildren();
+ for(const x of [...rows,...(pub?[pub]:[])]){
+  const line=el('tr',null,x===pub?'ref':x===pick?'selected':'');
+  for(const cell of [x===pub?'Ascend-SACT · '+t('公开','published'):x.label+' · '+protocol(x.server,p.scenario),x===pub?'—':x.ok+'/'+x.requests,
+   ...['qps','first','tail','signal','rtf','speed'].map(k=>fmt(k,x[k])),x.stalls??'—'])line.append(el('td',cell));
+  body.append(line);
+ }
+ $('basis').textContent=t('每轮含排空时间。QPS 用成功请求数除以总墙钟时间，总倍速用全部生成音频时长除以总墙钟时间。平均 RTF 是逐条完成耗时与音频时长之比的均值。','Each round includes drain. QPS divides completions by total wall time. Aggregate speed divides audio duration by total wall time. Mean RTF averages each reply’s completion time divided by its audio duration.');
+ $('onset').textContent=t('首包指首个 PCM 样点到达客户端。发声时间包含播放缓冲和前导低能量段，按有检测结果的请求计算。P95 取合并请求排序后的第 ⌈0.95n⌉ 项。短测无法确定持续并发上限。','First PCM measures receipt at the client. Audible playback includes buffering and leading quiet audio where onset was detected. P95 uses nearest rank across pooled replies. Short tests do not establish sustained capacity.');
+ $('digest').textContent=t('请求清单 SHA-256  ','Workload SHA-256  ')+p.workload_sha256;
+}
+$('lang').onclick=()=>{zh=!zh;draw()};
+$('metric').onchange=e=>{metric=e.target.value;draw()};
+draw();
+</script>
+</body>
+</html>

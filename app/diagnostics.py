@@ -39,10 +39,14 @@ def verify():
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__,prog="asr.py doctor")
     p.add_argument('--target',action='store_true',help='require the Linux aarch64 target stack')
+    p.add_argument('--resources',action='store_true',help='print non-identifying host limits and unverified device hint')
     p.add_argument('--npu',action='store_true',help='also run a small FP16 multiply on the one visible device')
     a=p.parse_args(argv)
     result=verify()
     result.update(system=sys.platform,cpu=platform.machine(),python=platform.python_version())
+    if a.resources:
+        from device_runtime import describe
+        result["resources"]=describe()
     if a.target or a.npu:
         require(sys.platform.startswith("linux") and platform.machine()=="aarch64"
                 and sys.version_info[:2]==(3,11),"target is Linux aarch64 Python 3.11")

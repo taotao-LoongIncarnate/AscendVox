@@ -1,0 +1,25 @@
+# CPython 3.12, Linux x86_64. Keep the upstream interpreter separate.
+# Direct requirements and pinned evaluation components
+faster-whisper==1.2.1
+ctranslate2==4.6.2
+tokenizers==0.22.2
+av==16.1.0
+numpy==1.26.4
+onnxruntime==1.32.0
+# Remaining CPU-tested upstream metadata closure. CUDA libraries are supplied by the host.
+certifi==2026.11.20
+charset-normalizer==3.5.3
+filelock==4.7.0
+flatbuffers==26.12.11
+fsspec==2026.9.0
+hf-xet==1.8.2
+huggingface-hub==0.36.2
+idna==3.22
+packaging==26.4
+protobuf==7.37.1
+pyyaml==6.0.5
+requests==2.34.2
+setuptools==84.2.1
+tqdm==4.70.2
+typing-extensions==4.16.0
+urllib3==2.8.1

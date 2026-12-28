@@ -49,7 +49,7 @@ def make_cache(torch, layers, capacity, source_frames, write):
 
 class FixedStep:
     """One fixed (batch, audio length, prompt length) lifetime, many utterances."""
-    def __init__(self, engine, hs, prefix_len):
+    def __init__(self, engine, hs, prefix_len, *, slot_owner=None):
         t, a = engine.torch, engine.args
         self.t, self.engine, self.a = t, engine, a
         self.b, frames, dim = hs.shape
@@ -62,7 +62,9 @@ class FixedStep:
                 "Prompt must contain at least two tokens and fit the model context")
         self.cache = make_cache(t, len(self.decoder.layers), self.length, frames, a.kv_write)
         import model_runtime
-        if model_runtime.is_registered(engine.snapshot["model"]):
+        if slot_owner is not None:
+            slot_owner.claim_slot(self)
+        elif model_runtime.is_registered(engine.snapshot["model"]):
             model_runtime.get(engine.snapshot["model"]).claim_slot(self)
         self.device = hs.device
         self.eos = t.tensor(engine.eos, device=self.device, dtype=t.long)
@@ -96,7 +98,10 @@ class FixedStep:
                            attention_mask=additive_mask, position_ids=positions[None].expand(self.b, -1),
                            cache_position=positions, past_key_values=self.cache,
                            use_cache=True, return_dict=True)
-        return self.proj(out.last_hidden_state[:, -1, :])
+        return self.project(out.last_hidden_state)
+
+    def project(self, hidden):
+        return self.proj(hidden[:, -1, :])
 
     def choose(self, scores, first=False):
         scores.index_fill_(1, self.suppress, float("-inf"))
@@ -108,6 +113,12 @@ class FixedStep:
         return next_id
 
     def prefill(self, hs, prompts):
+        inp = self.t.tensor(prompts, device=self.device, dtype=self.t.long)
+        scores = self.prefill_tensor(hs, inp)
+        self.stats["prefill_calls"] += 1
+        return scores
+
+    def prefill_tensor(self, hs, inp):
         self.phase = "prefill"
         self.done.zero_()
         self.pos.fill_(self.p)
@@ -118,7 +129,6 @@ class FixedStep:
                 # values may carry over across utterances sharing this bucket.
                 layer.keys.zero_()
                 layer.values.zero_()
-        inp = self.t.tensor(prompts, device=self.device, dtype=self.t.long)
         scores = self.forward(inp, hs, self.prefix_pos, self.prefix_mask)
         require(all(self.cache.is_updated.get(i, False) for i in range(len(self.decoder.layers))),
                 "Missing cross KV; incremental replay would be unsafe")
@@ -127,7 +137,6 @@ class FixedStep:
             self.kv_ptrs = ptrs
         require(ptrs == self.kv_ptrs, "KV storage moved since graph capture")
         self.tokens[self.p-1].copy_(self.choose(scores, first=True))
-        self.stats["prefill_calls"] += 1
         return scores
 
     def step(self):
@@ -144,13 +153,15 @@ class FixedStep:
         self.pos.add_(1)
         return scores
 
-    def run(self, hs, prompts):
+    def run(self, hs, prompts, *, max_steps=None):
+        limit = self.a.max_tokens if max_steps is None else max_steps
+        require(1 <= limit <= self.length-self.p+1, "Invalid fixed decode limit")
         self.prefill(hs, prompts)
         n = 1
         while True:
             if n % self.a.check_every == 0 and bool(self.done.all().item()):
                 break
-            if n >= self.a.max_tokens:
+            if n >= limit:
                 break
             if self.a.decoder_mode == "graph":
                 if self.graph is None:

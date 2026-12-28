@@ -50,8 +50,13 @@ class Chain:
         self.up=mode in ('both','up')
         self.down=mode in ('both','down')
         data=lambda name:t.from_numpy(np.load(D/name,allow_pickle=False))
-        boost=data('boost20.npy')
-        gain=data('gain19.npy')
+        registered=getattr(engine,'registration',None)
+        if registered:
+            params=registered.values(engine,'short144')
+            boost,gain=params['boost20'],params['gain19']
+        else:
+            boost=data('boost20.npy')
+            gain=data('gain19.npy')
         assert boost.shape==(32,1280) and gain.shape==(32,5120) and (gain==96).all()
         assert len(decoder.layers)==32 and stats['mask']==7
         def dev(x):return k.nd(x.contiguous().to('npu'))
@@ -65,17 +70,19 @@ class Chain:
                     assert abs(ln.eps-1.e-5)<1.e-10
                     g,b,q,bias,scale=prepare_up(t,cpu(m.fc1.weight),cpu(m.fc1.bias),
                                                cpu(ln.weight),cpu(ln.bias),boost[i])
-                    pad=(-5120)%224
                     p.g,p.b=dev(g),dev(b)
-                    p.w=dev(stripes(q,224))
-                    p.bias=dev(t.nn.functional.pad(bias,(0,pad)))
-                    p.scale=k.nd(tn.npu_trans_quant_param(dev(t.nn.functional.pad(scale,(0,pad),value=1.0))))
-                    assert p.scale.dtype==t.int64 and p.scale.numel()==5120+pad
+                    p.w=dev(stripes(q,256))
+                    p.bias=dev(bias)
+                    p.scale=k.nd(tn.npu_trans_quant_param(dev(scale)))
+                    assert p.w.shape[0]==20 and p.scale.dtype==t.int64 and p.scale.numel()==5120
                 if self.down:p.fc2=k.pack(cpu(m.fc2.weight),cpu(m.fc2.bias),gain[i])
                 self.rows[i]=p
             engine.sync()
         files=['boost20.npy','gain19.npy','libgq19.so','libqnorm20.so','libcube19.so']
-        stats['ff20']=dict(control='WC19b fp16',variant=mode,excluded_edges=skip,
+        if registered:
+            files=files[2:]
+            stats['ff20_binding']=registered.result['calibration_key']
+        stats['ff20']=dict(fc1_stripes=[20,256],control='WC19b fp16',variant=mode,excluded_edges=skip,
              layer_indices=list(layers),tiles=[tile(m) for m in range(1,17)],
              hashes={name:hashlib.sha256((D/name).read_bytes()).hexdigest() for name in files})
         print('FF20',stats['ff20'],flush=True)
@@ -95,7 +102,7 @@ class Chain:
                    res.data_ptr(),q.data_ptr(),m,0)
         if rc:raise RuntimeError(('qln20',rc))
         rc=self.k.cube(stream,q.data_ptr(),p.w.data_ptr(),p.bias.data_ptr(),p.scale.data_ptr(),
-                       y.data_ptr(),m,1280,5120,1)
+                       y.data_ptr(),m,1280,5120,2)
         if rc:raise RuntimeError(('fc1_20',rc))
         return res,y
 

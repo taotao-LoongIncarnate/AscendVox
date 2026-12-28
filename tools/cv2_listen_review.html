@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="@lang@">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; style-src '@STYLE@'; script-src '@SCRIPT@'; base-uri 'none'; form-action 'none'">
+<title>AscendVox · @title@</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1100px;background:#f6f5ee;color:#143a33;font:16px/1.5 system-ui,sans-serif;padding:22px clamp(14px,4.3vw,54px) 46px}
+header,nav,.counts,.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header{font-weight:700}header span{font-size:.875rem;background:#ffe2c9;color:#813614;padding:5px 12px;border-radius:16px}
+h1,h2{font-family:Georgia,serif;font-weight:normal}h1{font-size:clamp(1.9rem,5vw,3.2rem);line-height:1.1;letter-spacing:-.03em;margin:.55em 0 .35em}
+h2{font-size:1.4rem;line-height:1.35;margin:8px 0 15px;overflow-wrap:anywhere}p{max-width:80ch}
+nav{background:#0f4439;color:white;padding:18px;border-radius:14px}input{max-width:100%;width:320px}
+input,button,input::file-selector-button,select{font:inherit;cursor:pointer}input::file-selector-button,button,select{background:#fffdf6;border:1px solid #78918b;color:#093f36;padding:8px 13px;border-radius:9px}
+select{max-width:100%}button:hover,input::file-selector-button:hover{background:#ddefe4}:focus-visible{outline:3px solid #d58529;outline-offset:2px}
+.filters{justify-content:flex-start;margin-top:15px}.filters label{font-size:.875rem;max-width:100%}.filters select{display:block;margin-top:3px}
+#status{font-weight:600;margin:20px 0 10px;max-width:none}#alert,.issue{color:#973818}#alert:empty{display:none}
+article{background:#fffefa;border:1px solid #dce1d6;padding:17px 19px;border-radius:14px;margin:14px 0;break-inside:avoid}
+.counts{border-bottom:1px solid #dce1d6;padding-bottom:10px;margin-bottom:14px;color:#355e55;font-size:.9rem;overflow-wrap:anywhere}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel{background:#e8f1eb;padding:12px 16px;border-radius:10px}.panel:last-child{background:#f6eee4}
+.panel strong{display:block;font-size:1.15rem}.issue{padding-top:4px}details{margin-top:14px}summary{cursor:pointer}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td{text-align:right;padding:6px;border-top:1px solid #d8e0d8}td:first-child,th:first-child{text-align:left}
+@media(max-width:560px){.compare{grid-template-columns:1fr}article{padding:13px}table{font-size:.85rem}}
+@media print{nav,.filters,#alert{display:none}body{background:white;padding:0}}
+</style>
+</head>
+<body>
+<header>AscendVox <span id="private"></span></header>
+<h1 id="heading"></h1>
+<p id="guide"></p>
+<nav><input type="file" accept=".json" multiple id="files"><button id="clear"></button></nav>
+<div class="filters" id="filters"></div>
+<p id="alert" role="alert"></p>
+<p id="status" role="status"></p>
+<main id="results"></main>
+<p id="note"></p>
+<noscript>@noscript@</noscript>
+<script type="application/json" id="data">@DECK@</script>
+<script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const study=JSON.parse(byId("data").textContent);
+const tr=(en,zh)=>document.documentElement.lang==="en"?en:zh;
+const sideNames={candidate:tr("Candidate","候选"),baseline:tr("Baseline","基线")};
+const sides=Object.keys(sideNames);
+const fields=(obj,keys)=>obj && typeof obj==="object" && Object.keys(obj).length===keys.length && keys.every(k=>Object.hasOwn(obj,k));
+const dimensions=item=>Object.keys(study.metrics).filter(k=>k!=="voice"||item.prompt);
+function element(type,text,parent,cls=""){
+  const node=document.createElement(type);
+  node.textContent=text;
+  node.className=cls;
+  parent.appendChild(node);
+  return node;
+}
+function select(label,options){
+  const parent=element("label",label,byId("filters"));
+  const menu=element("select","",parent);
+  for(const [value,text] of options) element("option",text,menu).value=value;
+  menu.onchange=draw;
+  return menu;
+}
+function stratum(item){return item.strata.dialect || item.strata.language;}
+function choices(label,get){
+  const values=[...new Set(study.items.map(get).filter(Boolean))].sort();
+  const menu=select(label,[["",tr("All","全部")],...values.map(v=>[v,v])]);
+  menu.parentNode.hidden=values.length<2;
+  return menu;
+}
+const locale=choices(tr("Language or locale","语种或地区"),stratum);
+const voice=choices(tr("Voice","声线"),item=>item.strata.voice);
+const issue=select(tr("Listener flags","问题标记"),[["",tr("All scripts","全部文案")],["*",tr("Any flag","有问题标记")],...Object.entries(study.issues)]);
+byId("private").textContent=tr("Coordinator only","仅供协调员");
+byId("heading").textContent=tr("Review paired recordings","对照听评结果");
+byId("guide").textContent=tr("When listening ends, select all returned ballot files for this round together. Use one final JSON per listener. Your files stay in this tab. Keep this page private because it reveals the assignments.","听评结束后，一次选中本轮回收的所有最终答卷，每位听者一份 JSON。文件只在本页读取。此页包含分组密钥，请勿分发给听者。");
+byId("files").setAttribute("aria-label",tr("Select ballots","选择答卷"));
+byId("clear").textContent=tr("Clear","清空");
+byId("note").textContent=tr("Counts cover the whole round. Filters select scripts. Each listener can flag several issues on each recording. Mean scores range from 1 to 5 and exclude skipped and missing answers. Use the research report for comparisons across scripts.","总数按整轮统计，筛选只影响展示的文案。同一听者可标记多种问题。每题均分为 1 到 5 分，不含跳过与缺交。跨文案比较请使用研究报告。");
+let active=[],revision=0;
+function validResponse(side,metrics){
+  return fields(side,["ratings","issues"]) && fields(side.ratings,metrics) &&
+    metrics.every(k=>Number.isInteger(side.ratings[k]) && side.ratings[k]>=1 && side.ratings[k]<=5) &&
+    Array.isArray(side.issues) && new Set(side.issues).size===side.issues.length &&
+    side.issues.every(k=>typeof k==="string" && Object.hasOwn(study.issues,k));
+}
+function ballot(data,seen){
+  const form=study.forms.find(f=>f.id===data.form);
+  if(!form || !fields(data,["format","form","study","rows"]) || data.format!==study.version ||
+     data.study!==study.study || seen.has(data.form) || !Array.isArray(data.rows) || data.rows.length!==study.items.length) throw Error();
+  seen.add(data.form);
+  const answers=new Map(data.rows.map(row=>[row.ticket,row]));
+  return form.trials.map(t=>{
+    const row=answers.get(t.ticket);
+    if(fields(row,["ticket","skip"]) && row.skip===true) return {index:t.item,skip:true};
+    const metrics=dimensions(study.items[t.item]);
+    if(!fields(row,["ticket","preference","A","B"]) || !["tie","A","B"].includes(row.preference) ||
+       !validResponse(row.A,metrics) || !validResponse(row.B,metrics)) throw Error();
+    return {index:t.item,winner:row.preference==="tie"?"tie":row.preference===t.candidate?"candidate":"baseline",
+      candidate:row[t.candidate],baseline:row[t.candidate==="A"?"B":"A"]};
+  });
+}
+function draw(){
+  const box=byId("results");
+  box.replaceChildren();
+  if(!active.length){byId("status").textContent=tr("No ballots loaded.","尚未选择答卷。");return;}
+  const votes=active.flat(),rated=votes.filter(r=>!r.skip);
+  const missing=study.items.length*study.forms.length-votes.length;
+  byId("status").textContent=[active.length+" / "+study.forms.length+tr(" ballots"," 份答卷"),rated.length+tr(" rated pairs"," 对已评分"),
+    (votes.length-rated.length)+tr(" skipped"," 对跳过"),missing+tr(" missing"," 对缺交")].join(" · ");
+  for(const [index,item] of study.items.entries()){
+    if(locale.value && stratum(item)!==locale.value || voice.value && item.strata.voice!==voice.value) continue;
+    const rows=rated.filter(r=>r.index===index);
+    if(issue.value && !rows.some(r=>sides.some(s=>r[s].issues.some(t=>issue.value==="*"||issue.value===t)))) continue;
+    const card=element("article","",box),counts=element("div","",card,"counts");
+    element("span",[tr("Script ","文案 ")+(index+1),stratum(item),item.strata.voice].filter(Boolean).join(" · "),counts);
+    element("span",rows.length+tr(" rated"," 份评分")+" · "+rows.filter(r=>r.winner==="tie").length+tr(" ties"," 份相当"),counts);
+    element("h2",item.text,card);
+    if(!rows.length){element("p",tr("No ratings yet.","暂无有效评分。"),card);continue;}
+    const panels=element("div","",card,"compare");
+    for(const s of sides){
+      const side=element("div","",panels,"panel");
+      element("span",sideNames[s],side);
+      element("strong",rows.filter(r=>r.winner===s).length+tr(" preferred"," 票偏好"),side);
+      const flags=rows.flatMap(r=>r[s].issues);
+      if(!flags.length) element("div",tr("No issues marked","无问题标记"),side);
+      for(const t of new Set(flags)) element("div",study.issues[t]+" × "+flags.filter(f=>f===t).length,side,"issue");
+    }
+    const detail=element("details","",card);
+    element("summary",tr("Mean scores for this script","查看本题均分"),detail);
+    const table=element("table","",detail),head=element("tr","",table);
+    for(const name of [tr("Dimension","维度"),...Object.values(sideNames)]) element("th",name,head);
+    for(const k of dimensions(item)){
+      const row=element("tr","",table);
+      element("th",study.metrics[k],row);
+      for(const s of sides) element("td",(rows.reduce((v,r)=>v+r[s].ratings[k],0)/rows.length).toFixed(2),row);
+    }
+  }
+  if(!box.children.length) element("p",tr("No scripts match these filters.","没有符合条件的文案。"),box);
+}
+byId("files").onchange=async()=>{
+  const token=++revision,seen=new Set(),incoming=[];
+  try{
+    for(const file of byId("files").files){
+      if(file.size>1048576) throw Error();
+      incoming.push(ballot(JSON.parse(await file.text()),seen));
+    }
+    if(revision===token){active=incoming;byId("alert").textContent="";draw();}
+  }catch{
+    if(revision!==token)return;
+    active=[];
+    byId("alert").textContent=tr("Select final ballots from this round, one per listener. No results were loaded.","请选择本轮最终答卷，每人一份。未载入结果。");
+    draw();
+  }
+};
+byId("clear").onclick=()=>{
+  revision++;
+  active=[];
+  byId("files").value="";
+  for(const menu of [locale,voice,issue]) menu.value="";
+  byId("alert").textContent="";
+  draw();
+};
+draw();
+</script>
+</body>
+</html>

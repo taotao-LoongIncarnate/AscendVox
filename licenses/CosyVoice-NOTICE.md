@@ -1,0 +1,7 @@
+# CosyVoice 2 inference acknowledgments
+
+* [FunAudioLLM/CosyVoice](https://github.com/FunAudioLLM/CosyVoice/tree/06becc8476ae40d1cb9afe8143e7311e650a301c) (Copyright 2024 Alibaba Inc and contributors), Apache License 2.0. The AscendVox modules under models/cosyvoice2 and sdk/cosyvoice2 implement a modified inference path, including the acoustic frontend, text controls, interleaving, sampling, chunk alignment, flow matching, vocoder and compatibility API. They do not include the upstream training framework.
+* [Matcha-TTS](https://github.com/shivammehta25/Matcha-TTS/tree/dd9105b34bf2be2230f4aa1e4769fb586a3c824e) (Copyright 2023 Shivam Mehta), MIT. The flow network, time embedding and mel frontend are reimplemented for the fixed CosyVoice 2 checkpoint. See Matcha-MIT.txt.
+* [Hugging Face Transformers v4.51.3](https://github.com/huggingface/transformers/tree/v4.51.3), Apache License 2.0. The Qwen2 pre-tokenizer pattern and normalization follow Qwen2Converter. The decoder uses packed projection matrices, grouped KV storage and a speech head.
+* [FunAudioLLM/CosyVoice2-0.5B](https://huggingface.co/FunAudioLLM/CosyVoice2-0.5B/tree/eec1ae6c79877dbd9379285cf8789c9e0879293d) is a separate model download. Obtain the model, any derived checkpoints and reference voice permissions separately. No grant to use another person's voice is implied by these software licenses.
+* Apache-2.0.txt contains the Apache License 2.0. Binary distributions, including CANN, PyTorch, torch_npu and ONNX Runtime, remain subject to their respective licenses.

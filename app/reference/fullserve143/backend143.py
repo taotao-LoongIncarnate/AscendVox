@@ -4,7 +4,7 @@ from importlib import metadata
 from threading import get_ident,Lock
 import hashlib,sys,tempfile,time,os,json,gc,types
 ROOT=Path(__file__).resolve().parent
-INNER='a49677a030c78b509ad1a88cba043468ce222d0c80af06a05b91b46601ac7817'
+INNER='ca727355f8922f3c7fc343f8067458f2aec1f6a8323bb927711f5dc5dc56c6bd'
 _active=Lock()
 def require(ok,message):
     if not ok:raise ValueError(message)

@@ -1,0 +1,1250 @@
+<!doctype html>
+<html lang="en" data-upload="__DIRECT_UPLOAD__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light">
+<title>AscendVox Studio</title>
+<style>
+:root {
+  --ink:#242e2b; --dim:#646961; --paper:#fffefa; --ground:#f2f0e9; --line:#dcded4;
+  --pine:#153e36; --rust:#a83e22; --cream:#fffaf0; --peach:#ffb68e;
+  font:16px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--ink); background:var(--ground); font-synthesis:none;
+}
+* { box-sizing:border-box }
+body, h1, h2, p, fieldset { margin:0 }
+[hidden] { display:none !important }
+body { min-height:100vh }
+button, input, textarea, select, a { font:inherit; color:inherit; -webkit-tap-highlight-color:transparent }
+button, a { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; background:transparent;
+  border-radius:9px; cursor:pointer; padding:9px 12px; text-decoration:none; font-size:.875rem; font-weight:600 }
+button:disabled, select:disabled, input:disabled, [aria-disabled="true"] { cursor:not-allowed; opacity:.53 }
+button:hover:enabled { background:#edece4 }
+:focus-visible { outline:3px solid #ce691b; outline-offset:3px }
+svg { width:19px; height:19px; flex:none; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.8 }
+.row { display:flex; align-items:center; gap:12px }
+.split { justify-content:space-between }
+.wrap { width:min(1160px, 100% - 80px); margin:auto }
+.top { background:var(--ground); border-bottom:1px solid #ddded4; position:sticky; top:0; z-index:5 }
+.top .wrap { min-height:76px }
+.brand { font-size:1.33rem; font-weight:700; letter-spacing:-.055em; gap:10px; white-space:nowrap }
+.brand svg { width:34px; height:34px; color:var(--rust); stroke-width:3.4 }
+.brand span { font-weight:450; color:#656b61; letter-spacing:-.035em }
+#connection { display:flex; align-items:center; gap:8px; font-size:.82rem; color:var(--dim) }
+#connection::before { content:""; width:8px; height:8px; border-radius:50%; background:#a09e93 }
+#connection[data-state="ok"]::before { background:#31745b }
+#connection[data-state="error"]::before { background:var(--rust) }
+#forget, #clear { font-size:.82rem; color:var(--dim); padding:7px 9px }
+main { padding:34px 0 }
+.workspace { display:grid; grid-template-columns:minmax(0,1fr) 328px; grid-template-areas:"script settings" "sound settings";
+  grid-template-rows:1fr auto; gap:20px }
+.panel { border-radius:18px; background:var(--paper); border:1px solid var(--line); padding:26px;
+  box-shadow:0 2px 4px #27322105 }
+h1, h2, h1 label { font-size:1.08rem; font-weight:650; letter-spacing:-.025em }
+small, .note { font-size:.8rem; color:var(--dim); line-height:1.5 }
+.notice { margin-bottom:18px; padding:12px 16px; border-radius:12px; border:1px solid #e1b8a7; color:#83331e;
+  background:#fff3ea; font-size:.9rem }
+#access { margin-bottom:20px; display:flex; flex-wrap:wrap; gap:15px; align-items:center }
+#access div { flex:1 1 235px }
+#token { flex:2 1 225px }
+#access .primary { min-height:43px; padding:9px 20px }
+.script { grid-area:script; display:flex; flex-direction:column; padding:21px 28px 23px; min-width:0 }
+.count { color:var(--dim); font-variant-numeric:tabular-nums; font-size:.8rem }
+.over { color:var(--rust) }
+#text { display:block; width:100%; min-height:200px; max-height:60vh; flex:1; resize:vertical;
+  border:0; border-radius:5px; padding:7px 4px; margin:18px -4px 25px; background:transparent;
+  font:clamp(1.4rem, 2.1vw, 1.83rem)/1.48 Georgia,"Times New Roman",serif; color:#293933; letter-spacing:-.012em }
+#text::placeholder { color:#858b82 }
+#text:focus-visible { outline:2px solid #b7cabb; outline-offset:4px }
+.samples { border-top:1px solid var(--line); padding-top:16px; display:flex; gap:9px; align-items:center; flex-wrap:wrap }
+.samples span { margin-right:4px; font-size:.8rem; color:var(--dim) }
+.samples button { padding:7px 11px; font-size:.82rem; border:1px solid var(--line); border-radius:8px; font-weight:500 }
+.samples [aria-pressed="true"] { color:#82361f; background:#f9e8dd; border-color:#e7bca5 }
+#regional { margin-top:10px }
+.samples #check-reading { color:var(--pine); font-weight:650; margin-inline-start:auto; background:#e6eee7; border-color:#cadace }
+.samples #check-reading:hover:enabled { background:#d8e7db }
+#reading { background:#eef3ed; padding:14px 16px; margin-top:12px; border-radius:9px; color:var(--pine) }
+#reading-info { font-size:.82rem; font-weight:650 }
+#segments { margin:8px 0 0; padding-inline-start:22px; max-height:16rem; overflow:auto; font:1.05rem/1.5 Georgia,serif }
+#segments li { white-space:pre-wrap; overflow-wrap:anywhere; padding:5px 5px 5px 2px }
+#segments li::marker { font:.78rem system-ui,sans-serif; color:var(--dim) }
+#segments li+li { border-top:1px solid #d6e2d6 }
+#segments small { margin-inline-start:8px; font: .76rem system-ui,sans-serif; color:var(--dim) }
+.settings { grid-area:settings; display:flex; flex-direction:column; gap:18px; min-width:0; padding:24px }
+.settings .row:first-child { min-height:29px }
+#reload { margin:-6px -7px; padding:9px }
+#reload svg, #clear svg { width:16px; height:16px }
+fieldset { display:grid; gap:17px; border:0; padding:0; min-width:0 }
+.field { display:grid; gap:7px; min-width:0 }
+label, .caption { font-size:.87rem; font-weight:600 }
+input[type="text"], input[type="password"], select, #instruction, #transcript {
+  width:100%; min-width:0; height:43px; padding:9px 11px; border-radius:9px; border:1px solid #ced2c8;
+  box-shadow:0 1px 2px #132a2510; background:#fff; font-size:.925rem; text-overflow:ellipsis }
+#instruction, #transcript { resize:vertical; min-height:82px; height:auto }
+#source-picker { grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; gap:3px;
+  padding:4px; background:var(--ground); border-radius:11px }
+#source-picker button { padding:8px 5px; font-size:.81rem }
+#source-picker [aria-pressed="true"] { color:var(--pine); background:var(--paper); box-shadow:0 1px 4px #123a2530 }
+.recording { display:grid; gap:10px; min-width:0 }
+#target-recording { margin-top:19px; padding-top:18px; border-top:1px solid var(--line) }
+#source-recording { margin:18px 0 4px }
+.recording input[type="file"] { display:block; width:100%; min-width:0; font-size:.87rem; padding:8px;
+  overflow:hidden; text-overflow:ellipsis; color:var(--dim); cursor:pointer; border-radius:10px;
+  border:1px dashed #9eafa0; background:#f4f6ef }
+.recording input::file-selector-button { margin-right:10px; padding:8px 12px; border:0; border-radius:7px;
+  color:var(--paper); background:var(--pine); font:inherit; font-weight:600; cursor:pointer }
+.recording audio { width:100%; height:36px }
+.recording small { line-height:1.5 }
+#transcript-wrap { margin-top:4px }
+#transcript { min-height:68px }
+#seed { font-variant-numeric:tabular-nums }
+.toggle { border-top:1px solid var(--line); padding-top:17px }
+#stream { margin:0; appearance:none; cursor:pointer; width:40px; height:24px; padding:3px; border-radius:20px; background:#858a82 }
+#stream::before { content:""; display:block; width:18px; height:18px; border-radius:50%; background:var(--paper) }
+#stream:checked { background:#236251 }
+#stream:checked::before { transform:translateX(16px) }
+#rate { font-variant-numeric:tabular-nums; font-size:.85rem; font-weight:600; color:var(--pine) }
+#speed { width:100%; margin:0; accent-color:var(--pine); cursor:pointer; min-height:23px }
+#speed:disabled { cursor:not-allowed }
+.actions { margin-top:auto }
+.primary { background:var(--rust); color:#fff; border-radius:11px; min-height:51px; font-size:.97rem; gap:10px }
+.primary:hover:enabled { background:#87351d }
+.actions button { width:100% }
+.stop { color:white; background:#9a321f }
+.stop:hover:enabled { background:#762819 }
+.stop svg { fill:currentColor; stroke:none }
+#top-stop { display:none }
+.sound { grid-area:sound; min-width:0; padding:22px 26px; background:var(--pine); color:var(--cream); border:0;
+  box-shadow:inset 0 1px 1px #ffffff12 }
+.sound h2 { font-size:1rem; font-weight:600; letter-spacing:-.012em }
+.sound small { color:#bfd1c8 }
+.sound .status { gap:9px; flex-wrap:wrap }
+#phase { font-size:.8rem; color:#c0d4cc }
+#phase[data-live="true"] { color:var(--peach) }
+#download { font-size:.83rem; font-weight:550; border:1px solid #65847b; padding:8px 11px; white-space:nowrap }
+#download[href]:hover, #play:enabled:hover { background:#306054; color:#fff }
+#download svg { width:16px; height:16px }
+.monitor { margin:17px 0; gap:18px }
+#play { padding:0; width:48px; height:48px; flex:none; border-radius:50%; background:var(--cream); color:var(--pine) }
+#play svg { fill:currentColor; stroke:none; width:23px; height:23px }
+.track { position:relative; min-width:0; flex:1; height:86px }
+canvas { display:block; width:100%; height:100% }
+#seek { position:absolute; inset:0; width:100%; height:100%; opacity:0; margin:0; cursor:pointer }
+#seek:disabled { cursor:default }
+.track:focus-within { outline:2px solid var(--peach); outline-offset:3px; border-radius:4px }
+#time { font-variant-numeric:tabular-nums; font-size:.87rem; min-width:3.4em; text-align:right }
+.readout { border-top:1px solid #42655a; padding-top:14px; gap:19px; flex-wrap:wrap }
+.readout strong { font-size:.81rem; font-weight:550; font-variant-numeric:tabular-nums; color:var(--cream); margin-left:5px }
+.channels { margin-left:auto; gap:9px; flex-wrap:wrap }
+#channel { width:auto; height:33px; color:#fffaf0; background:#1d5045; border-color:#62867b;
+  border-radius:8px; font-size:.81rem; padding:4px 7px; font-weight:550; cursor:pointer }
+#channel:disabled { opacity:.63; cursor:default }
+#channel option { background:#153e36 }
+#raw { padding:6px 2px; color:var(--peach); font-size:.8rem; text-decoration:underline; text-underline-offset:3px }
+footer { margin:20px 1px; color:var(--dim); font-size:.8rem }
+footer svg { width:15px; height:15px }
+@media(max-width:980px) {
+  .wrap { width:calc(100% - 40px) }
+  .workspace { grid-template-columns:minmax(0,1fr) 294px; gap:15px }
+  .panel { padding:20px }
+  .readout { gap:8px 14px }
+  .channels { gap:8px }
+}
+@media(max-width:780px) {
+  .wrap { width:calc(100% - 28px) }
+  .top .wrap { min-height:60px }
+  main { padding:16px 0 }
+  .workspace { grid-template-columns:1fr; grid-template-rows:auto; grid-template-areas:"script" "settings" "sound" }
+  .panel { padding:18px }
+  .script { padding-top:13px }
+  #text { margin:11px -4px 19px; min-height:158px; font-size:1.38rem }
+  .samples { gap:7px }
+  .samples button { padding:8px 10px }
+  fieldset { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:15px 18px }
+  #directions, #language-field, .toggle { grid-column:1/-1 }
+  #mode-field, #language-field, #registered-field { align-self:end }
+  input, textarea, select, .recording { scroll-margin-top:76px }
+  .toggle { padding-top:13px }
+  input[type="text"], input[type="password"], select, #instruction, #transcript { font-size:1rem }
+  .brand { font-size:1.12rem; gap:7px }
+  .brand svg { width:27px }
+  #top-stop { display:inline-flex }
+  .running #connection, .running #forget { display:none }
+  .settings { gap:14px }
+  .track { height:72px }
+  .monitor { gap:11px }
+  #play { width:40px; height:40px }
+  footer { align-items:flex-start }
+}
+@media(max-width:480px) {
+  .top .row { gap:6px }
+  #connection, #forget { font-size:.75rem }
+  #connection { max-width:105px; line-height:1.2 }
+  #connection[data-auth="true"] { display:none }
+  .panel { border-radius:15px; padding:15px }
+  #text { font-size:1.24rem }
+  .samples span { width:100% }
+  .samples button { font-size:.78rem; padding:7px 9px }
+  fieldset { gap:13px 12px }
+  .sound .status { display:block }
+  #phase { display:block; margin-top:2px }
+  #download { font-size:.77rem; padding:8px }
+  .readout { justify-content:space-between }
+  .channels { margin:0; justify-content:space-between; width:100% }
+  #time { font-size:.78rem }
+  #play { width:35px; height:35px }
+}
+</style>
+</head>
+<body>
+<header class="top">
+<div class="wrap row split">
+  <div class="brand row">
+    <svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 16v5M9 11v14M15 4v28M21 13v10M27 8v20M33 16v5"/></svg>
+    <div>AscendVox <span>Studio</span></div>
+  </div>
+  <div class="row">
+    <span id="connection" role="status">Connecting</span>
+    <button id="forget" type="button" hidden>Forget token</button>
+    <button id="top-stop" class="stop" type="button" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>Stop
+    </button>
+  </div>
+</div>
+</header>
+<main class="wrap">
+  <noscript>Enable JavaScript to use this local speech editor.</noscript>
+  <section id="access" class="panel" hidden aria-labelledby="access-label">
+    <div><h2 id="access-label">Service token required</h2>
+    <small>Used only on this page for this service.</small></div>
+    <input id="token" type="password" aria-label="Service token" placeholder="Enter your token" autocomplete="off"
+      autocapitalize="off" autocorrect="off" spellcheck="false">
+    <button id="connect" type="button" class="primary">Connect</button>
+  </section>
+  <p id="notice" class="notice" role="alert" hidden></p>
+  <div class="workspace">
+    <section class="script panel" aria-labelledby="script-label">
+      <div class="row split">
+        <h1 id="script-label"><label id="editor-label" for="text">Script</label></h1>
+        <div class="row">
+          <span id="count" class="count">0 / 4,096</span>
+          <button id="clear" type="button" title="Clear text and audio">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 4h4M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>Clear
+          </button>
+        </div>
+      </div>
+      <textarea id="text" dir="auto" rows="5" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"
+        placeholder="Write or paste the words you want to hear…" aria-describedby="count"></textarea>
+      <div id="examples" class="samples" role="group" aria-label="Example scripts">
+        <span>Examples</span>
+        <button type="button" data-example="en">English</button>
+        <button type="button" data-example="zh" lang="zh">中文</button>
+        <button type="button" data-example="ng">Nigeria</button>
+        <button type="button" data-example="gh">Ghana</button>
+        <button type="button" id="check-reading" aria-controls="reading" aria-expanded="false" disabled>Check reading</button>
+      </div>
+      <div id="reading" hidden>
+        <p id="reading-info" role="status"></p>
+        <ol id="segments" aria-label="Text segments sent to the model" tabindex="0" hidden></ol>
+      </div>
+      <p id="regional" class="note" hidden>Regional examples show local wording. Accent depends on the voice and model.</p>
+      <div class="recording" id="source-recording" hidden>
+        <small id="source-tip">Select the recording that contains the words you want to keep.</small>
+        <input id="source-wav" type="file" accept=".wav,audio/wav,audio/x-wav" autocomplete="off" aria-describedby="source-tip file-tip">
+        <audio id="source-preview" aria-label="Preview source speech" controls preload="metadata" hidden></audio>
+      </div>
+      <div class="recording" id="target-recording" hidden>
+        <label for="target-wav" id="target-label">Reference voice</label>
+        <input id="target-wav" type="file" accept=".wav,audio/wav,audio/x-wav" autocomplete="off" aria-describedby="file-tip">
+        <audio id="target-preview" aria-label="Preview reference voice" controls preload="metadata" hidden></audio>
+        <small id="file-tip">Use authorized WAV files only. Each file must be 0.1–30 seconds, 16–192 kHz and up to 4 MiB.
+          Files go to this service when you generate. The voice stays unregistered.</small>
+        <div id="transcript-wrap" class="field" hidden>
+          <label for="transcript">Reference transcript</label>
+          <textarea id="transcript" rows="2" autocomplete="off" spellcheck="false" autocorrect="off" dir="auto"
+            placeholder="Enter the exact words spoken in the reference."></textarea>
+        </div>
+      </div>
+    </section>
+    <section class="panel settings" aria-labelledby="settings-label">
+      <div class="row split">
+        <h2 id="settings-label">Voice settings</h2>
+        <button id="reload" type="button" title="Reload registered voices" aria-label="Reload registered voices">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 9a8 8 0 1 0 0 6M20 4v5h-5"/></svg>
+        </button>
+      </div>
+      <fieldset id="settings">
+        <div id="source-picker" role="group" aria-label="Voice source" hidden>
+          <button type="button" id="registered" aria-pressed="true">Registered</button>
+          <button type="button" id="upload" aria-pressed="false">Reference WAV</button>
+        </div>
+        <div class="field" id="registered-field">
+          <label for="voice">Registered voice</label>
+          <select id="voice" disabled><option value="">Loading voices…</option></select>
+        </div>
+        <div id="mode-field" class="field">
+          <label for="mode">Mode</label>
+          <select id="mode">
+            <option value="cross_lingual">Cross-lingual</option>
+            <option value="zero_shot">Zero-shot</option>
+            <option value="instruct2">Instruction</option>
+            <option id="sft-option" value="sft">Fine-tuned (SFT)</option>
+            <option id="vc-option" value="vc" hidden disabled>Voice conversion</option>
+          </select>
+        </div>
+        <div class="field" id="language-field">
+          <label for="language">Read numbers and dates in</label>
+          <select id="language" autocomplete="off">
+            <option value="auto">Auto</option>
+            <option value="en">English</option>
+            <option value="en-GH">English · Ghana (day first)</option>
+            <option value="en-NG">English · Nigeria (day first)</option>
+            <option value="zh">Mandarin</option>
+          </select>
+        </div>
+        <div id="directions" class="field" hidden>
+          <div class="row split"><label for="instruction">Voice instruction</label>
+            <span id="instruction-count" class="count">0 / 1,024</span></div>
+          <textarea id="instruction" rows="2" dir="auto" spellcheck="false" autocomplete="off" autocorrect="off"
+            placeholder="Speak gently, with a short pause before the last sentence." aria-describedby="instruction-count"></textarea>
+        </div>
+        <div class="row split toggle">
+          <label for="stream">Stream audio</label>
+          <input type="checkbox" id="stream" role="switch" checked autocomplete="off">
+        </div>
+        <div class="field">
+          <div class="row split"><label for="speed">Speed</label><output id="rate" for="speed">1.00×</output></div>
+          <input id="speed" type="range" min="0.5" max="2" step="0.05" value="1" disabled aria-describedby="rate-note">
+          <small id="rate-note">Turn off streaming to adjust speed.</small>
+        </div>
+        <div class="field">
+          <label for="seed">Seed <small>· optional</small></label>
+          <input id="seed" type="text" inputmode="numeric" spellcheck="false" autocomplete="off" placeholder="Random">
+        </div>
+      </fieldset>
+      <div class="actions">
+        <button id="generate" class="primary" type="button" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M7.5 6v12M12 3v18M16.5 8v8M21 10v4"/></svg>
+          <span id="generate-label">Generate speech</span>
+        </button>
+        <button id="stop" class="primary stop" type="button" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>Stop
+        </button>
+      </div>
+    </section>
+    <section class="sound panel" aria-labelledby="audio-label">
+      <div class="row split">
+        <div class="row status"><h2 id="audio-label">Audio preview</h2>
+          <span id="phase" role="status">No audio yet</span>
+        </div>
+        <a id="download" download="ascendvox.wav" aria-disabled="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 15v5h16v-5"/></svg>Download WAV
+        </a>
+      </div>
+      <div class="row monitor">
+        <button type="button" id="play" aria-label="Play recording" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" d="M7 4l13 8-13 8Z"/></svg>
+        </button>
+        <div class="track">
+          <canvas id="wave" aria-hidden="true"></canvas>
+          <input type="range" min="0" max="1" value="0" step="1" id="seek" disabled aria-label="Playback position">
+        </div>
+        <span id="time">00:00</span>
+      </div>
+      <div class="row readout">
+        <small title="Time from request to the first complete PCM sample">First PCM<strong id="first">—</strong></small>
+        <small>Generated<strong id="duration">0.00 s</strong></small>
+        <div class="row channels">
+          <select id="channel" aria-label="Playback and WAV format" title="Compare the finished recording on a simulated call" disabled>
+            <option value="">Original · 24 kHz</option>
+            <option value="mulaw">Call · 8 kHz μ-law</option>
+            <option value="alaw">Call · 8 kHz A-law</option>
+          </select>
+          <a id="raw" hidden download>Save G.711</a>
+        </div>
+      </div>
+    </section>
+  </div>
+  <footer class="row">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/></svg>
+    <span>Only this service receives your input. This page keeps no history.</span>
+  </footer>
+</main>
+<script>
+"use strict";
+(() => {
+  const $ = id => document.getElementById(id);
+  const examples = {
+    en: "The little café by the river is open again. If you get there before the rain starts, save me a seat by the window.",
+    zh: "雨停了，街角的面包店刚刚开门。等你到的时候，我会在靠窗的那张小桌旁等你。",
+    ng: "Good afternoon, Chidi. We received your payment of ₦12,450.75. Your parcel is ready for collection at our Yaba counter.",
+    gh: "Ama, we have refunded GH₵35.50 to your mobile money wallet. May we leave your parcel at the front desk in Tema?"
+  };
+  const presets = [...$("examples").querySelectorAll("[data-example]")];
+  let checking = null;
+  const RATE = 24000, BLOCK = 1200, MAX_BYTES = 64 * 1024 * 1024;
+  let token = "", listing = null, request = null, take = null;
+  let context = null, player = null, playTicket = 0, paintQueued = false;
+  const uploads = document.documentElement.dataset.upload === "true";
+  let fromFile = false;
+  const wave = $("wave");
+  const pen = wave.getContext("2d");
+
+  class StudioError extends Error {}
+  function notice(message = "") {
+    $("notice").textContent = message;
+    $("notice").hidden = !message;
+  }
+  function phase(label, live = false) {
+    $("phase").textContent = label;
+    $("phase").dataset.live = String(live);
+  }
+  function connection(label, state) {
+    $("connection").textContent = label;
+    $("connection").dataset.state = state;
+    $("connection").dataset.auth = String(Boolean(token));
+    $("forget").hidden = !token;
+  }
+  function count(field, target, limit) {
+    const length = Array.from($(field).value).length;
+    $(target).textContent = length.toLocaleString("en") + " / " + limit.toLocaleString("en");
+    $(target).classList.toggle("over", length > limit);
+  }
+  function resetRecording(part) {
+    const audio = $(part+"-preview");
+    if (audio.hasAttribute("src")) {
+      audio.pause();
+      URL.revokeObjectURL(audio.src);
+      audio.removeAttribute("src");
+      audio.load();
+    }
+    audio.hidden = true;
+  }
+  function clearRecording(part) {
+    resetRecording(part);
+    $(part+"-wav").value = "";
+  }
+  function selectRecording(part) {
+    resetRecording(part);
+    notice();
+    const file = $(part+"-wav").files[0];
+    if (file) {
+      if (file.size < 44 || file.size > 4194304) {
+        clearRecording(part);
+        notice("Choose a valid WAV file up to 4 MiB.");
+      } else {
+        const audio = $(part+"-preview");
+        audio.src = URL.createObjectURL(file);
+        audio.hidden = false;
+      }
+    }
+    sync();
+  }
+  function voiceSource(useFile) {
+    fromFile = useFile && uploads && Boolean(token);
+    if (!fromFile) {
+      clearRecording("target");
+      clearRecording("source");
+      $("transcript").value = "";
+    }
+    if ($("mode").value === (fromFile ? "sft" : "vc")) $("mode").value = "cross_lingual";
+    $("sft-option").hidden = $("sft-option").disabled = fromFile;
+    $("vc-option").hidden = $("vc-option").disabled = !fromFile;
+    $("registered").setAttribute("aria-pressed", String(!fromFile));
+    $("upload").setAttribute("aria-pressed", String(fromFile));
+    $("registered-field").hidden = fromFile;
+    $("target-recording").hidden = !fromFile;
+    sync();
+  }
+  function sync() {
+    const busy = Boolean(request || player || switching);
+    const done = Boolean(take && take.complete);
+    const live = $("stream").checked;
+    $("settings").disabled = busy;
+    $("reload").disabled = busy || Boolean(listing);
+    $("voice").disabled = !$("voice").value || Boolean(listing);
+    const linked = $("connection").dataset.state === "ok";
+    $("source-picker").hidden = !uploads || !token || !linked;
+    $("registered").disabled = $("voice").disabled;
+    const vc = fromFile && $("mode").value === "vc";
+    const zeroShot = fromFile && $("mode").value === "zero_shot";
+    $("editor-label").textContent = vc ? "Source speech" : "Script";
+    $("editor-label").htmlFor = vc ? "source-wav" : "text";
+    $("source-recording").hidden = !vc;
+    $("transcript-wrap").hidden = !zeroShot;
+    $("transcript").readOnly = busy;
+    $("target-label").textContent = vc ? "Target voice" : "Reference voice";
+    $("generate-label").textContent = vc ? "Convert voice" : "Generate speech";
+    for (const part of ["source","target"]) {
+      $(part+"-wav").disabled = busy || !linked;
+      const preview = $(part+"-preview");
+      if (busy) preview.pause();
+      preview.hidden = busy || !preview.hasAttribute("src");
+    }
+    $("count").hidden = $("text").hidden = $("examples").hidden = $("language-field").hidden = vc;
+    $("regional").hidden = vc || !["ng","gh"].some(k => examples[k] === $("text").value);
+    if (vc || !linked) clearReading();
+    $("check-reading").disabled = busy || !linked || !$("text").value.trim() || Boolean(checking);
+    $("text").readOnly = busy;
+    $("clear").disabled = busy;
+    for (const preset of presets) preset.disabled = busy;
+    $("directions").hidden = $("mode").value !== "instruct2";
+    $("speed").disabled = live;
+    if (live) $("speed").value = "1";
+    $("rate").textContent = Number($("speed").value).toFixed(2) + "×";
+    $("rate-note").textContent = live ? "Turn off streaming to adjust speed." : "Playback starts after generation.";
+    const inputReady = vc ? $("source-wav").files.length : $("text").value.trim();
+    const voiceReady = fromFile ? $("target-wav").files.length && (!zeroShot || $("transcript").value.trim()) :
+      !$("voice").disabled;
+    $("generate").disabled = busy || !linked || !inputReady || !voiceReady;
+    $("generate").hidden = busy;
+    $("stop").hidden = $("top-stop").hidden = !busy;
+    document.body.classList.toggle("running", busy);
+    $("channel").disabled = $("play").disabled = $("seek").disabled = !done || Boolean(switching);
+    $("play").setAttribute("aria-label", player && done ? "Pause recording" : "Play recording");
+    $("play-icon").setAttribute("d", player && done ? "M5 4h5v16H5zM14 4h5v16h-5z" : "M7 4l13 8-13 8Z");
+    $("download").setAttribute("aria-disabled", String(!done));
+    $("forget").disabled = busy;
+    paintSoon();
+  }
+  function updateText() {
+    clearReading();
+    count("text", "count", 4096);
+    const selected = Object.keys(examples).find(k => examples[k] === $("text").value);
+    for (const preset of presets) preset.setAttribute("aria-pressed", String(selected === preset.dataset.example));
+    sync();
+  }
+  function useExample(key) {
+    const field = $("text");
+    if (field.value.trim() && !Object.values(examples).includes(field.value) &&
+        !confirm("Replace your script with this example?")) return;
+    field.value = examples[key];
+    $("language").value = ({gh:"en-GH", ng:"en-NG", zh:"zh", en:"en"})[key];
+    updateText();
+  }
+
+  // These are the only network requests. Never forward a bearer token on a redirect.
+  function api(path, controller, body) {
+    const headers = {};
+    if (token) headers.Authorization = "Bearer " + token;
+    if (typeof body === "string") headers["Content-Type"] = "application/json";
+    return fetch(path, {method:body === undefined ? "GET" : "POST", headers, body,
+      signal:controller.signal, mode:"same-origin", cache:"no-store", redirect:"error",
+      credentials:"omit", referrerPolicy:"no-referrer"});
+  }
+  function httpError(status) {
+    if (status === 429 || status === 503) return "The service is busy. Please try again shortly.";
+    if (status === 408 || status === 504) return "The service timed out. Try a shorter script.";
+    if (fromFile && (status === 400 || status === 413))
+      return "Check the selected mode and recordings. Use a WAV of 0.1–30 seconds and up to 4 MiB per file.";
+    if (status === 413) return "This script is too long for the service. Try a shorter section.";
+    if (status === 400) return "The service rejected this request. Check the selected voice, mode and text.";
+    return "The service could not complete the request (HTTP " + status + ").";
+  }
+  function clearReading() {
+    if (checking) checking.abort();
+    checking = null;
+    $("reading").hidden = true;
+    $("reading-info").textContent = "";
+    $("segments").replaceChildren();
+    $("segments").hidden = true;
+    $("check-reading").textContent = "Check reading";
+    $("check-reading").setAttribute("aria-expanded", "false");
+  }
+  async function checkReading() {
+    if ($("check-reading").disabled) return;
+    if (!$("reading").hidden) { clearReading(); return; }
+    const current = checking = new AbortController();
+    const body = JSON.stringify({text:$("text").value, text_language:$("language").value});
+    $("check-reading").setAttribute("aria-expanded", "true");
+    $("check-reading").textContent = "Hide reading";
+    $("reading").hidden = false;
+    $("reading-info").textContent = "Checking words and segment breaks…";
+    sync();
+    const timeout = setTimeout(() => current.abort(), 15000);
+    try {
+      const response = await api("/v1/tts/preview", current, body);
+      if (current !== checking) return;
+      if (response.status === 401) { challenge(); return; }
+      if (response.status === 404) throw new StudioError("This server does not support reading previews.");
+      if (response.status === 400 || response.status === 413)
+        throw new StudioError("Check for words to read, or try a shorter script.");
+      if (!response.ok) throw new StudioError(httpError(response.status));
+      const result = await response.json();
+      if (current !== checking) return;
+      const rows = document.createDocumentFragment();
+      for (const part of result.segments) {
+        const item = document.createElement("li");
+        item.dir = "auto";
+        item.textContent = part.text;
+        const size = document.createElement("small");
+        size.textContent = part.tokens + (part.tokens === 1 ? " token" : " tokens");
+        item.append(size);
+        rows.append(item);
+      }
+      $("reading-info").textContent = "Model input · " + result.text_language +
+        (result.lexicon ? " · Pronunciation dictionary on" : "") + " · Listen to confirm pronunciation.";
+      $("segments").replaceChildren(rows);
+      $("segments").hidden = false;
+    } catch (error) {
+      if (current === checking)
+        $("reading-info").textContent = error instanceof StudioError ? error.message : "Could not check the script. Try again.";
+    } finally {
+      clearTimeout(timeout);
+      if (current === checking) { checking = null; sync(); }
+    }
+  }
+  function challenge() {
+    const retry = Boolean(token);
+    token = "";
+    $("token").value = "";
+    $("access").hidden = false;
+    $("voice").replaceChildren(new Option("Connect to load voices", ""));
+    connection("Sign in", "error");
+    voiceSource(false);
+    notice(retry ? "The token was not accepted. Enter a valid service token." : "");
+    sync();
+  }
+  async function loadVoices() {
+    if (request || player) return;
+    if (location.protocol !== "https:" && !(location.protocol === "http:" &&
+        /^(?:localhost|127(?:\.\d+){3}|\[::1\])$/.test(location.hostname))) {
+      connection("Unavailable", "error");
+      notice("Open Studio from the speech service on localhost or over HTTPS.");
+      return;
+    }
+    if (listing) listing.abort();
+    const task = new AbortController();
+    listing = task;
+    const previous = $("voice").value;
+    const timer = setTimeout(() => task.abort(), 20000);
+    notice();
+    connection("Connecting", "");
+    $("connect").disabled = true;
+    sync();
+    try {
+      const response = await api("/v1/voices", task);
+      if (listing !== task) return;
+      if (response.status === 401) return challenge();
+      if (response.status !== 200) throw new StudioError(httpError(response.status));
+      const {voices} = await response.json();
+      if (listing !== task) return;
+      if (!Array.isArray(voices) || voices.some(v => typeof v !== "string" || !v.trim()))
+        throw new StudioError("The service returned an invalid voice list.");
+      $("access").hidden = true;
+      if (voices.length) {
+        $("voice").replaceChildren(...voices.map(v => new Option(v,v)));
+        if (voices.includes(previous)) $("voice").value = previous;
+      } else {
+        $("voice").replaceChildren(new Option("No registered voices", ""));
+        if (uploads && token) voiceSource(true);
+        else notice("Register a voice on the service, then reload the voice list.");
+      }
+      connection("Connected", "ok");
+    } catch (error) {
+      if (listing !== task) return;
+      $("voice").replaceChildren(new Option("Voices unavailable", ""));
+      connection("Unavailable", "error");
+      notice(error instanceof StudioError ? error.message : "Could not load voices. Check the service and reload the list.");
+    } finally {
+      clearTimeout(timer);
+      if (listing === task) {
+        listing = null;
+        $("connect").disabled = false;
+        sync();
+      }
+    }
+  }
+  function connect() {
+    if (listing) return;
+    const value = $("token").value;
+    $("token").value = "";
+    if (!/^[!-~]{1,4096}$/.test(value)) return notice("Enter the token without spaces or the Bearer prefix.");
+    token = value;
+    loadVoices();
+  }
+  function validText(value, limit) {
+    return value.trim() && !/[\x00\uD800-\uDFFF]/u.test(value) && Array.from(value).length <= limit;
+  }
+  function payload() {
+    const input = {text:$("text").value, voice:$("voice").value, mode:$("mode").value,
+      stream:$("stream").checked, speed:$("stream").checked ? 1 : Number($("speed").value)};
+    if (input.mode !== "vc" && !validText(input.text,4096))
+      throw new StudioError("Enter a script of up to 4,096 characters.");
+    if (!fromFile && !input.voice) throw new StudioError("Choose a registered voice.");
+    if ($("language").value !== "auto") input.text_language = $("language").value;
+    if (input.mode === "instruct2") {
+      input.instruct_text = $("instruction").value;
+      if (!validText(input.instruct_text,1024))
+        throw new StudioError("Enter a voice instruction of up to 1,024 characters.");
+    }
+    const seed = $("seed").value.trim().replace(/^0+(?=\d)/,"");
+    if (seed && (!/^\d{1,19}$/.test(seed) || (seed.length === 19 && seed > "9223372036854775807")))
+      throw new StudioError("The seed must be an integer from 0 to 9223372036854775807.");
+    if (fromFile) {
+      const form = new FormData();
+      form.append("stream", String(input.stream));
+      form.append("speed", String(input.speed));
+      if (seed) form.append("seed", seed);
+      if (input.mode === "vc") {
+        form.append("source_wav", $("source-wav").files[0], "source.wav");
+      } else {
+        form.append("tts_text", input.text);
+        if (input.text_language) form.append("text_language", input.text_language);
+        if (input.instruct_text) form.append("instruct_text", input.instruct_text);
+        if (input.mode === "zero_shot") {
+          const words = $("transcript").value;
+          if (!validText(words,4096)) throw new StudioError("Enter a transcript of up to 4,096 characters.");
+          form.append("prompt_text", words);
+        }
+      }
+      form.append("prompt_wav", $("target-wav").files[0], "reference.wav");
+      return form;
+    }
+    const json = JSON.stringify(input);
+    if (!seed) return json;
+    // An exact JSON integer even above Number.MAX_SAFE_INTEGER. Only decimal digits reach here.
+    return json.slice(0,-1) + ',"seed":' + seed + '}';
+  }
+
+  // PCM blocks share the same frame coordinates for the waveform, playback and WAV export.
+  function block(t, bytes) {
+    t.blocks.push(bytes);
+    const data = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const count = bytes.length / 2;
+    for (let start = 0; start < count; start += 120) {
+      let peak = 0;
+      for (let i = start; i < Math.min(count, start+120); i++)
+        peak = Math.max(peak, Math.abs(data.getInt16(i*2,true)));
+      t.peaks.push(peak / 32768);
+    }
+    t.frames += count;
+  }
+  function append(t, bytes) {
+    t.received += bytes.length;
+    if (t.received > MAX_BYTES) throw new StudioError("This recording exceeds 64 MiB. Split the script into shorter sections.");
+    if (t.first === null && t.received >= 2) {
+      t.first = performance.now() - t.sent;
+      $("first").textContent = Math.round(t.first) + " ms";
+      phase(t.live ? "Buffering" : "Generating", true);
+    }
+    // A transport read may end halfway through a little-endian sample.
+    for (let i = 0; i < bytes.length;) {
+      const count = Math.min(bytes.length-i, t.tail.length-t.used);
+      t.tail.set(bytes.subarray(i,i+count), t.used);
+      t.used += count;
+      i += count;
+      if (t.used === t.tail.length) {
+        block(t,t.tail);
+        t.used = 0;
+        t.tail = new Uint8Array(2*BLOCK);
+      }
+    }
+    if (t.live && t.frames) {
+      if (!player) startPlayback(t);
+      else schedule(player);
+    }
+    paintSoon();
+  }
+  const TELEPHONE = __PHONE_TABLES__;
+  let switching = false;
+
+  function selectFiles(t) {
+    $("download").href = t.url;
+    $("download").download = t.codec ? "ascendvox-"+t.codec+"-8k.wav" : "ascendvox.wav";
+    $("raw").hidden = !t.raw;
+    if (t.raw) {
+      $("raw").href = t.raw;
+      $("raw").download = t.codec === "mulaw" ? "ascendvox.ulaw" : "ascendvox.alaw";
+      $("raw").textContent = t.codec === "mulaw" ? "Save .ulaw" : "Save .alaw";
+    } else $("raw").removeAttribute("href");
+    $("channel").value = t.codec || "";
+    $("seek").max = String(t.frames);
+  }
+
+  function releasePhone(t) {
+    if (t && t.raw) {
+      URL.revokeObjectURL(t.url);
+      URL.revokeObjectURL(t.raw);
+    }
+  }
+
+  async function telephone(source, codec, ticket) {
+    // Q24 weights, transfer curves and expansion values come directly from
+    // audio.telephony. All FIR sums fit exactly in a JavaScript Number.
+    const {taps,scale} = TELEPHONE;
+    const rows = TELEPHONE[codec], radius = (taps.length-1)/2;
+    const encode = new Uint8Array(65536), decode = new Int16Array(256);
+    rows.forEach(([first,code,sample], i) => {
+      const end = i+1 < rows.length ? rows[i+1][0] : 32768;
+      encode.fill(code,first+32768,end+32768);
+      decode[code] = sample;
+    });
+    const length = Math.ceil(source.frames/3);
+    const t = {rate:8000,complete:true,codec,source,received:2*length,frames:0,blocks:[],peaks:[]};
+    const bytes = new Uint8Array(length);
+    // One output block needs three input blocks and both sides of the filter.
+    const samples = new Int16Array(3*BLOCK+2*radius);
+    const tapsUsed = [];
+    for (let i = 1; i <= radius; i++) if (taps[radius+i]) tapsUsed.push(i);
+    let until = performance.now()+12;
+    for (let base=0; base<length; base+=BLOCK) {
+      if (performance.now() > until) {
+        await new Promise(resolve => setTimeout(resolve,0));
+        if (ticket !== playTicket) return null;
+        until = performance.now()+12;
+      }
+      samples.fill(0);
+      const start = base*3-radius;
+      for (let i=Math.max(0,start); i<Math.min(source.frames,start+samples.length);) {
+        const b=source.blocks[Math.floor(i/BLOCK)];
+        const data=new DataView(b.buffer,b.byteOffset,b.byteLength);
+        const limit=Math.min(i+data.byteLength/2-(i%BLOCK),start+samples.length);
+        while (i<limit) {
+          samples[i-start]=data.getInt16(i%BLOCK*2,true);
+          i++;
+        }
+      }
+      const count=Math.min(BLOCK,length-base);
+      const pcm=new Uint8Array(count*2), view=new DataView(pcm.buffer);
+      for (let i=0; i<count; i++) {
+        const center=3*i+radius;
+        let sum=taps[radius]*samples[center];
+        for (const j of tapsUsed) sum+=taps[radius+j]*(samples[center-j]+samples[center+j]);
+        const index=Math.max(0,Math.min(65535,Math.floor(sum/scale+.5)+32768));
+        const code=bytes[base+i]=encode[index];
+        view.setInt16(2*i,decode[code],true);
+      }
+      block(t,pcm);
+    }
+    t.url=URL.createObjectURL(wav(t));
+    t.raw=URL.createObjectURL(new Blob([bytes],{type:"application/octet-stream"}));
+    return t;
+  }
+
+  async function changeChannel() {
+    if (!take || !take.complete || switching) return;
+    const original=take.source || take, codec=$("channel").value;
+    const resume=Boolean(player);
+    if (player) position(player);
+    silence();
+    const ticket=playTicket;
+    switching=ticket;
+    phase("Preparing preview",true);
+    sync();
+    try {
+      const next=codec ? await telephone(original,codec,ticket) : original;
+      if (ticket !== playTicket) return;
+      next.position=take.position >= take.frames ? next.frames :
+                    Math.min(next.frames,Math.round(take.position*next.rate/take.rate));
+      releasePhone(take);
+      take=next;
+      selectFiles(take);
+      if (resume && take.position < take.frames) startPlayback(take);
+      else phase("Ready");
+    } catch {
+      if (switching === ticket) {
+        stop();
+        notice("Could not switch the preview. The recording is still available.");
+      }
+    } finally {
+      if (switching === ticket) {
+        switching=false;
+        sync();
+      }
+    }
+  }
+
+  function wav(t) {
+    const header = new ArrayBuffer(44);
+    const view = new DataView(header);
+    const tag = (offset, code) => {
+      for (let i = 0; i < code.length; i++) view.setUint8(offset+i, code.charCodeAt(i));
+    };
+    tag(0,"RIFF");
+    view.setUint32(4,36+t.received,true);
+    tag(8,"WAVEfmt ");
+    view.setUint32(16,16,true);
+    view.setUint16(20,1,true);
+    view.setUint16(22,1,true);
+    view.setUint32(24,t.rate,true);
+    view.setUint32(28,t.rate*2,true);
+    view.setUint16(32,2,true);
+    view.setUint16(34,16,true);
+    tag(36,"data");
+    view.setUint32(40,t.received,true);
+    return new Blob([header,...t.blocks], {type:"audio/wav"});
+  }
+  function discard() {
+    releasePhone(take);
+    const original = take && (take.source || take);
+    if (original && original.url) URL.revokeObjectURL(original.url);
+    $("channel").value = "";
+    $("raw").removeAttribute("href");
+    $("raw").hidden = true;
+    take = null;
+    $("download").removeAttribute("href");
+    $("first").textContent = "—";
+    $("duration").textContent = "0.00 s";
+    $("time").textContent = "00:00";
+    $("seek").value = "0";
+    paintSoon();
+  }
+
+  async function enableAudio() {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) throw new StudioError("This browser does not support Web Audio.");
+    if (!context || context.state === "closed") {
+      try { context = new Audio({sampleRate:RATE, latencyHint:"interactive"}); }
+      catch { context = new Audio(); }
+    }
+    if (context.state !== "running") await context.resume();
+    if (!context || context.state !== "running") throw new StudioError("Allow audio playback and try again.");
+  }
+  function position(p) {
+    const now = context.currentTime;
+    for (const [node, span] of p.nodes) {
+      if (now < span.at) break;
+      if (now < span.end) {
+        p.take.position = span.first + Math.floor((now-span.at)*p.take.rate);
+        break;
+      }
+      p.take.position = span.last;
+      node.disconnect();
+      p.nodes.delete(node);
+    }
+  }
+  function silence() {
+    ++playTicket;
+    const p = player;
+    if (!p) return;
+    player = null;
+    clearInterval(p.timer);
+    for (const node of p.nodes.keys()) {
+      try { node.stop(); } catch {}
+      node.disconnect();
+    }
+    p.nodes.clear();
+  }
+  function schedule(p) {
+    if (player !== p) return;
+    const t = p.take;
+    position(p);
+    // Refill ahead of time. Successive start times come from the audio clock, never from the timer.
+    while (p.cursor < t.frames && p.edge < context.currentTime + 1.2) {
+      const bytes = t.blocks[Math.floor(p.cursor/BLOCK)];
+      const offset = p.cursor % BLOCK;
+      const count = bytes.length/2 - offset;
+      const buffer = context.createBuffer(1,count,t.rate);
+      const floats = buffer.getChannelData(0);
+      const data = new DataView(bytes.buffer,bytes.byteOffset+offset*2,count*2);
+      for (let i = 0; i < count; i++) floats[i] = data.getInt16(i*2,true)/32768;
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+      source.connect(context.destination);
+      const now = context.currentTime;
+      const at = p.edge > now ? p.edge : now + .04;
+      const end = at + count/t.rate;
+      p.nodes.set(source,{at,end,first:p.cursor,last:p.cursor+count});
+      source.start(at);
+      p.edge = end;
+      p.cursor += count;
+    }
+    if (t.complete && !p.nodes.size && p.cursor === t.frames) {
+      silence();
+      t.position = t.frames;
+      phase("Ready");
+      sync();
+    } else {
+      const label = !p.nodes.size ? "Buffering" : t.complete ? "Playing" : "Streaming";
+      if ($("phase").textContent !== label) phase(label,true);
+      paintSoon();
+    }
+  }
+  function startPlayback(t) {
+    silence();
+    if (t.position >= t.frames) t.position = 0;
+    const p = {take:t, cursor:t.position, edge:0, nodes:new Map()};
+    player = p;
+    p.timer = setInterval(() => {
+      try { schedule(p); }
+      catch { stop(); notice("Playback was interrupted. Check your audio device."); }
+    }, 40);
+    schedule(p);
+    sync();
+  }
+  async function play() {
+    if (!take || !take.complete) return;
+    if (player) {
+      position(player);
+      silence();
+      phase("Paused");
+      sync();
+      return;
+    }
+    const ticket = ++playTicket;
+    const t = take;
+    try {
+      await enableAudio();
+      if (ticket === playTicket && take === t) startPlayback(t);
+    } catch {
+      if (take === t) {
+        stop();
+        notice("Could not play the recording. Check audio permissions or download the WAV.");
+      }
+    }
+  }
+  function seek() {
+    if (!take || !take.complete) return;
+    const wasPlaying = Boolean(player);
+    silence();
+    take.position = Number($("seek").value);
+    if (wasPlaying && take.position < take.frames) startPlayback(take);
+    else {
+      phase(take.position === take.frames ? "Ready" : "Paused");
+      sync();
+    }
+  }
+
+  function stop() {
+    switching = false;
+    $("channel").value = take && take.codec || "";
+    const job = request;
+    request = null;
+    silence();
+    if (job) {
+      clearTimeout(job.timer);
+      job.controller.abort();
+      if (job.reader) job.reader.cancel().catch(() => {});
+    }
+    if (take && take.complete) {
+      take.position = 0;
+      phase("Ready");
+    } else {
+      discard();
+      phase("Stopped");
+    }
+    sync();
+  }
+  function watch(job) {
+    clearTimeout(job.timer);
+    job.timer = setTimeout(() => {
+      if (request !== job) return;
+      stop();
+      notice("No response from the service for six minutes. Try a shorter script.");
+    },360000);
+  }
+  async function generate() {
+    if (request || player || $("generate").disabled) return;
+    let body;
+    try { body = payload(); }
+    catch (error) { notice(error.message); return; }
+    notice();
+    silence();
+    discard();
+    const form = body instanceof FormData;
+    const endpoint = form ? "/inference_" + $("mode").value : "/v1/tts";
+    const job = {controller:new AbortController()};
+    const t = {rate:RATE, live:$("stream").checked, complete:false, first:null, received:0, position:0, frames:0,
+      used:0, tail:new Uint8Array(BLOCK*2), blocks:[], peaks:[]};
+    request = job;
+    take = t;
+    phase("Preparing audio");
+    sync();
+    try {
+      await enableAudio();
+      if (request !== job) return;
+      phase("Waiting for audio",true);
+      watch(job);
+      t.sent = performance.now();
+      const response = await api(endpoint, job.controller, body);
+      if (request !== job) return;
+      if (response.status === 401) {
+        stop();
+        challenge();
+        return;
+      }
+      if (response.status !== 200) throw new StudioError(httpError(response.status));
+      const headers = response.headers;
+      const mime = (headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+      const encoding = (headers.get("Content-Encoding") || "identity").toLowerCase();
+      const validType = form ? mime === "audio/raw" && headers.get("X-Format") === "pcm-int16" : mime === "audio/pcm";
+      if (!response.body || !validType || headers.get("X-Sample-Rate") !== String(RATE) ||
+          encoding !== "identity") throw new StudioError("Expected uncompressed 24 kHz PCM from this service.");
+      const length = headers.get("Content-Length");
+      job.reader = response.body.getReader();
+      for (;;) {
+        const part = await job.reader.read();
+        if (request !== job) return;
+        if (part.done) break;
+        if (!part.value.length) continue;
+        watch(job);
+        append(t,part.value);
+      }
+      // Fetch reports a broken chunked transfer as a read failure. Never publish from a catch or finally.
+      if (!t.received || t.received % 2 || (length !== null && Number(length) !== t.received))
+        throw new StudioError("The service returned empty or incomplete audio. No recording was saved.");
+      if (t.used) block(t,t.tail.slice(0,t.used));
+      if (t.frames*2 !== t.received) throw new StudioError("Incomplete audio. No recording was saved.");
+      t.url = URL.createObjectURL(wav(t));
+      t.complete = true;
+      request = null;
+      selectFiles(t);
+      if (!player) startPlayback(t);
+      else schedule(player);
+      sync();
+    } catch (error) {
+      if (take !== t) return;
+      stop();
+      if (t.complete) {
+        notice("Playback failed. The complete WAV is available to download.");
+      } else {
+        phase("Not completed");
+        notice(error instanceof StudioError ? error.message :
+          "The audio stream failed. Check the service and your browser’s audio permissions.");
+      }
+    } finally {
+      clearTimeout(job.timer);
+      if (job.reader) job.reader.releaseLock();
+    }
+  }
+
+  function clock(frame, rate) {
+    const seconds = Math.floor(frame/rate);
+    return String(Math.floor(seconds/60)).padStart(2,"0") + ":" + String(seconds%60).padStart(2,"0");
+  }
+  function paintSoon() {
+    if (!paintQueued) {
+      paintQueued = true;
+      requestAnimationFrame(paint);
+    }
+  }
+  function paint() {
+    paintQueued = false;
+    const w = wave.clientWidth, h = wave.clientHeight;
+    if (!w || !h) return;
+    const ratio = Math.min(2,window.devicePixelRatio || 1);
+    const width = Math.round(w*ratio), height = Math.round(h*ratio);
+    if (wave.width !== width || wave.height !== height) {
+      wave.width = width;
+      wave.height = height;
+    }
+    pen.setTransform(ratio,0,0,ratio,0,0);
+    pen.clearRect(0,0,w,h);
+    pen.fillStyle = "#45665c";
+    pen.fillRect(0,Math.floor(h/2),w,1);
+    for (let x = 1; x < w; x += 24) {
+      pen.fillRect(x,1,1,4);
+      pen.fillRect(x,h-5,1,4);
+    }
+    if (!take) return;
+    const t = take;
+    $("duration").textContent = (Math.floor(t.received/2)/t.rate).toFixed(2)+" s";
+    $("time").textContent = clock(t.position,t.rate);
+    if (t.complete) {
+      $("seek").value = String(t.position);
+      $("seek").setAttribute("aria-valuetext", clock(t.position,t.rate)+" of "+clock(t.frames,t.rate));
+    }
+    if (!t.frames) return;
+    const playhead = Math.min(w-1,Math.floor(t.position*w/t.frames));
+    const bins = Math.max(1,Math.floor(w/3)), size = t.peaks.length / bins;
+    for (let i = 0; i < bins; i++) {
+      const last = Math.min(t.peaks.length, Math.ceil((i+1)*size));
+      let peak = 0;
+      for (let j = Math.floor(i*size); j < last; j++) peak = Math.max(peak,t.peaks[j]);
+      const bar = Math.max(1,Math.round(peak*(h-10)));
+      const x = Math.floor(i*w/bins);
+      pen.fillStyle = x < playhead ? "#ffb68e" : "#94b6a9";
+      pen.fillRect(x,Math.floor((h-bar)/2),2,bar);
+    }
+    pen.fillStyle = "#fffaf0";
+    pen.fillRect(playhead,0,1,h);
+  }
+
+  function clearEditor() {
+    stop();
+    discard();
+    notice();
+    $("text").value = "";
+    $("instruction").value = "";
+    $("transcript").value = "";
+    clearRecording("target");
+    clearRecording("source");
+    $("language").value = "auto";
+    count("instruction","instruction-count",1024);
+    phase("No audio yet");
+    updateText();
+  }
+  function forget() {
+    if (listing) listing.abort();
+    listing = null;
+    token = "";
+    $("token").value = "";
+    $("access").hidden = true;
+    $("voice").replaceChildren(new Option("Loading voices…",""));
+    $("seed").value = "";
+    voiceSource(false);
+    clearEditor();
+  }
+
+  $("generate").addEventListener("click",generate);
+  $("stop").addEventListener("click",stop);
+  $("top-stop").addEventListener("click",stop);
+  $("channel").addEventListener("change",changeChannel);
+  $("play").addEventListener("click",play);
+  $("seek").addEventListener("input",seek);
+  $("connect").addEventListener("click",connect);
+  $("token").addEventListener("keydown",event => { if (event.key === "Enter") connect(); });
+  $("reload").addEventListener("click",loadVoices);
+  $("forget").addEventListener("click",() => { forget(); loadVoices(); });
+  $("clear").addEventListener("click",() => {
+    clearEditor();
+    ($("text").hidden ? $("source-wav") : $("text")).focus();
+  });
+  $("registered").addEventListener("click",() => { notice(); voiceSource(false); });
+  $("upload").addEventListener("click",() => {
+    notice();
+    voiceSource(true);
+    $("target-wav").focus();
+  });
+  for (const part of ["source","target"]) {
+    $(part+"-wav").addEventListener("change",() => selectRecording(part));
+    $(part+"-preview").addEventListener("play",() => {
+      $(part === "source" ? "target-preview" : "source-preview").pause();
+    });
+  }
+  $("mode").addEventListener("change",() => {
+    if ($("mode").value !== "vc") clearRecording("source");
+    sync();
+  });
+  $("transcript").addEventListener("input",sync);
+  $("text").addEventListener("input",updateText);
+  $("language").addEventListener("change",() => { clearReading(); sync(); });
+  $("check-reading").addEventListener("click",checkReading);
+  $("instruction").addEventListener("input",() => count("instruction","instruction-count",1024));
+  for (const id of ["stream","mode","voice","speed"]) $(id).addEventListener("input",sync);
+  for (const preset of presets) preset.addEventListener("click",() => useExample(preset.dataset.example));
+  document.addEventListener("keydown",event => {
+    if (event.isComposing || event.repeat) return;
+    if (event.key === "Escape" && (request || player)) stop();
+    if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && event.target === $("text")) {
+      event.preventDefault();
+      generate();
+    }
+  });
+  window.addEventListener("resize",paintSoon);
+  if (window.ResizeObserver) new ResizeObserver(paintSoon).observe(wave);
+  window.addEventListener("pagehide",() => {
+    forget();
+    if (context) context.close().catch(() => {});
+    context = null;
+  });
+  window.addEventListener("pageshow",event => { if (event.persisted) loadVoices(); });
+  useExample("en");
+  loadVoices();
+})();
+</script>
+</body>
+</html>

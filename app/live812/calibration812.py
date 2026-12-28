@@ -58,9 +58,9 @@ def _rows(root, name):
     return hashlib.sha256(data).hexdigest(), rows
 
 
-def _item(root, row, i):
+def _item(root, row, i, languages=LANGS):
     lang = row.get("language", row.get("lang"))
-    if lang not in LANGS or row.get("lang", lang) != lang:
+    if lang not in languages or row.get("lang", lang) != lang:
         raise ValueError(f"row {i}: invalid language")
     path = _inside(root, row.get("audio", row.get("audio_path")))
     if not 0 < path.stat().st_size <= 2 << 20:
@@ -86,7 +86,7 @@ def _item(root, row, i):
 
 
 @lru_cache(maxsize=1)
-def load(manifest):
+def load(manifest, languages=None):
     root = Path(manifest).resolve(strict=True).parent
     h, rows = _rows(root, "manifest.jsonl")
     paired = h == PAIR[0]
@@ -100,7 +100,13 @@ def load(manifest):
             raise ValueError("expected 44 rows: 8 parity, 16 warm, 20 fc1")
         all_rows = rows
 
-    items = [_item(root, r, i) for i, r in enumerate(all_rows, 1)]
+    items = [_item(root, r, i, LANGS if languages is None else languages)
+             for i, r in enumerate(all_rows, 1)]
+    if languages is not None:
+        if len({hashlib.sha256(x.pcm).digest() for x in items}) != 44:
+            raise ValueError("need 44 distinct calibration recordings")
+        if any(x.pcm == x.pcm[:2] * (len(x.pcm)//2) for x in items):
+            raise ValueError("constant calibration waveform")
     if paired:
         # The native checker shuffles this pool with seed 1217, then takes 8.
         parity = items[:24]
@@ -118,7 +124,9 @@ def load(manifest):
             raise ValueError("duplicate calibration WAV")
     if len(warm) != 16 or any(not 2 <= i.duration <= 4 for i in warm):
         raise ValueError("need 16 warm utterances of 2..4 seconds")
-    if any(sum(x.lang == lang for x in tail) != 4 for lang in LANGS) or any(x.duration <= 4 for x in tail):
+    if len(tail) != 20 or any(x.duration <= 4 for x in tail):
+        raise ValueError("need 20 fc1 recordings longer than four seconds")
+    if languages is None and any(sum(x.lang == lang for x in tail) != 4 for lang in LANGS):
         raise ValueError("need four fc1 rows longer than four seconds for each supported language")
     # Preserve input order for the two 10-row FC1 batches.
     signature = hashlib.sha256()
@@ -131,4 +139,14 @@ def load(manifest):
 def read_items(path, limit=None, only_ids=()):
     if only_ids or limit is not None:
         raise ValueError("partial startup checks are not supported")
-    return list(load(Path(path)).parity)
+    return list(service_data(path).parity)
+
+
+def service_data(path):
+    # The worker's currently verified set is immutable for the entire boot.
+    import sys
+    perf = sys.modules.get("performance")
+    bound = perf.active() if perf else None
+    if bound is not None:
+        return bound.data_for(path)
+    return load(Path(path))

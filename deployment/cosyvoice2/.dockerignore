@@ -1,0 +1,14 @@
+**
+!Dockerfile
+!requirements.lock
+!wheels.sha256
+!wheels/
+!wheels/*.whl
+!runtime.sha256
+!entrypoint.sh
+!licenses/
+!licenses/*.txt
+!licenses/*.md
+!app/
+!app/**/*.py
+!app/tools/cv2_studio.html

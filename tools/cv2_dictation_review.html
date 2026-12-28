@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Listening review · AscendVox</title>
+<style>
+:root { color-scheme:light }
+* { box-sizing:border-box }
+body { margin:0 auto; max-width:1120px; padding:25px clamp(14px,3vw,36px); background:#f4f3ed; color:#172d2b; font:16px/1.45 system-ui,sans-serif }
+header,nav { display:flex; flex-wrap:wrap; align-items:center; gap:14px; justify-content:space-between }
+h1 { margin:.7em 0 0; font:normal clamp(30px,4vw,42px) Georgia,serif }
+p { margin:10px 0 16px; max-width:80ch }
+#private { border-radius:16px; color:#773019; background:#ffe2c9; padding:6px 14px; font-weight:600; font-size:14px }
+nav { background:#123e35; color:white; padding:20px; border-radius:16px }
+input { width:100%; max-width:335px; font:inherit }
+select,button,input::file-selector-button { border:1px solid #98aaa4; background:white; color:#113b34; font:inherit; padding:8px 11px; border-radius:8px; cursor:pointer }
+#notice { color:#90310d; margin:8px 0; font-weight:600 }
+table { width:100%; border-collapse:collapse; background:#fffefa; border-radius:12px; overflow:hidden; table-layout:fixed }
+th,td { text-align:left; vertical-align:top; padding:14px; border-bottom:1px solid #dbdfd8; overflow-wrap:anywhere }
+th { background:#dfe9e0 }
+td:first-child { background:#f8faf5 }
+strong,small { display:block }
+small { font-size:13px; color:#49605b; margin-bottom:4px }
+.note { color:#84380d; font-weight:600 }
+footer { margin-top:18px; font-size:14px }
+@media(max-width:660px) {
+  table,tbody,tr,td { display:block; width:100% }
+  table { background:transparent }
+  tr { border-radius:12px; background:white; margin-bottom:12px; overflow:hidden }
+  thead { display:none }
+  td { padding:10px 12px }
+}
+@media print { nav,#notice { display:none } tr { break-inside:avoid } body { background:white; font-size:10pt } }
+</style></head>
+<body>
+<header><strong>AscendVox</strong><div id="private">Coordinator only</div></header>
+<h1>Transaction listening review</h1>
+<p>Open the returned JSON files together, one per set. Check currency, minor units, leading zeros and letter order. Compare each response with the script. A spelling variant can require a local listener’s judgement.</p>
+<nav>
+<input id="files" type="file" accept=".json,application/json" multiple aria-label="Open answer files">
+<label>Show
+<select id="filter"><option value="all">All clips</option><option value="money">Amounts</option>
+<option value="codes">Codes and numbers</option><option value="unsure">Unsure</option></select></label>
+<button id="clear">Clear answers</button>
+</nav>
+<div id="notice" role="alert"></div>
+<p id="summary" role="status"></p>
+<table>
+<thead><tr><th>Script and value</th><th id="reference">Original audio</th><th id="phone">Telephone</th></tr></thead>
+<tbody></tbody>
+</table>
+<footer>Different people heard the two versions. A disagreement by itself cannot identify which part of the audio path caused it. The data stays in this tab. Close or clear it when you finish.</footer>
+<script>
+"use strict";
+const key=__STUDY_KEY__;
+const $=id=>document.getElementById(id);
+const names=Object.keys(key.forms);
+const opus=key.reference_codec==="opus";
+if(opus)$("reference").textContent="Ogg Opus";
+$("phone").textContent="8 kHz "+{alaw:"A-law",mulaw:"μ-law",pcm_s16le:"PCM16"}[key.codec];
+let data={},ticket=0;
+function element(tag,text,parent,cls=""){
+  const node=document.createElement(tag);
+  node.textContent=text; node.className=cls; parent.append(node); return node;
+}
+function draw(){
+  const table=document.querySelector("tbody");
+  table.replaceChildren();
+  const variant=$("filter").value;
+  const labels=names.filter(n=>data[n]);
+  const unsure=Object.values(data).flat().filter(a=>a.unsure).length;
+  $("summary").textContent=labels.length?"Received "+labels.join(", ")+" · "+labels.length+" of "+names.length+" sets · "+unsure+" unsure":"No answer files loaded.";
+  for(const [i,entry] of key.items.entries()){
+    const pair=[];
+    for(const name of names){
+      const j=key.forms[name].findIndex(x=>x.index===i);
+      if(j>=0)pair[Number(key.forms[name][j].phone)]={name,j,answer:data[name]?.[j]};
+    }
+    if((variant==="unsure" && !pair.some(x=>x.answer?.unsure)) || (variant==="money" && !entry.money) || (variant==="codes" && entry.money))continue;
+    const row=element("tr","",table),cell=element("td","",row);
+    element("small",entry.market+" · "+entry.kind,cell);
+    element("strong",entry.value,cell);
+    element("span",entry.sentence,cell);
+    for(const [channel,{name,j,answer}] of pair.entries()){
+      const response=element("td","",row);
+      const label=channel?"Phone":(opus?"Opus":"Original");
+      element("small",label+" · "+name+" / clip "+(j+1),response);
+      if(!answer){ element("span","Awaiting response",response);continue; }
+      element("strong",answer.value.trim()||"No entry",response);
+      if(answer.unsure)element("span","Unsure",response,"note");
+    }
+  }
+}
+$("filter").onchange=draw;
+$("files").onchange=async()=>{
+  const version=++ticket,forms={};
+  try{
+    for(const file of $("files").files){
+      if(file.size>1048576)throw Error();
+      const obj=JSON.parse(await file.text());
+      if(obj.schema!==key.schema||obj.study!==key.study||!names.includes(obj.form)||forms[obj.form]||
+         !Array.isArray(obj.answers)||obj.answers.length!==key.forms[obj.form].length||
+         !obj.answers.every(a=>typeof a.value==="string"&&a.value.length<=160&&typeof a.unsure==="boolean"&&Number.isInteger(a.plays)&&a.plays>0))throw Error();
+      forms[obj.form]=obj.answers;
+    }
+    if(ticket===version){data=forms;$("notice").textContent="";draw();}
+  }catch{
+    if(ticket===version){data={};draw();$("notice").textContent="Choose one matching answer file per set. No files were loaded.";}
+  }
+};
+$("clear").onclick=()=>{ticket++;data={};$("files").value="";$("notice").textContent="";draw();};
+draw();
+</script></body></html>

@@ -1,0 +1,133 @@
+#!/usr/bin/env bash
+# AscendVox CosyVoice 2 · private installation on Linux
+set -euo pipefail
+umask 077
+unset TAR_OPTIONS
+source_dir="$(cd -- "$(dirname -- "$0")" && pwd -P)"
+kit='@KIT@'
+kit_hash='@KIT_HASH@'
+model='@MODEL@'
+model_hash='@MODEL_HASH@'
+image='ascendvox-cosyvoice2-arm64.tar'
+image_hash='@IMAGE_HASH@'
+default_name='@DEFAULT_NAME@'
+
+fail() { printf '%s\n' "$1" >&2; exit 2; }
+usage() {
+    cat <<'HELP'
+Install CosyVoice 2 in a new private directory. No sudo is needed.
+将 CosyVoice 2 安装在新的私有目录。请使用部署账户直接运行。
+
+bash install-cv2.sh [--into NEW_DIR] [--install-only] [START_OPTIONS...]
+bash install-cv2.sh --reference "$HOME/approved.wav" --card 0 --once
+bash install-cv2.sh --backend docker --reference "$HOME/approved.wav"
+
+Default backend: native with the supplied ARM64 Python and wheels.
+Keep the matching model archive beside this installer, or pass --model DIR
+to use a local model. Only --download requests a network download.
+Docker installation additionally needs the matching offline image.
+With no options, the installer only extracts the kit and model.
+Use launch.sh in the installation directory for subsequent starts.
+默认使用 native。将套件与模型包放在本脚本旁边，或用 --model 指定本地模型。
+如需联网下载模型，请明确使用 --download。Docker 模式另需配套离线镜像。
+无参数时只安装。下次请在已安装的目录使用 launch.sh 启动。
+HELP
+}
+target="$HOME/$default_name"
+if [[ ${1:-} == --into ]]; then
+    [[ $# -ge 2 && -n "$2" ]] || fail "Use --into NEW_DIR."
+    target=$2
+    shift 2
+fi
+only=0
+if [[ ${1:-} == --install-only ]]; then only=1; shift; fi
+if [[ $# == 0 ]]; then only=1; fi
+backend=native
+local_model=1
+external_image=0
+prev=
+for arg in "$@"; do
+    case "$arg" in
+        -h|--help) usage; exit 0 ;;
+        --backend=*) backend=${arg#*=} ;;
+        --download|--model|--model=*) local_model=0 ;;
+        --image|--image=*) external_image=1 ;;
+        --client|--cli|--evaluate|--verify-image|--verify-model)
+            fail "Install first, then use start.sh for utilities. / 请先安装，再使用 start.sh 运行工具。" ;;
+        *) if [[ "$prev" == --backend ]]; then backend=$arg; fi ;;
+    esac
+    prev=$arg
+done
+case "$backend" in
+    native|docker|arm-cpu|installed|cpu) ;;
+    *) fail "Unknown backend. / 后端名称无效。" ;;
+esac
+[[ "$prev" != --backend ]] || fail "Select a backend."
+if [[ -z "$image_hash" && "$backend" == docker ]]; then
+    fail "This native kit does not include Docker support. / 本原生套件不支持 Docker。"
+fi
+[[ ! -e "$target" && ! -L "$target" ]] || fail "Directory already exists. Use its launch.sh or --into NEW_DIR. / 目录已存在，使用 launch.sh 或另选 --into 目录。"
+parent="$(cd -- "$(dirname -- "$target")" && pwd -P)"
+target="$parent/$(basename -- "$target")"
+check_file() {
+    local name=$1 want=$2 actual
+    [[ -f "$source_dir/$name" ]] || fail "Missing archive / 缺少归档  $name"
+    printf 'Checking / 正在核验  %s\n' "$name"
+    actual="$(sha256sum < "$source_dir/$name")"
+    [[ ${actual%% *} == "$want" ]] || fail "SHA-256 mismatch / 摘要不符  $name"
+}
+check_file "$kit" "$kit_hash"
+if ((local_model)); then check_file "$model" "$model_hash"; fi
+copy_image=0
+if [[ "$backend" == docker && "$external_image" == 0 ]]; then
+    check_file "$image" "$image_hash"
+    copy_image=1
+fi
+stage="$(mktemp -d -- "$parent/.cv2-install.XXXXXXXX")"
+cleanup() {
+    if [[ -n "$stage" && -d "$stage" ]]; then rm -rf -- "$stage"; fi
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+printf 'Extracting / 正在解包\n'
+tar --no-same-owner --no-same-permissions -xf "$source_dir/$kit" -C "$stage"
+home="$stage/AscendVox-CosyVoice2"
+(cd -- "$home" && sha256sum --quiet -c SHA256SUMS)
+if ((local_model)); then
+    tar --no-same-owner --no-same-permissions -xf "$source_dir/$model" -C "$stage"
+    (cd -- "$stage/CosyVoice2-0.5B" && sha256sum --quiet -c SHA256SUMS)
+fi
+if ((copy_image)); then
+    cp --reflink=auto -- "$source_dir/$image" "$home/image/$image"
+fi
+{
+    printf '%s\n' '#!/usr/bin/env bash' 'set -eu' 'umask 077'
+    printf 'backend=%q\n' "$backend"
+    cat <<'LAUNCH'
+here="$(cd -- "$(dirname -- "$0")" && pwd -P)"
+start="$here/AscendVox-CosyVoice2/start.sh"
+case "${1:-}" in
+    --client|--evaluate|--verify-image|--verify-model) exec bash "$start" "$@" ;;
+esac
+options=(--backend "$backend")
+use_bundle=1
+for arg in "$@"; do
+    case "$arg" in
+        --model|--model=*|--download|--cli) use_bundle=0; break ;;
+    esac
+done
+if [[ "$use_bundle" == 1 && -d "$here/CosyVoice2-0.5B/model" ]]; then
+    options+=(--model "$here/CosyVoice2-0.5B/model")
+fi
+exec bash "$start" "${options[@]}" "$@"
+LAUNCH
+} > "$stage/launch.sh"
+chmod 700 "$stage/launch.sh"
+mv -Tn -- "$stage" "$target"
+[[ ! -d "$stage" ]] || fail "Choose a new --into directory."
+stage=
+trap - EXIT
+printf 'Installed / 安装完成  %q\n' "$target"
+printf 'Restart / 再次启动  bash %q [START_OPTIONS]\n' "$target/launch.sh"
+if (( ! only )); then exec bash "$target/launch.sh" "$@"; fi

@@ -74,7 +74,7 @@ class Device:
         s=self.tn.npu_trans_quant_param(self.dev(p.scale)).contiguous() if hasattr(p,'scale') else None
         if s is not None:
             assert s.dtype==self.t.int64 and s.numel()==3840 and self.tn.get_npu_format(s) in (0,2)
-        return Obj(g=self.dev(p.g),b=self.dev(p.b),w=self.dev(stripes(p.w,160)),
+        return Obj(g=self.dev(p.g),b=self.dev(p.b),w=self.dev(stripes(p.w,192 if s is not None else 160)),
                    bias=self.dev(p.bias),scale=s)
     def project(self,p,z,v,kind='fused'):
         t=self.t
@@ -93,9 +93,10 @@ class Device:
         if kind=='split':tmp=self.tn.npu_quantize(tmp,self.gain,None,t.qint8,-1,False)
         quant=kind!='fp16'
         assert tmp.dtype==(t.int8 if quant else t.half)
+        assert (p.scale is not None)==quant and p.w.shape[0]==(20 if quant else 24)
         assert tmp.is_contiguous() and self.tn.get_npu_format(tmp) in (0,2)
         ret=self.cube(stream,tmp.data_ptr(),p.w.data_ptr(),p.bias.data_ptr(),
-                p.scale.data_ptr() if quant else 0,y.data_ptr(),m,1280,3840,int(quant))
+                p.scale.data_ptr() if quant else 0,y.data_ptr(),m,1280,3840,2 if quant else 0)
         if ret:raise RuntimeError(('qkv21',ret,m))
         return res,y,tmp
 
@@ -117,7 +118,9 @@ class Chain:
         assert stats['mask']==7 and len(decoder.layers)==len(engine.packed)==32
         self.widths={int(x) for x in os.getenv('Q21_WIDTHS','1,2,3,4,5,6,7,8,10,12,16').split(',')}
         assert self.widths.issubset(range(1,17))
-        data=t.from_numpy(np.load(D/'q21.npy',allow_pickle=False))
+        registered=getattr(engine,'registration',None)
+        data=(registered.values(engine,'short144')['q21'] if registered else
+              t.from_numpy(np.load(D/'q21.npy',allow_pickle=False)))
         assert data.shape==(31,2,1280) and t.isfinite(data).all()
         def cpu(z):return z.detach().contiguous().cpu()
         with t.inference_mode():
@@ -129,7 +132,10 @@ class Chain:
                 self.rows[i]=self.kernel.load(q)
             engine.sync()
         names=('q21.npy','qbank21.py','libqnorm20.so','libcube19.so')
-        stats['q21']=dict(layers=plan,widths=sorted(self.widths),mode=os.getenv('Q21_MODE','all'),
+        if registered:
+            names=names[1:]
+            stats['q21_binding']=registered.result['calibration_key']
+        stats['q21']=dict(qkv_stripes=[20,192],layers=plan,widths=sorted(self.widths),mode=os.getenv('Q21_MODE','all'),
                 hashes={n:hashlib.sha256((D/n).read_bytes()).hexdigest() for n in names})
         print('Q21',stats['q21'],flush=True)
     def follow(self,i,candidate,z,fw,nl,pair):

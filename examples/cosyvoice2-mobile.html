@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>AscendVox · Mobile playback</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f3;color:#152b32;font:16px/1.55 system-ui,sans-serif}
+main{width:min(920px,94%);margin:24px auto 50px}
+header,.actions,.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin:0 0 28px;color:#0b6264;font-weight:720}
+h1,h2,p{margin:0}
+h1{font-size:clamp(1.9rem,5.6vw,3.15rem);line-height:1.13;letter-spacing:-.04em}
+h2{font-size:1.2rem}
+p{color:#43595f;margin-top:9px}
+.panel{background:white;padding:clamp(14px,4vw,28px);margin-top:24px;border:1px solid #d6e0de;border-radius:17px}
+form,.stats{display:grid;gap:17px;grid-template-columns:1fr 1fr}
+.file,.actions,.progress{grid-column:1/-1}
+label{font-weight:630;min-width:0}
+select,button,input{font:inherit;border:1px solid #b8cccb;background:white;color:inherit;border-radius:9px}
+select,input{display:block;width:100%;max-width:100%;margin-top:6px;padding:11px;font-weight:400}
+button{font-weight:620;cursor:pointer;padding:9px 18px;min-height:44px}
+button:disabled{cursor:default;opacity:.47}
+button.primary{background:#076565;border-color:#076565;color:white}
+button:hover:enabled{box-shadow:0 1px 5px #172f382b}
+:focus-visible{outline:3px solid #c4660f;outline-offset:3px}
+.actions{justify-content:flex-start}
+.trial{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer}
+.trial input{width:19px;height:19px;flex:none;margin:0;padding:0;accent-color:#076565}
+.progress{border-radius:9px;padding:13px 15px;color:#134840;background:#ecf5ef}
+progress{width:100%;height:9px;accent-color:#087568}
+.stats{margin-top:25px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.stats div{border-left:3px solid #92b8aa;padding-left:12px}
+small{display:block;color:#405962}
+strong{font-size:1.6rem;letter-spacing:-.04em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:.93rem}
+th,td{text-align:right;padding:10px 11px;border-bottom:1px solid #d6e0de;font-variant-numeric:tabular-nums}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+footer{font-size:.9rem;margin:18px 6px}
+[lang=en] .zh,[lang=zh] .en{display:none}
+@media(max-width:590px){form{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:1fr 1fr}header{margin-bottom:19px}}
+</style>
+<main>
+<header>AscendVox &nbsp;/&nbsp; CosyVoice 2 <button id="lang" type="button">中文</button></header>
+<h1><span class="en">Mobile playback</span><span class="zh">移动端播放</span></h1>
+<p class="en">Listen to a local speech file at different link speeds. Compare start time and breaks in playback. Your audio stays on this device.</p>
+<p class="zh">选一段本地语音，比较不同带宽下的起播时间和播放间断。音频只在本机处理。</p>
+<section class="panel">
+<form id="test">
+<label class="file"><span class="en">Speech from the AscendVox client · Opus or 24 kHz WAV</span><span class="zh">客户端生成的 Opus 或 24 kHz WAV</span>
+<input id="file" type="file" accept=".opus,.ogg,.wav" required></label>
+<label><span class="en">Simulated audio link</span><span class="zh">模拟音频链路</span>
+<select id="link">
+<option value="0,0,0">Local · 本机</option>
+<option value="32,60,0">32 kbps · 60 ms</option>
+<option value="80,40,200">80 kbps · 40 ms · +200 ms</option>
+<option value="96,40,0">96 kbps · 40 ms</option>
+<option value="512,40,0">512 kbps · 40 ms</option>
+</select></label>
+<label><span class="en">Initial buffer</span><span class="zh">起播缓冲</span> (ms)
+<select id="buffer"><option>60</option><option selected>120</option><option>180</option><option>240</option><option>400</option></select></label>
+<label class="trial"><input id="adaptive" type="checkbox">
+<span class="en">Schedule short blocks with 25 ms left to play · Experimental</span>
+<span class="zh">剩余 25 毫秒时提前调度已缓存的短块 · 实验选项</span></label>
+<div class="actions">
+<button class="primary" id="go" type="submit"><span class="en">Play</span><span class="zh">播放</span></button>
+<button id="stop" type="button" disabled><span class="en">Stop</span><span class="zh">停止</span></button>
+</div>
+<div class="progress"><span role="status" id="status">Ready · 就绪</span>
+<progress max="1" value="0" aria-label="Bytes read · 已读取比例" id="position"></progress></div>
+</form>
+<div class="stats">
+<div><small><span class="en">First data</span><span class="zh">首个数据块</span> · ms</small><strong id="byte">—</strong></div>
+<div><small><span class="en">Scheduled start</span><span class="zh">计划起播</span> · ms</small><strong id="start">—</strong></div>
+<div><small><span class="en">First signal</span><span class="zh">首个达阈窗</span> · ms</small><strong id="energy">—</strong></div>
+<div><small><span class="en">Longest gap</span><span class="zh">最长间断</span> · ms</small><strong id="gap">—</strong></div>
+<div><small><span class="en">All gaps</span><span class="zh">累计间断</span> · ms</small><strong id="total">—</strong></div>
+<div><small><span class="en">Audio rate</span><span class="zh">音频码率</span> · kbps</small><strong id="rate">—</strong></div>
+</div>
+</section>
+<section class="panel">
+<div class="top"><h2><span class="en">This session</span><span class="zh">本次记录</span></h2>
+<button type="button" id="clear"><span class="en">Clear</span><span class="zh">清空</span></button></div>
+<div class="scroll"><table><thead><tr>
+<th><span class="en">Format</span><span class="zh">格式</span></th><th>kbps</th>
+<th><span class="en">Buffer</span><span class="zh">缓冲</span> (ms)</th>
+<th><span class="en">Start</span><span class="zh">起播</span> (ms)</th>
+<th><span class="en">Signal</span><span class="zh">达阈</span> (ms)</th>
+<th><span class="en">Gaps</span><span class="zh">间断次数</span></th>
+<th><span class="en">Max</span><span class="zh">最长</span> (ms)</th>
+<th><span class="en">Total gaps</span><span class="zh">总间断</span> (ms)</th>
+<th><span class="en">Audio</span><span class="zh">音频</span> (s)</th><th>kB</th>
+<th><span class="en">Margin</span><span class="zh">提前量</span> (ms)</th>
+<th><span class="en">Blocks</span><span class="zh">总块数</span></th>
+<th><span class="en">Early</span><span class="zh">提前块数</span></th>
+<th><span class="en">Fallback</span><span class="zh">退回常规</span></th>
+</tr></thead><tbody id="rows"></tbody></table></div>
+<p class="en">Keep the same file, link and initial buffer for a second run with the checkbox on. Compare total gaps and block count. A check mark in the last column means this run returned to normal scheduling after a missed deadline.</p>
+<p class="zh">保持文件、链路和起播缓冲不变，勾选实验选项再播一次，对比累计间断和总块数。末列打勾表示本次错过调度时间后已退回常规策略。</p>
+<p class="en">Each row refers to the file you selected for that run. No names or audio are saved. Refresh to discard all results.</p>
+<p class="zh">每行对应当次选择的文件。不保存文件名或音频，刷新后清除记录。</p>
+</section>
+<footer>
+<p class="en">The 80 kbps profile holds incoming data for 200 ms after 480 ms of transmission. Start time is measured from local delivery simulation to the first scheduled sample. It excludes server time and the phone’s speaker latency. First signal marks the scheduled start of the first 20 ms window at or above −45 dBFS. A dash means none qualified. Gaps use the Web Audio clock. Keep this tab in the foreground.</p>
+<p class="zh">80 kbps 档在传输 480 毫秒后暂停接收 200 毫秒。起播计时从本地模拟传输到调度第一个样本，不含服务计算和扬声器延时。达阈时间取首个达到 −45 dBFS 的 20 毫秒窗的预计起点。无达阈窗时显示横线。间断按浏览器音频时钟测量。请保持页面在前台。</p>
+</footer>
+</main>
+<script type="module">
+import { playMobile } from "./cosyvoice2-mobile.mjs";
+
+const byId = id => document.getElementById(id);
+const lang = () => document.documentElement.lang;
+function say(en, zh) { byId("status").textContent = lang() === "en" ? en : zh; }
+byId("lang").onclick = () => {
+  document.documentElement.lang = lang() === "en" ? "zh" : "en";
+  byId("lang").textContent = lang() === "en" ? "中文" : "English";
+};
+let ctx, controller;
+function reset() {
+  for (const id of ["byte", "start", "energy", "gap", "total", "rate"]) byId(id).textContent = "—";
+  byId("position").value = 0;
+}
+byId("clear").onclick = () => {
+  byId("rows").replaceChildren();
+  reset();
+  byId("file").value = "";
+  say("Ready", "就绪");
+};
+byId("stop").onclick = () => controller?.abort();
+
+function wait(ms, signal) {
+  signal.throwIfAborted();
+  if (ms <= 0) return;
+  return new Promise((resolve, reject) => {
+    const cancel = () => { clearTimeout(timer); reject(signal.reason); };
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", cancel);
+      resolve();
+    }, ms);
+    signal.addEventListener("abort", cancel, { once: true });
+  });
+}
+
+async function local(file, format, signal, [kbps, latency, hold]) {
+  const opus = format === "opus";
+  if (!opus) {
+    // Only the standard, 44-byte mono WAV header from the client.
+    const header = new Uint8Array(await file.slice(0, 44).arrayBuffer());
+    const v = new DataView(header.buffer);
+    if (header.length !== 44 || v.getUint32(0) !== 0x52494646 || v.getUint32(8) !== 0x57415645 ||
+        v.getUint32(12) !== 0x666d7420 || v.getUint32(16, true) !== 16 ||
+        v.getUint16(20, true) !== 1 || v.getUint16(22, true) !== 1 ||
+        v.getUint32(24, true) !== 24000 || v.getUint16(34, true) !== 16 ||
+        v.getUint32(36) !== 0x64617461 || v.getUint32(40, true) !== file.size - 44)
+      throw new Error("WAV");
+    file = file.slice(44);
+  }
+  const size = kbps ? Math.ceil(20 * kbps / 8) : 16384;
+  const clock = performance.now();
+  let sent = 0;
+  const body = new ReadableStream({
+    async pull(writer) {
+      if (sent === file.size) return writer.close();
+      const end = Math.min(sent + size, file.size);
+      let at = kbps ? 8 * end / kbps : 0;
+      if (at >= 480 && at < 480 + hold) at = 480 + hold;
+      const bytes = await file.slice(sent, end).arrayBuffer();
+      await wait(clock + latency + at - performance.now(), signal);
+      signal.throwIfAborted();
+      writer.enqueue(new Uint8Array(bytes));
+      sent = end;
+      byId("position").value = sent / file.size;
+    },
+  });
+  const headers = { "X-Sample-Rate": "24000", "Content-Type": opus ? "audio/ogg" : "audio/pcm" };
+  if (opus) headers["X-Audio-Format"] = "opus";
+  return new Response(body, { headers });
+}
+
+byId("test").onsubmit = async event => {
+  event.preventDefault();
+  const file = byId("file").files[0];
+  if (!file || controller) return;
+  const format = /\.wav$/i.test(file.name) ? "pcm" : "opus";
+  const link = byId("link").value.split(",").map(Number);
+  const bufferMs = Number(byId("buffer").value);
+  const flushAheadMs = byId("adaptive").checked ? 25 : 0;
+  const controls = ["go", "clear", "file", "link", "buffer", "adaptive"];
+  for (const id of controls) byId(id).disabled = true;
+  byId("stop").disabled = false;
+  controller = new AbortController();
+  reset();
+  say("Receiving and playing…", "正在接收并播放…");
+  try {
+    ctx ??= new AudioContext();
+    const result = await playMobile({
+      context: ctx, signal: controller.signal, format, bufferMs, flushAheadMs,
+      request: (choice, signal) => local(file, choice, signal, link),
+    });
+    byId("byte").textContent = Math.round(result.firstByteMs);
+    byId("start").textContent = Math.round(result.scheduledMs);
+    const signal = result.firstEnergyMs === null ? "—" : Math.round(result.firstEnergyMs);
+    byId("energy").textContent = signal;
+    byId("gap").textContent = Math.round(result.maxGapMs);
+    byId("total").textContent = Math.round(result.totalGapMs);
+    byId("rate").textContent = (result.bytes * .008 / result.seconds).toFixed(1);
+    const row = byId("rows").insertRow(0);
+    for (const n of [format.toUpperCase(), link[0] || "—", bufferMs, Math.round(result.scheduledMs),
+        signal, result.gaps, Math.round(result.maxGapMs), Math.round(result.totalGapMs),
+        result.seconds.toFixed(2), (result.bytes / 1000).toFixed(1), flushAheadMs,
+        result.scheduledBuffers, result.earlyBuffers, result.earlyDisabled ? "✓" : "—"])
+      row.insertCell().textContent = n;
+    say("Finished", "播放结束");
+  } catch (error) {
+    if (controller.signal.aborted) say("Stopped", "已停止");
+    else if (error.message.includes("unavailable")) say("Opus decoding unavailable. Use the client’s WAV.", "本机无法解码 Opus，请改用客户端生成的 WAV。");
+    else say("Check the audio file and playback permission.", "请核对音频文件与播放权限。");
+  } finally {
+    for (const id of controls) byId(id).disabled = false;
+    byId("stop").disabled = true;
+    controller = undefined;
+  }
+};
+</script>
+</html>

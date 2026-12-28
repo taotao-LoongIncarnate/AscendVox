@@ -14,6 +14,10 @@ class Completed:
         self.order=order
         self.on_final=on_final
 
+    def end(self, index, tokens):
+        if self.on_final is not None:
+            self.on_final(index, tokens)
+
     def append(self,owners,steps):
         # steps is a dense [generated tokens, physical width] CPU list.
         # Physical reuse after shrink never changes the original logical row.
@@ -26,8 +30,7 @@ class Completed:
                     tok=step[col]
                     if tok==self.eos:
                         self.finished[key]=True
-                        if self.on_final is not None:
-                            self.on_final(self.order[key],tuple(row))
+                        self.end(self.order[key],tuple(row))
                         break
                     row.append(tok)
             flags.append(self.finished[key] or len(self.rows[key])>=getattr(self,"limit9",1<<30))

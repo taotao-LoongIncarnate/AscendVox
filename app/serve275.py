@@ -42,15 +42,132 @@ def reference_config(root,run,weights,model):
     return dest
 
 def drain(broker,timeout):
-    with broker.lock:
-        for o in broker.owners:o.accepting=False;o.requested=True
     deadline=time.monotonic()+timeout
-    while time.monotonic()<deadline:
-        with broker.lock:
+    while True:
+        if not broker.lock.acquire(timeout=max(0.,deadline-time.monotonic())):return False
+        try:
+            for o in broker.owners:o.accepting=False;o.requested=True
             if broker.failed:return False
             if not broker.taken and not any(broker.queues):return True
-        time.sleep(.01)
-    return False
+        finally:broker.lock.release()
+        left=deadline-time.monotonic()
+        if left<=0:return False
+        time.sleep(min(.01,left))
+
+
+def finish_workers(broker,workers,*,sockets=(),listeners=(),frozen=False,failures=None,timeout=35):
+    """Attempt all teardown steps, propagating the earliest failure after cleanup.
+
+    Draining has its own budget. HTTP server_close can wait for a handler,
+    and retiring a future can call arbitrary callbacks. Bound these host-side
+    operations without moving any model work off its owning thread.
+    """
+    if failures is None:failures=[]
+    primary=sys.exception()
+    if primary is not None:failures.append(primary)
+
+    def record(where,exc):
+        exc.add_note('during '+where)
+        failures.append(exc)
+
+    drained=False
+    try:drained=drain(broker,timeout)
+    except BaseException as exc:record('request drain',exc)
+    deadline=time.monotonic()+timeout
+
+    def join(label,thread):
+        if getattr(thread,'ident',True) is None:return
+        # Give every remaining close attempt a chance even if another
+        # operation has exhausted most of the shared cleanup budget.
+        thread.join(timeout=max(.01,deadline-time.monotonic()))
+        if thread.is_alive():raise TimeoutError(label+' did not finish')
+
+    def close(label,operation):
+        errors=[]
+        def run():
+            try:operation()
+            except BaseException as exc:errors.append(exc)
+        try:
+            helper=threading.Thread(target=run,daemon=True,name=label)
+            helper.start()
+            join(label,helper)
+            if errors:record(label,errors[0])
+        except BaseException as exc:record(label,exc)
+
+    close('broker retirement',broker.retire)
+    for i,worker in enumerate(workers):
+        try:join(f'worker {i}',worker)
+        except BaseException as exc:record(f'worker {i}',exc)
+    for i,server in enumerate(sockets):
+        started=i<len(listeners) and getattr(listeners[i],'ident',True) is not None
+        close(f'listener {i}',server.drain if started else server.server_close)
+    for i,listener in enumerate(listeners):
+        try:join(f'listener thread {i}',listener)
+        except BaseException as exc:record(f'listener thread {i}',exc)
+    if frozen:
+        try:gc.unfreeze()
+        except BaseException as exc:record('GC unfreeze',exc)
+    if failures:
+        first=failures[0]
+        for exc in failures[1:]:
+            if exc is not first:first.add_note('additional shutdown failure: '+type(exc).__name__)
+        if first is not primary:raise first
+    return drained
+
+
+_retained_owner=None
+
+
+class DirectOwner:
+    """Only the loading thread may close the model, after every device worker exits."""
+    def __init__(self,load,workers,report,finished=None):
+        self.load,self.workers,self.report=load,workers,report
+        self.finished=finished
+
+    def __enter__(self):
+        if _retained_owner is not None:
+            self.report.update(model_cleanup='blocked',restart_required=True)
+            raise RuntimeError('previous direct owner could not close, restart the process')
+        self.context=self.load()
+        return self.context.__enter__()
+
+    def __exit__(self,kind,error,trace):
+        global _retained_owner
+        # An interrupted join must not count as proof that lane.serve exited.
+        alive=sum(thread.is_alive() or (self.finished is not None and thread.ident is not None
+                                       and not self.finished[i].is_set())
+                  for i,thread in enumerate(self.workers))
+        if alive:
+            # Do not unwind the generator that owns the model and its streams
+            # while a device call is still in progress. Never recycle this process.
+            _retained_owner=self.context
+            self.report.update(model_cleanup='retained',restart_required=True,
+                               live_workers=alive,stopped_cleanly=False)
+            message='live device worker at shutdown, model retained until process restart'
+            if error is None:raise TimeoutError(message)
+            error.add_note(message)
+            return False
+        try:
+            self.context.__exit__(kind,error,trace)
+        except BaseException as exc:
+            _retained_owner=self.context
+            self.report.update(model_cleanup='failed',restart_required=True,stopped_cleanly=False)
+            if error is None:raise
+            if error is not exc:error.add_note('direct model cleanup failed: '+type(exc).__name__)
+        else:
+            self.report['model_cleanup']='closed'
+        return False
+
+
+def save_exit(write,path,report):
+    """A secondary diagnostic write failure must not mask the owner's exception."""
+    primary=sys.exception()
+    if primary is not None:report.update(failure_type=type(primary).__name__,stopped_cleanly=False)
+    try:write(path,report)
+    except BaseException as exc:
+        if primary is None:raise
+        primary.add_note('could not write exit receipt: '+type(exc).__name__)
+
 
 def format312():
     import torch_npu
@@ -74,7 +191,9 @@ def joint(web,cfg,run,load,ports,active,producer,halt,*,nd=False,prime=False):
     broker.history=Tally()
     broker.events=Tally()
     stages=[threading.Event()for _ in range(5)]
+    finished=[threading.Event()for _ in range(5)]
     errors=[]
+    failures=[]
     def worker(i,lane):
         try:
             with lane.serve()as live:
@@ -92,18 +211,20 @@ def joint(web,cfg,run,load,ports,active,producer,halt,*,nd=False,prime=False):
                 stages[i].set()
                 broker.work(i,live,web,halt)
         except BaseException as ex:
-            traceback.print_exc()
+            failures.append(ex)
             errors.append(type(ex).__name__)
+            traceback.print_exc()
         finally:
             halt.set()
             stages[i].set()
+            finished[i].set()
     threads=[];sockets=[];listeners=[]
     policy={4:'fourth',5:'fifth'}[active]
     report={'pid':os.getpid(),'active':active,'mode':cfg['mode'],'producer':producer,
             'stopped_cleanly':False,'production':False,'bound_host':'127.0.0.1'}
     frozen=False
     try:
-        with load()as (lanes,diag):
+        with DirectOwner(load,threads,report,finished) as (lanes,diag):
             slots=[l.backend._slot for l in lanes]
             setattr(broker,'rows'+producer,slots)
             setattr(broker,'switches'+producer,[])
@@ -111,7 +232,8 @@ def joint(web,cfg,run,load,ports,active,producer,halt,*,nd=False,prime=False):
             try:
                 for i,lane in enumerate(lanes):
                     t=threading.Thread(target=worker,args=(i,lane),name=f'worker{i}')
-                    t.start();threads.append(t)
+                    threads.append(t)
+                    t.start()
                     check(stages[i].wait(90)and not halt.is_set(),'lane failed to prepare')
                 # Five thread-owned streams are initialized. No listener is accepting yet.
                 if nd:
@@ -138,7 +260,8 @@ def joint(web,cfg,run,load,ports,active,producer,halt,*,nd=False,prime=False):
                 for i,(o,h) in enumerate(zip(owners,sockets)):
                     o.accepting=True
                     t=threading.Thread(target=h.serve_forever,args=(.03,),name=f'http{i}')
-                    t.start();listeners.append(t)
+                    listeners.append(t)
+                    t.start()
                 check(all(l.metadata.get('encoder_attention_active')==os.environ['FA253_MODE'] for l in lanes),'encoder mode')
                 report.update(model=cfg['options']['model'],encoder=os.environ['FA253_MODE'],release='730',fc1_730=evidence730(lanes),features667=flags(),scratch670=evidence(lanes),first_word642=os.environ.get('ASR_MODE616')=='ready',profile616=os.environ.get('ASR_MODE616','classic'),
                               reduction=os.environ['ASR_REDUCTION'],pipeline=os.environ['ASR_PIPELINE'],
@@ -157,15 +280,9 @@ def joint(web,cfg,run,load,ports,active,producer,halt,*,nd=False,prime=False):
                 while not halt.wait(.20):
                     if (run/'STOP').exists():break
             finally:
-                try:
-                    emptied=drain(broker,35)
-                finally:
-                    broker.retire()
-                    for t in threads:t.join()
-                    for h in sockets[:len(listeners)]:h.drain()
-                    for t in listeners:t.join()
-                    for h in sockets[len(listeners):]:h.server_close()
-                    if frozen:gc.unfreeze()
+                report['errors']=errors
+                emptied=finish_workers(broker,threads,sockets=sockets,listeners=listeners,
+                                       frozen=frozen,failures=failures)
                 report['stream762_stats']=stream762.stats()
                 report['stream753_stats']=counters753.read()
                 report.update(cpu_prepared=broker.prep.count,handled=broker.history.n,errors=errors,failed=broker.failed,drained=emptied,
@@ -177,7 +294,7 @@ def joint(web,cfg,run,load,ports,active,producer,halt,*,nd=False,prime=False):
             check(format312()=='disable','ND drift')
         report['stopped_cleanly']=True
     finally:
-        web.save(run/'exit.json',dict(report,elapsed_ms=(web.now()-began)/1e6))
+        save_exit(web.save,run/'exit.json',dict(report,elapsed_ms=(web.now()-began)/1e6))
 
 def main(args):
     from profile616 import resolve

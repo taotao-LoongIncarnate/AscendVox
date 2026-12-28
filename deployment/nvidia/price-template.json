@@ -1,0 +1,23 @@
+{
+  "schema": "whisper-host-prices-v1",
+  "basis": "whole_host",
+  "currency": null,
+  "date_utc": null,
+  "source": "scenario",
+  "baseline": {
+    "device": "cuda",
+    "deployment": null,
+    "hourly_rate": null,
+    "minimum_billing_s": null,
+    "billing_quantum_s": null,
+    "evidence_sha256": null
+  },
+  "candidate": {
+    "device": "npu",
+    "deployment": null,
+    "hourly_rate": null,
+    "minimum_billing_s": null,
+    "billing_quantum_s": null,
+    "evidence_sha256": null
+  }
+}

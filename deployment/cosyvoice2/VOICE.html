@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
+<title>AscendVox · Voice preparation</title>
+<style>
+:root{--green:#0c6858;--deep:#113c35;--ink:#102f2a;--muted:#51645e;--paper:#f6f6f1;--line:#d6dfd8;--terra:#a64021;--mono:ui-monospace,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,"Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{width:min(1100px,92%);margin:auto}
+header,.brand,.cluster,.bar,.row,.downloads{display:flex;align-items:center;gap:12px}
+header,.bar,.row{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding:17px 0}
+.brand{font-size:20px;letter-spacing:-.7px;font-weight:720}.brand svg{color:#b84522}
+.private{display:flex;align-items:center;gap:7px;color:var(--green);font-size:14px}
+svg{flex:none;vertical-align:middle}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(31px,4vw,47px);line-height:1.15;letter-spacing:-.04em;margin:7px 0 11px;color:var(--deep)}
+h2{font-size:21px;font-weight:670;letter-spacing:-.4px;line-height:1.32}
+h3{font-size:16px}
+.lead{padding:27px 0}.lead p{max-width:81ch;color:var(--muted)}
+.eyebrow,.step{font:700 12px/1.4 var(--mono);letter-spacing:1.3px;text-transform:uppercase;color:var(--green)}
+.step{margin-right:10px;color:var(--terra)}
+button,a.action,input,textarea{font:inherit;color:inherit}
+button,.action{display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:40px;border:1px solid #c3d0c9;border-radius:9px;padding:10px 15px;background:white;font-size:14px;font-weight:610;cursor:pointer;text-decoration:none}
+button:hover,.action:hover{border-color:var(--green);background:#eef5f1}
+.primary,.action.primary{color:white;background:var(--green);border-color:var(--green)}
+.primary:hover,.action.primary:hover{background:#075144}
+button:disabled,[aria-disabled=true]{cursor:default;opacity:.56;pointer-events:none}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline-offset:3px;outline:3px solid #cf572f}
+.minor{font-size:13px;background:transparent;padding:7px 12px;min-height:36px}
+.plain{border-color:transparent;color:var(--green);background:transparent;padding:6px 8px;min-height:34px}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:18px;align-items:start}
+.sheet{background:white;border:1px solid var(--line);border-radius:16px;min-width:0;padding:clamp(18px,2.2vw,28px)}
+#drop{margin-top:18px;background:#f5faf7;border:1px dashed #90ac9e;border-radius:12px;padding:29px 15px;text-align:center}
+#drop.drag{background:#e4f4ea;border-color:#005340}
+#drop>svg{color:var(--green);margin:0 auto 16px}
+#drop h3{font-size:19px;letter-spacing:-.3px}
+#drop .cluster{margin:20px 0 0;justify-content:center;flex-wrap:wrap}
+#drop p,.note,.guide,footer{font-size:14px;color:var(--muted)}
+#drop p{margin:7px 0 0}
+#message{color:var(--terra);font-size:14px}
+#message:not(:empty){margin-top:12px}
+#recording{margin:18px 0 4px;padding:20px;background:#f9ede7;border-radius:12px}
+#recording .bar{flex-wrap:wrap}
+#recording p{font-size:14px;color:#7b3321;margin-top:14px}
+#elapsed{font-size:30px;color:#842e18;font-weight:650}
+.rec{height:11px;width:11px;border-radius:50%;background:#bb421e;display:inline-block;flex:none}
+#stop{background:#9a371b;border-color:#9a371b;color:white}
+.tips{margin-top:21px;padding:0;list-style:none;counter-reset:tip}
+.tips li{counter-increment:tip;position:relative;padding-left:32px;margin-top:13px;font-size:14px;color:#405751}
+.tips li::before{content:counter(tip);position:absolute;left:0;top:1px;background:#eff3ec;color:var(--green);border-radius:50%;display:grid;place-items:center;width:21px;height:21px;font-size:12px;font-weight:700}
+#clip{margin-top:14px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+#filename{min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#length{margin-left:auto;font-family:var(--mono)}
+#wave{display:block;width:100%;height:148px;margin:12px 0 0;border-radius:11px;touch-action:none;cursor:crosshair}
+#times{display:flex;justify-content:space-between;margin-top:5px;font:12px var(--mono);color:var(--muted)}
+.trim{padding:13px 0;border-bottom:1px solid var(--line)}
+#edges{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:14px 0 3px}
+#edges label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:var(--muted)}
+input[type=number],textarea{border:1px solid #c6d0c8;background:#fcfdfa;border-radius:8px;padding:8px 10px}
+input[type=number]{color:var(--ink);max-width:108px;width:49%;font:14px/1.5 var(--mono)}
+input[type=range]{width:100%;margin:13px 0 0;accent-color:var(--green)}
+#details{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:21px 0 13px}
+#details small{font-size:13px;color:var(--muted);display:block}
+#details b{font-size:20px;font-weight:640}
+#notice{font-size:14px;color:var(--green);background:#ebf5f0;border-radius:9px;padding:11px 13px}
+#notice.review{background:#fff2df;color:#7d4207}
+audio{width:100%;height:44px;display:block;margin-top:12px}
+.side h2{margin:3px 0 15px}
+label[for=words]{display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:620;gap:8px;margin:21px 0 9px}
+label[for=words] span+span{font-size:12px;font-weight:450;color:var(--muted)}
+textarea{width:100%;min-height:122px;resize:vertical;display:block;line-height:1.46;font-size:15px}
+#match{font-size:13px;color:var(--terra);margin:7px 0}
+#match:empty{display:none}
+.downloads{align-items:stretch;flex-direction:column;border-top:1px solid var(--line);padding-top:19px;margin:20px 0}
+.action span{overflow-wrap:anywhere}
+.guide{padding:15px 17px;background:var(--paper);border-radius:10px;font-size:13px}
+.guide b{display:block;color:var(--ink);margin-bottom:4px}
+code{font:13px/1.5 var(--mono);color:var(--green);overflow-wrap:anywhere}
+footer{margin:18px auto 34px;display:flex;gap:10px;align-items:center}
+:lang(zh){letter-spacing:normal}
+@media(max-width:810px){.grid{grid-template-columns:1fr}#drop{padding:24px 12px}.lead{padding:23px 0}.private{font-size:12px}}
+@media(max-width:500px){.brand{font-size:18px;gap:7px}.private{display:none}.bar{gap:6px;flex-wrap:wrap}#details{gap:5px;grid-template-columns:.77fr 1fr 1.17fr}#details b{font-size:15px}#details small{font-size:12px}#edges{gap:12px}#edges label{align-items:stretch;flex-direction:column;gap:5px}input[type=number]{width:100%;max-width:none}#wave{height:115px}.sheet{padding:16px}#drop .cluster{gap:8px}#drop button{padding:9px}footer{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg width="30" height="28" viewBox="0 0 40 32" aria-hidden="true"><path d="M3 16v3m6-11v16m6-21v26m6-19v12m6-17v22m6-15v8m5-5v2" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>AscendVox</div>
+<div class="cluster"><span class="private"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span data-en="Local audio only" data-zh="仅在本机处理"></span></span><button class="minor" id="language">中文</button></div>
+</header>
+<main>
+<div class="lead"><div class="eyebrow">CosyVoice 2 &nbsp;/&nbsp; Voice setup</div>
+<h1 data-en="Prepare a reference voice" data-zh="准备参考录音"></h1>
+<p data-en="Choose 3–10 seconds of clear speech from one authorised speaker. Listen to the cut before saving a 24 kHz mono WAV for the service." data-zh="选取经授权的单人语音，建议 3 至 10 秒。试听选定片段后，将其保存为服务需要的 24 kHz 单声道 WAV。"></p></div>
+<noscript>Enable JavaScript for local audio processing. 请启用 JavaScript 以在本机处理录音。</noscript>
+<div class="grid">
+<section class="sheet">
+<div class="bar"><h2><span class="step">01</span><span data-en="Choose a recording" data-zh="选择录音"></span></h2><button class="plain" id="clear" hidden data-en="Clear recording" data-zh="清除录音"></button></div>
+<div id="drop">
+<svg width="70" height="48" viewBox="0 0 70 48" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" aria-hidden="true"><path d="M3 22v4m7-11v18m7-11v5m7-16v26m7-32v38m7-27v16m7-22v28m7-15v4m7-12v18m7-12v6"/></svg>
+<h3 data-en="Drop an audio file here" data-zh="将音频文件拖到这里"></h3>
+<p data-en="Use WAV or another format your browser can play." data-zh="支持 WAV 及浏览器可解码的其他音频格式。"></p>
+<div class="cluster"><input type="file" accept="audio/*,.wav,.flac,.mp3,.m4a,.ogg,.opus" id="file" hidden>
+<button class="primary" id="choose"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 15v5h18v-5M12 16V3m-6 6 6-6 6 6"/></svg><span data-en="Choose file" data-zh="选择文件"></span></button>
+<button id="record"><span class="rec"></span><span data-en="Record" data-zh="录音"></span></button></div>
+</div>
+<div id="recording" hidden><div class="bar"><div class="cluster"><span class="rec"></span><span id="elapsed">0.0 s</span></div><button id="stop" data-en="Stop recording" data-zh="停止录音"></button></div>
+<p data-en="Speak naturally and leave a short pause at each end. Recording stops at 30 seconds." data-zh="请用自然语速说话，开头和结尾稍作停顿。30 秒后自动停止。"></p></div>
+<p id="message" role="status" aria-live="polite"></p>
+<div id="tips">
+<ol class="tips"><li data-en="Record in a quiet place. Keep a steady distance from the microphone." data-zh="在安静处录音，保持与麦克风的距离稳定。"></li>
+<li data-en="Choose a complete sentence without music, echoes or a second speaker." data-zh="选取一个完整句子，避开音乐、回声和其他说话人。"></li>
+<li data-en="Start with the original recording at 16 kHz or higher. Keep 8 kHz telephone audio for checking the output." data-zh="使用采样率至少为 16 kHz 的原始录音。8 kHz 电话音频用于核听输出效果。"></li></ol>
+</div>
+<div id="editor" hidden>
+<div id="clip"><span id="filename" dir="auto"></span><span id="length"></span></div>
+<canvas id="wave" role="img" aria-label="Waveform and selected interval"></canvas><div id="times"></div>
+<div class="trim">
+<div class="bar"><h3 data-en="Select one phrase" data-zh="选择完整片段"></h3><div class="cluster">
+<button class="plain" id="trim" data-en="Trim quiet edges" data-zh="去除首尾静音"></button><button class="plain" id="reset" data-en="Reset" data-zh="重置"></button></div></div>
+<div id="edges">
+<div><label><span data-en="Start (s)" data-zh="起点（秒）"></span><input id="start" type="number" min="0" step=".01"></label><input type="range" id="left" step="0.01" min="0" aria-label="Start"></div>
+<div><label><span data-en="End (s)" data-zh="终点（秒）"></span><input id="end" type="number" min="0" step=".01"></label><input type="range" id="right" step="0.01" min="0" aria-label="End"></div>
+</div></div>
+<div id="details">
+<div><small data-en="Selected" data-zh="所选时长"></small><b id="seconds"></b></div>
+<div><small data-en="Peak" data-zh="峰值"></small><b id="peak"></b></div>
+<div><small data-en="Output" data-zh="导出格式"></small><b>24 kHz · 16-bit</b></div></div>
+<p id="notice" role="status"></p>
+<audio id="player" controls controlslist="nodownload" preload="metadata" aria-label="Selected audio"></audio>
+</div>
+</section>
+<section class="sheet side">
+<h2><span class="step">02</span><span data-en="Save the voice files" data-zh="保存声线文件"></span></h2>
+<p class="note" data-en="Cross-lingual mode uses only the WAV. Zero-shot mode also needs the exact words in the selected audio." data-zh="跨语言模式只需 WAV。零样本模式还需选中片段的逐字转写。"></p>
+<label for="words"><span data-en="Transcript" data-zh="逐字转写"></span><span data-en="Optional" data-zh="可选"></span></label>
+<textarea id="words" spellcheck="false" autocorrect="off" autocomplete="off" dir="auto" disabled></textarea>
+<div id="match" role="status"></div>
+<div class="downloads">
+<a class="action primary" id="wav" download="approved.wav" aria-disabled="true"><span data-en="Save approved.wav" data-zh="保存 approved.wav"></span></a>
+<a class="action" id="txt" download="approved.txt" aria-disabled="true"><span data-en="Save approved.txt" data-zh="保存 approved.txt"></span></a>
+</div>
+<div class="guide"><b data-en="On the deployment host" data-zh="在部署主机上"></b>
+<span data-en="Keep the saved files private. Copy them to the service account’s home directory. Open " data-zh="将文件私密保存并复制到服务账户的主目录。在套件中打开 "></span><code>START.html</code><span data-en=" in the kit to build the launch command." data-zh=" 生成启动命令。"></span></div>
+</section>
+</div>
+</main>
+<footer><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM8 12l3 3 5-6"/></svg><span data-en="This page processes audio in your browser. It makes no network requests. Clearing it leaves your downloaded files intact." data-zh="本页仅在浏览器内处理录音，不发起网络请求。清除录音不会删除已下载的文件。"></span></footer>
+<script>
+
+"use strict";
+const $=id=>document.getElementById(id);
+const rate=24000, minSamples=rate/10;
+let zh=false, signal=null, start=0, end=0, originalRate=null, version=0;
+let feedback=null, recorder=null, timer=null, pending=null, dragging=null, changed=false, fromMic=false;
+const t=(en,cn)=>zh?cn:en;
+const secs=n=>(n/rate).toFixed(2);
+function link(id,blob){
+  const a=$(id);
+  const old=a.getAttribute("href");
+  a.removeAttribute("href");
+  if(old) URL.revokeObjectURL(old);
+  if(blob)a.href=URL.createObjectURL(blob);
+  a.setAttribute("aria-disabled",String(!blob));
+}
+function clearPreview(){
+  clearTimeout(pending);
+  $("player").pause();
+  $("player").removeAttribute("src");
+  $("player").load();
+  link("wav",null);
+  link("txt",null);
+}
+function stopTracks(stream){
+  for(const track of stream.getTracks())track.stop();
+}
+function clear(){
+  version++;
+  clearInterval(timer);
+  if(recorder){
+    recorder.onstop=recorder.ondataavailable=recorder.onerror=null;
+    if(recorder.state!=="inactive")recorder.stop();
+    stopTracks(recorder.stream);
+    recorder=null;
+  }
+  signal=null; originalRate=null; dragging=null; changed=false; fromMic=false;
+  clearPreview();
+  $("file").value=$("words").value="";
+  $("wave").width=1;
+  $("times").replaceChildren();
+  feedback=null;
+  $("words").disabled=true;
+  $("message").textContent=$("match").textContent=$("filename").textContent="";
+  $("editor").hidden=$("recording").hidden=$("clear").hidden=true;
+  $("drop").hidden=$("tips").hidden=false;
+}
+function status(en,cn){feedback=[en,cn];$("message").textContent=t(en,cn)}
+function fail(en,cn){clear();status(en,cn)}
+function transcript(){
+  const value=$("words").value.trim();
+  link("txt",value && $("wav").hasAttribute("href")?new Blob([value+"\n"],{type:"text/plain;charset=utf-8"}):null);
+  $("match").textContent=changed&&value?t("The cut changed. Check that the words still match.","片段已修改，请重新核对文字是否完全对应。"):"";
+}
+function setLanguage(){
+  document.documentElement.lang=zh?"zh-Hans":"en";
+  document.title="AscendVox · "+t("Voice preparation","参考录音");
+  $("language").textContent=t("中文","English");
+  if(feedback)$("message").textContent=t(...feedback);
+  for(const el of document.querySelectorAll("[data-en]"))el.textContent=t(el.dataset.en,el.dataset.zh);
+  $("left").setAttribute("aria-label",t("Start time","起点"));
+  $("right").setAttribute("aria-label",t("End time","终点"));
+  $("wave").setAttribute("aria-label",t("Waveform and selected interval","音频波形及选定区间"));
+  $("player").setAttribute("aria-label",t("Selected audio","所选音频"));
+  $("words").placeholder=t("Type only what you hear in this clip.","仅填写所选片段里实际说出的内容。");
+  if(signal){
+    if(fromMic)$("filename").textContent=t("Microphone","麦克风录音");
+    refresh(true);
+  }
+}
+function inputRate(data){
+  const view=new DataView(data);
+  const tag=i=>view.getUint32(i,false);
+  if(view.byteLength<24)return null;
+  if(tag(0)===0x664c6143 && (view.getUint8(4)&127)===0)return tag(18)>>>12;
+  if(tag(0)!==0x52494646||tag(8)!==0x57415645)return null;
+  let i=12;
+  while(i+8<=view.byteLength){
+    const size=view.getUint32(i+4,true);
+    if(tag(i)===0x666d7420&&size>=16&&i+24<=view.byteLength)return view.getUint32(i+12,true);
+    i+=8+size+(size%2);
+  }
+  return null;
+}
+function encode(data){
+  const view=new DataView(new ArrayBuffer(44+data.length*2));
+  const text=(offset,s)=>{for(let i=0;i<s.length;i++)view.setUint8(offset+i,s.charCodeAt(i))};
+  const short=(i,n)=>view.setUint16(i,n,true);
+  const long=(i,n)=>view.setUint32(i,n,true);
+  text(0,"RIFF");long(4,36+data.length*2);text(8,"WAVEfmt ");
+  long(16,16);short(20,1);short(22,1);long(24,rate);long(28,rate*2);short(32,2);short(34,16);
+  text(36,"data");long(40,data.length*2);
+  for(let i=0;i<data.length;i++){
+    const sample=Math.max(-32768,Math.min(32767,Math.round(data[i]*32768)));
+    view.setInt16(44+2*i,sample,true);
+  }
+  return new Blob([view.buffer],{type:"audio/wav"});
+}
+function preview(){
+  if(!signal)return;
+  const data=signal.subarray(start,end), seconds=data.length/rate;
+  let peak=0,clipped=0,sum=0;
+  for(const x of data){peak=Math.max(peak,Math.abs(x));sum+=x*x;if(Math.abs(x)>.999)clipped++}
+  const db=peak>0?20*Math.log10(peak):-Infinity;
+  $("peak").textContent=(Number.isFinite(db)?db.toFixed(1):"−∞")+" dBFS";
+  const notes=[];
+  const quiet=peak<.0001||!Number.isFinite(peak);
+  const valid=seconds>=.1&&seconds<=30&&!quiet;
+  if(!valid)notes.push(quiet?t("Select a section with audible speech.","请选择有清晰语音的片段。"):t("Select between 0.1 and 30 seconds.","请选择 0.1 至 30 秒的片段。"));
+  else{
+    if(seconds<3||seconds>10)notes.push(t("Aim for one complete sentence lasting 3–10 seconds.","建议选取时长 3 至 10 秒的完整句子。"));
+    if(clipped>data.length*.0005)notes.push(t("Possible clipping. Listen for distortion or record at a lower level.","可能存在削波。请核听失真，或降低音量重录。"));
+    if(sum/data.length<.0001)notes.push(t("The level is low. Move closer or use a clearer take.","音量较小，可适当靠近麦克风或使用更清晰的录音。"));
+    if(!originalRate)notes.push(t("Confirm that the original recording was at least 16 kHz.","请确认原录音采样率至少为 16 kHz。"));
+  }
+  $("notice").classList.toggle("review",!!notes.length);
+  $("notice").textContent=notes.join(" ")||t("Listen to both ends. Keep all words intact and leave a brief pause.","请核听首尾，保留完整字音和短暂停顿。");
+  if(valid){
+    link("wav",encode(data));
+    $("player").src=$("wav").href;
+  }
+  transcript();
+}
+function paint(){
+  if(!signal)return;
+  const canvas=$("wave"), dpr=Math.min(window.devicePixelRatio||1,2);
+  const w=canvas.width=Math.round(canvas.clientWidth*dpr);
+  const h=canvas.height=Math.round(canvas.clientHeight*dpr);
+  const ctx=canvas.getContext("2d"), left=w*start/signal.length, right=w*end/signal.length;
+  ctx.fillStyle="#f0f1ec";ctx.fillRect(0,0,w,h);
+  ctx.fillStyle="#def0e9";ctx.fillRect(left,0,right-left,h);
+  const gap=Math.max(2,Math.ceil(dpr*2.7));
+  for(let i=0;i<w;i+=gap){
+    let peak=0;
+    const last=Math.min(signal.length,Math.ceil((i+gap)*signal.length/w));
+    for(let j=Math.floor(i*signal.length/w);j<last;j++)peak=Math.max(peak,Math.abs(signal[j]));
+    const height=Math.max(1,Math.min(h*.87,Math.sqrt(peak)*h*.88));
+    ctx.fillStyle=i>=left&&i<right?"#197864":"#a6b8ae";
+    ctx.fillRect(i,(h-height)/2,Math.max(1,gap-1.3*dpr),height);
+  }
+  for(const x of [left,right]){
+    ctx.fillStyle="#ac4520";ctx.fillRect(x-dpr,0,2*dpr,h);
+    ctx.fillRect(Math.max(0,Math.min(w-8*dpr,x-4*dpr)),h/2-12*dpr,8*dpr,24*dpr);
+  }
+  $("times").innerHTML=[0,.25,.5,.75,1].map(frac=>"<span>"+secs(signal.length*frac)+" s</span>").join("");
+}
+function refresh(now=false){
+  clearPreview();
+  for(const [a,b,value]of [["start","left",start],["end","right",end]]){
+    $(a).value=$(b).value=secs(value);
+  }
+  $("seconds").textContent=secs(end-start)+" s";
+  $("peak").textContent="—";
+  $("length").textContent=secs(signal.length)+" s";
+  paint();
+  if(now)preview();else pending=setTimeout(preview,130);
+}
+function cut(a,b){
+  start=Math.max(0,Math.min(signal.length-minSamples,Math.round(a)));
+  end=Math.min(signal.length,Math.max(start+minSamples,Math.round(b)));
+  if($("words").value.trim())changed=true;
+  refresh();
+}
+function boundary(isLeft,point){
+  if(!signal||!Number.isFinite(point))return;
+  if(isLeft)cut(Math.min(end-minSamples,point),end);
+  else cut(start,Math.max(start+minSamples,point));
+}
+function trim(){
+  if(!signal)return;
+  const hop=rate/50, blocks=[];
+  let strongest=0;
+  for(let i=start;i<end;i+=hop){
+    let sum=0;
+    for(let k=i;k<Math.min(i+hop,end);k++)sum+=signal[k]*signal[k];
+    strongest=Math.max(strongest,sum);
+    blocks.push(sum);
+  }
+  const threshold=Math.max(hop*.000009,strongest*.0025);
+  const first=blocks.findIndex(v=>v>=threshold);
+  if(first<0)return;
+  let last=blocks.length-1;
+  while(last>first&&blocks[last]<threshold)last--;
+  cut(start+Math.max(0,first-8)*hop,Math.min(end,start+(last+9)*hop));
+}
+
+async function load(file,name,micRate=null){
+  clear();
+  const key=version;
+  $("drop").hidden=true;
+  $("clear").hidden=false;
+  status("Preparing the waveform…","正在读取波形…");
+  if(!file||file.size>64*1024*1024)return fail("Choose an audio file up to 64 MiB.","请选择不超过 64 MiB 的音频文件。");
+  try{
+    const data=await file.arrayBuffer();
+    if(key!==version)return;
+    const sourceRate=micRate||inputRate(data);
+    if(sourceRate&&sourceRate<16000)return fail(
+      "Choose the original audio at 16 kHz or above. Telephone audio loses speech detail.",
+      "请选择至少 16 kHz 的原录音，电话音频会丢失语音细节。");
+    const context=new OfflineAudioContext(1,1,rate);
+    const buffer=await context.decodeAudioData(data);
+    if(key!==version)return;
+    if(buffer.duration<.1||buffer.duration>180||buffer.numberOfChannels>8)
+      return fail("Use a recording lasting 0.1 to 180 seconds with up to 8 channels.","请使用 0.1 至 180 秒、不超过 8 声道的录音。");
+    const mono=new Float32Array(buffer.length);
+    for(let k=0;k<buffer.numberOfChannels;k++){
+      const samples=buffer.getChannelData(k);
+      for(let i=0;i<mono.length;i++)mono[i]+=samples[i]/buffer.numberOfChannels;
+    }
+    originalRate=sourceRate;
+    fromMic=!name;
+    signal=mono;start=0;end=mono.length;
+    $("filename").textContent=name||t("Microphone","麦克风录音");
+    feedback=null;$("message").textContent="";
+    $("tips").hidden=true;
+    $("editor").hidden=false;
+    $("words").disabled=false;
+    for(const id of ["left","start","right","end"])$(id).max=secs(signal.length);
+    refresh(true);
+  }catch{
+    if(key===version)fail("Unable to decode this file. Try a PCM WAV in a current browser.","无法解码。请使用近期版本的浏览器，或改用 PCM WAV 文件。");
+  }
+}
+async function record(){
+  clear();
+  const key=version;
+  let stream;
+  try{
+    if(!window.MediaRecorder||!navigator.mediaDevices?.getUserMedia)throw Error();
+    $("drop").hidden=true;$("clear").hidden=false;
+    status("Allow microphone access to start recording.","请允许使用麦克风以开始录音。");
+    stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    if(key!==version){stopTracks(stream);return}
+    const micRate=stream.getAudioTracks()[0].getSettings().sampleRate;
+    const capture=recorder=new MediaRecorder(stream), chunks=[];
+    capture.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    capture.onerror=()=>{if(version===key)fail("Recording interrupted. Choose a local file or try again.","录音中断。请重试或使用本地文件。")};
+    capture.onstop=()=>{
+      clearInterval(timer);
+      stopTracks(stream);
+      if(version===key)load(new Blob(chunks,{type:capture.mimeType}),"",micRate);
+    };
+    feedback=null;$("recording").hidden=false;$("tips").hidden=true;$("message").textContent="";
+    $("elapsed").textContent="0.0 s";
+    capture.start();
+    const began=performance.now();
+    timer=setInterval(()=>{
+      const delta=(performance.now()-began)/1000;
+      $("elapsed").textContent=delta.toFixed(1)+" s";
+      if(delta>=30)stopRecording();
+    },100);
+  }catch{
+    if(stream)stopTracks(stream);
+    if(key===version)fail("Microphone access unavailable. Choose an existing audio file or check browser permissions.","麦克风不可用。请选择本地录音或检查浏览器权限。");
+  }
+}
+function stopRecording(){
+  clearInterval(timer);
+  if(recorder&&recorder.state!=="inactive"){
+    recorder.stop();
+    stopTracks(recorder.stream);
+  }
+}
+function filePicked(f){if(f)load(f,f.name)}
+$("file").onchange=e=>filePicked(e.target.files[0]);
+$("choose").onclick=()=>$("file").click();
+$("record").onclick=record;
+$("stop").onclick=stopRecording;
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stopRecording()});
+$("clear").onclick=clear;
+$("trim").onclick=trim;
+$("reset").onclick=()=>cut(0,signal.length);
+$("language").onclick=()=>{zh=!zh;setLanguage()};
+$("words").oninput=()=>{changed=false;transcript()};
+window.addEventListener("pagehide",clear);
+window.addEventListener("resize",paint);
+for(const name of ["dragover","drop"])window.addEventListener(name,e=>e.preventDefault());
+$("drop").ondragover=()=>$("drop").classList.add("drag");
+$("drop").ondragleave=()=>$("drop").classList.remove("drag");
+$("drop").ondrop=e=>{$("drop").classList.remove("drag");filePicked(e.dataTransfer.files[0])};
+for(const id of ["left","right","start","end"]){
+  const number=$(id).type==="number";
+  $(id)[number?"onchange":"oninput"]=()=>{
+    const value=$(id).valueAsNumber;
+    if(Number.isFinite(value))boundary(id==="left"||id==="start",value*rate);
+    else if(signal)refresh(true);
+  };
+}
+function position(e){
+  const rect=$("wave").getBoundingClientRect();
+  return (e.clientX-rect.left)*signal.length/rect.width;
+}
+$("wave").onpointerdown=e=>{
+  if(!signal||dragging||e.button!==0)return;
+  $("wave").setPointerCapture(e.pointerId);
+  const p=position(e);
+  dragging={id:e.pointerId,left:Math.abs(p-start)<Math.abs(p-end)};
+  boundary(dragging.left,p);
+};
+$("wave").onpointermove=e=>{if(dragging?.id===e.pointerId)boundary(dragging.left,position(e))};
+$("wave").onlostpointercapture=()=>{dragging=null};
+setLanguage();
+</script>
+</body>
+</html>

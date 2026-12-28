@@ -16,17 +16,20 @@ class Events(ready.Completed):
         self.flow790 = getattr(getattr(engine, 'pipe18', None), 'arm783', '') in ('flow','pulse','post','plus','stage','lane','mix','rush')
         self.emit790 = [] if self.flow790 else None
         self.next790 = None
-        super().__init__(len(order), engine.eos, order, self.end)
+        # Completed dispatches to end(). Keeping our own bound method as an
+        # attribute creates a cycle retaining the batch PCM until cyclic GC.
+        super().__init__(len(order), engine.eos, order, None)
 
     def decode(self, tokens):
         return self.engine.tok.decode(list(tokens), skip_special_tokens=True).strip()
 
-    def visible(self, index, tokens, *, terminal=False):
+    def visible(self, index, tokens, *, terminal=False, text=None):
         if index in self.seen or not tokens:
             return
         # Whisper byte-level BPE can end mid-codepoint. Suppress ill-formed
         # suffixes and avoid emitting a replacement character as first text.
-        text = self.decode(tokens)
+        if text is None:
+            text = self.decode(tokens)
         if terminal:
             if "\ufffd" in text:
                 return
@@ -44,9 +47,10 @@ class Events(ready.Completed):
         self.complete790(index, tokens)
 
     def complete790(self, index, tokens):
-        self.visible(index, tokens, terminal=True)
+        text = self.decode(tokens)
+        self.visible(index, tokens, terminal=True, text=text)
         self.engine._visible_callbacks[3][index].tokens9=tuple(tokens)
-        self.final(index, self.decode(tokens), len(tokens))
+        self.final(index, text, len(tokens))
 
     def append(self, owners, steps):
         self.tick += len(steps)

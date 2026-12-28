@@ -1,0 +1,146 @@
+{
+  "headers": {
+    "Axiveri/NaijaVox-2.0": {
+      "bytes": 149856,
+      "sha256": "724fd20844b2096deda94032b93644d467dfd0e4a79594d90ddb18c7c21046e6"
+    },
+    "Systran/faster-distil-whisper-large-v2": {
+      "bytes": 26,
+      "sha256": "557cd479a8a5f45b68974a26b468eb4072b0175b530c4056c915009857bfb20d"
+    },
+    "Systran/faster-distil-whisper-large-v3": {
+      "bytes": 26,
+      "sha256": "557cd479a8a5f45b68974a26b468eb4072b0175b530c4056c915009857bfb20d"
+    },
+    "Systran/faster-distil-whisper-medium.en": {
+      "bytes": 26,
+      "sha256": "1d3bef494a45dea01c94f50224df210f68d988346c645c9701006891b45a24d0"
+    },
+    "Systran/faster-distil-whisper-small.en": {
+      "bytes": 26,
+      "sha256": "59fad393d6bd8523a5ade4d35ab9265b0436e8be6c75e0b8907cdad1f50cc755"
+    },
+    "Systran/faster-whisper-base": {
+      "bytes": 26,
+      "sha256": "33863ec07a5014797cc7a170770722637ca6f6c62ef3c94101a45b1ab9bb42aa"
+    },
+    "Systran/faster-whisper-base.en": {
+      "bytes": 26,
+      "sha256": "33863ec07a5014797cc7a170770722637ca6f6c62ef3c94101a45b1ab9bb42aa"
+    },
+    "Systran/faster-whisper-large-v1": {
+      "bytes": 26,
+      "sha256": "95f33236f7bca6211a9168bba9f2d71657256f10e187ba55c7991e24d25ee48e"
+    },
+    "Systran/faster-whisper-large-v2": {
+      "bytes": 26,
+      "sha256": "95f33236f7bca6211a9168bba9f2d71657256f10e187ba55c7991e24d25ee48e"
+    },
+    "Systran/faster-whisper-large-v3": {
+      "bytes": 26,
+      "sha256": "edd0cca7a53482850f5c2532a890f2d584c2f19e1aa90256dfc13c29fa997f0c"
+    },
+    "Systran/faster-whisper-medium": {
+      "bytes": 26,
+      "sha256": "07e2fdb83784fd5e4e4daf58adaca229c6458f907b12e882db56e763e442dfa6"
+    },
+    "Systran/faster-whisper-medium.en": {
+      "bytes": 26,
+      "sha256": "07e2fdb83784fd5e4e4daf58adaca229c6458f907b12e882db56e763e442dfa6"
+    },
+    "Systran/faster-whisper-small": {
+      "bytes": 26,
+      "sha256": "691ba6b898863bc3977ddfbae2d1e00d1be2a8c7a232e8f4625c59301214e3c2"
+    },
+    "Systran/faster-whisper-small.en": {
+      "bytes": 26,
+      "sha256": "691ba6b898863bc3977ddfbae2d1e00d1be2a8c7a232e8f4625c59301214e3c2"
+    },
+    "Systran/faster-whisper-tiny": {
+      "bytes": 26,
+      "sha256": "6a359ac6a42ef4879a8c9554338b12783e74fb928e41f3f14fe6c29751b35084"
+    },
+    "Systran/faster-whisper-tiny.en": {
+      "bytes": 26,
+      "sha256": "6a359ac6a42ef4879a8c9554338b12783e74fb928e41f3f14fe6c29751b35084"
+    },
+    "distil-whisper/distil-large-v2": {
+      "bytes": 62952,
+      "sha256": "32635ef5308d9e9ce8510703fb9d87fce91d2773a54b3fcf03f6686f8de7ba67"
+    },
+    "distil-whisper/distil-large-v3": {
+      "bytes": 62952,
+      "sha256": "97df1710da4b8f79c7c3e8f8caa040f701ae995f63a96edee17462d1ac7ef641"
+    },
+    "distil-whisper/distil-large-v3.5": {
+      "bytes": 63336,
+      "sha256": "395396c0af41a421c1beb8fcdbcedf88e1e0da32b36ec5ce79120c8fb5021b4a"
+    },
+    "distil-whisper/distil-large-v3.5-ct2": {
+      "bytes": 26,
+      "sha256": "557cd479a8a5f45b68974a26b468eb4072b0175b530c4056c915009857bfb20d"
+    },
+    "distil-whisper/distil-medium.en": {
+      "bytes": 48584,
+      "sha256": "aedacf778a8d31444ce96b0bc345f228658e1dad0c9ce6bf208981269f09db2f"
+    },
+    "distil-whisper/distil-small.en": {
+      "bytes": 32896,
+      "sha256": "b1f332398e09d07115194e795f6ba5b1a3cb080f1b337fcc8365ec288ffeac73"
+    },
+    "mobiuslabsgmbh/faster-whisper-large-v3-turbo": {
+      "bytes": 26,
+      "sha256": "6a2ea9962dc4fa0ca02a2fd9cf7c893e052caa320b92a2227f0ac73b2b1f922c"
+    },
+    "openai/whisper-base": {
+      "bytes": 28256,
+      "sha256": "29c33ac9ad2b990256d6a6765534c02edd89ddae6b92e1d6fa190a910fda2248"
+    },
+    "openai/whisper-base.en": {
+      "bytes": 28256,
+      "sha256": "e77506bdf25d7fcdbad30a48771fb38bbe5b9d2ccba164a1a68328e9c58382ec"
+    },
+    "openai/whisper-large": {
+      "bytes": 150312,
+      "sha256": "3088367f7f19a417f878f0c4f0882fa042e6e22b795fc1d8dd0ad7900768a05a"
+    },
+    "openai/whisper-large-v2": {
+      "bytes": 150312,
+      "sha256": "3088367f7f19a417f878f0c4f0882fa042e6e22b795fc1d8dd0ad7900768a05a"
+    },
+    "openai/whisper-large-v3": {
+      "bytes": 149856,
+      "sha256": "856e1f75c82d16c026cf3fa53eb01a8ab4a57801408f9056d1a0631322311de5"
+    },
+    "openai/whisper-large-v3-turbo": {
+      "bytes": 68704,
+      "sha256": "0beb818310dcff5b54bf942176e084a08363e6cde08cc59f76a3ff752a3bad80"
+    },
+    "openai/whisper-medium": {
+      "bytes": 112624,
+      "sha256": "fda41938d8297e30ec1276d0fa3db7e7bbde4c966577d1ef5ab9e3c018061c8f"
+    },
+    "openai/whisper-medium.en": {
+      "bytes": 112624,
+      "sha256": "ea6f41d113e193efc1315916ebcaf87d7b03fcd85e2585bb28ca14f2d890777c"
+    },
+    "openai/whisper-small": {
+      "bytes": 55432,
+      "sha256": "918322850d76fa8260924036aca82f00f308d56e63c542a5150ee0b98f45a534"
+    },
+    "openai/whisper-small.en": {
+      "bytes": 55432,
+      "sha256": "7d9d7cbc5313d067dfad7b60416d63d70789f4b64a845420a3143ac1e5f157af"
+    },
+    "openai/whisper-tiny": {
+      "bytes": 19112,
+      "sha256": "e348ef5fbec44e1f2cb8db08a7b5545757a6153bf6d0d230cdae04931239f4f2"
+    },
+    "openai/whisper-tiny.en": {
+      "bytes": 19112,
+      "sha256": "5713519f34dad3df8af2ed32abee9a577d4cc8abed8104da690b6c2fe29c4fee"
+    }
+  },
+  "lock_sha256": "54c2c466d3100fff0f3073951ee99b99f0f8eb8b1f0a93342c1644f959b9bb5d",
+  "schema": 1
+}

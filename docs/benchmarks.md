@@ -1,5 +1,7 @@
 # Single-card benchmarks
 
+These measurements apply to the pinned deployment. The [registered model procedure](registered-performance.md) explains how to repeat the checks for a fine-tune. The profile name alone conveys no throughput or quality guarantee.
+
 [Online delivery](#online-delivery-by-stream-count) · [Online accuracy](#recognition-on-the-same-74-recordings) · [Offline batches](#offline-batch-transcription) · [Data files](#data-and-verification)
 
 ## Model, hardware and workloads
@@ -108,4 +110,4 @@ The default policy increased WER from 29.095% to 29.304%, a difference of **0.20
 - [AscendVox timing and five-language batch totals](results.json)
 - [Run the same service profiles](deployment.md)
 
-Run `python -B tools/check_release.py` from the repository root to check the published totals against these files. The measurements used native execution on the listed devices. The public data files contain aggregate metrics only.
+Run `python -B -S tools/check_research.py` in a research checkout or `python -B tools/check_release.py` in a staged build tree from the repository root to check the published totals against these files. The measurements used native execution on the listed devices. The public data files contain aggregate metrics only.

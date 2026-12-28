@@ -10,7 +10,8 @@ from whisper_models.snapshots import DEFAULTS, verify_snapshot
 
 clock = time.perf_counter
 CARDS = ("910B3",)
-FAMILIES = ("naijavox",)
+from performance import active
+FAMILIES = (active().key,) if active() else ("naijavox",)
 
 def backend_for(card):
     if card not in CARDS: raise ValueError(card)
@@ -43,9 +44,8 @@ def check_host(card):
     info.update(name=name, inventory=subprocess.run(cmd,capture_output=True,text=True,check=True,timeout=25).stdout,
                 cuda=torch.version.cuda)
     check_card(card,name)
-    v=torch.ones((32,32),dtype=torch.float16,device=dev)
-    z=v@v
-    if z.device.type!=dev or z[0,0].item()!=32: raise RuntimeError('device FP16 matmul failed')
+    from deployment.field.probe import fp16_matmul
+    if not fp16_matmul(torch,dev): raise RuntimeError('device FP16 matmul failed')
     if hasattr(acc,"mem_get_info"):
         free,total=acc.mem_get_info()
         info.update(total_bytes=int(total),free_bytes=int(free))
@@ -79,6 +79,10 @@ def small_encoder(enc,x):
 
 class Backend:
     def __init__(self,args):
+        if active() is not None:
+            if args.model != active().key or active().profile != "short144":
+                raise ValueError("unexpected short-service registration")
+            return active().initialize(self, args, check_host)
         os.environ.setdefault("HF_HUB_OFFLINE","1")
         import torch, numpy as np
         from tokenizers import Tokenizer

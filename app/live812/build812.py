@@ -11,6 +11,9 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT.parent))
+import av_paths
+from models.whisper.operators import LIVE
 V = "c288/engine/b2_round2/v11/"
 SPECS = (
     (V+"sa.asc", V+"sa.so", ("decode_launch", "pre16_launch", "xca288_launch", "movek9_launch")),
@@ -21,6 +24,8 @@ SPECS = (
     ("attn778.asc", "p778/lib778.so", ("launch778",)),
     ("attn802.asc", "build802/lib802.so", ("launch802",)),
 )
+if tuple(item[0] for item in SPECS) != tuple(target.removeprefix("live812/") for _, _, target in LIVE):
+    raise ValueError("operator build plan differs from the adapter catalog")
 GATES = {"p778/gate778.json": "778", "build802/gate802.json": "802"}
 
 

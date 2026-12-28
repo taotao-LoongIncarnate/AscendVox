@@ -30,10 +30,17 @@
   "registration": {
     "dynamic_local_identity": true,
     "independent_weights": true,
-    "model_family": "whisper-large-v3",
-    "quantization": "eager only with model-bound held-out validation",
+    "model_family": "whisper",
+    "native_geometry": "whisper-large-v3",
+    "performance_hardware_validated": false,
+    "performance_native": [
+      "short144",
+      "fast"
+    ],
+    "performance_revision": "registered-v1",
+    "quantization": "general eager selection or fresh per-model short144/DHI",
     "short_profile": "short144",
-    "sources812": "0b0bb3c355e9733201e0993bf1f479205856fb8cde1553cae3580a51465d516b"
+    "sources812": "e01bd7e764c54f2a740a0a84efecf9d4404ba61cd7ba18a6f70a7290030de60d"
   },
   "research_only": true,
   "version": "730"

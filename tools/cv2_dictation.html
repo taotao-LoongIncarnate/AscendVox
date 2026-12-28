@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Listening notes · AscendVox</title>
+<style>
+:root { color-scheme:light; --ink:#172d2b; --paper:#f4f3ed; --line:#d9ded7; --green:#105d52; --accent:#ffc099 }
+* { box-sizing:border-box }
+body { font:16px/1.48 system-ui,sans-serif; color:var(--ink); background:var(--paper); margin:0 }
+main,header,footer { width:min(680px,92%); margin:auto }
+header,.bar,nav,.player,label,.saved { display:flex; align-items:center; gap:12px }
+header { justify-content:space-between; padding:28px 0 16px }
+.logo { font-size:18px; letter-spacing:-.55px; font-weight:750 }
+.logo svg { vertical-align:-4px; margin-right:5px }
+.tag { border:1px solid #c5ccc0; padding:4px 11px; font-size:13px; border-radius:18px }
+h1 { font:normal clamp(32px,6vw,44px)/1.05 Georgia,serif; letter-spacing:-1.3px; margin:16px 0 12px }
+p { margin:6px 0 20px }
+p,footer,small { color:#435954 }
+section { padding:clamp(16px,4vw,30px); background:#fffefa; border:1px solid var(--line); border-radius:20px; box-shadow:0 4px 16px #333c2f05 }
+nav { gap:6px; margin:18px 0 14px }
+button,input { font:inherit; color:inherit; min-width:0 }
+button { background:white; border:1px solid var(--line); font-weight:600; border-radius:10px; cursor:pointer; min-height:46px; padding:9px 16px }
+button:hover { filter:brightness(.96) }
+button:disabled { cursor:default; opacity:.46 }
+button:focus-visible,input:focus-visible { outline:3px solid #c76925; outline-offset:3px }
+nav button { flex:1; padding:4px 0; min-height:40px; background:transparent; font-size:14px }
+nav button.done { background:#d9eade; color:#004d40 }
+nav button[aria-current="step"] { color:white; background:var(--ink) }
+.bar, .saved { justify-content:space-between }
+h2 { font-size:17px; margin:0 }
+.player { background:#113b34; padding:18px; border-radius:14px; margin:16px 0 22px; color:white; gap:14px }
+#play { display:grid; place-items:center; padding:0; border-radius:50%; width:48px; height:48px; border:0; color:#143b33; background:var(--accent); flex-shrink:0 }
+#seek { flex:1; min-height:36px; accent-color:var(--accent); width:40px }
+time { font-size:13px; font-variant-numeric:tabular-nums }
+#value { display:block; width:100%; border:1px solid #98aaa4; background:white; border-radius:10px; padding:14px; margin:8px 0 16px; font-size:19px }
+#unsure { accent-color:var(--green); width:19px; height:19px; margin:0 }
+label { gap:9px }
+#notice { color:#983b14; font-size:14px; min-height:22px; margin:7px 0 }
+.primary { color:white; background:var(--green); border-color:var(--green) }
+.saved { flex-wrap:wrap; margin:20px 0 0; padding-top:16px; border-top:1px solid var(--line) }
+footer { margin:16px auto 36px; font-size:13px }
+[hidden] { display:none }
+@media (max-width:480px) { header { padding:16px 0 4px } .player { padding:12px; gap:9px } button { padding:8px 13px } nav { gap:4px } section { border-radius:16px } }
+</style></head>
+<body>
+<header>
+  <div class="logo"><svg width="24" height="22" viewBox="0 0 24 22" fill="none" aria-hidden="true"><path d="M2 10v3m5-7v10M12 2v18m5-13v9m5-6v3" stroke="#b44c1b" stroke-width="3" stroke-linecap="round"/></svg>AscendVox</div>
+  <span class="tag" id="form"></span>
+</header>
+<main>
+  <h1>What did you hear?</h1>
+  <p>Listen to each clip. __PROMPT__ You can replay a clip.</p>
+  <nav aria-label="Clips"></nav>
+  <section aria-labelledby="heading">
+    <div class="bar"><h2 id="heading" aria-live="polite"></h2><small id="progress"></small></div>
+    <div class="player">
+      <button type="button" id="play" aria-label="Play clip"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="icon" d="M6 3l15 9-15 9z"/></svg></button>
+      <input type="range" id="seek" min="0" max="1000" step="1" value="0" aria-label="Playback position">
+      <time id="elapsed">0:00</time>
+    </div>
+    <audio id="audio" preload="metadata"></audio>
+    <label for="value"><strong>Your answer</strong></label>
+    <input id="value" type="text" placeholder="Type what you heard" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="160">
+    <label><input id="unsure" type="checkbox" autocomplete="off">I’m not sure what I heard</label>
+    <div id="notice" role="status"></div>
+    <div class="bar"><button type="button" id="back">Back</button><button type="button" id="next" class="primary">Next clip</button></div>
+    <div class="saved" id="saved" hidden><strong>All clips complete</strong><button type="button" class="primary" id="download">Save answers</button></div>
+  </section>
+</main>
+<footer>Fictional examples only. Never enter your own phone number or a real verification code. This page works offline. Save your answers before closing it, then return the JSON file to the organiser.</footer>
+<script>
+"use strict";
+const study=__STUDY_DATA__;
+
+const $ = id=>document.getElementById(id);
+const audio=$("audio"), notes=study.audio.map(()=>({value:"",unsure:false,plays:0}));
+let current=0;
+$("form").textContent="Set "+study.form;
+const dots=notes.map((_,i)=>{
+  const b=document.createElement("button");
+  b.type="button"; b.textContent=(i+1); b.setAttribute("aria-label","Clip "+(i+1));
+  b.onclick=()=>select(i);
+  document.querySelector("nav").append(b);
+  return b;
+});
+const complete=a=>a.plays>0 && (a.unsure || a.value.trim().length>0);
+function sync(){
+  const n=notes.filter(complete).length;
+  $("progress").textContent=n+" of "+notes.length+" done";
+  dots.forEach((b,i)=>{
+    b.setAttribute("aria-current",i===current?"step":"false");
+    b.classList.toggle("done",complete(notes[i]));
+  });
+  $("back").disabled=!current;
+  $("saved").hidden=n!==notes.length;
+  $("next").hidden=n===notes.length;
+  $("next").textContent=current===notes.length-1?"Review gaps":"Next clip";
+  $("notice").textContent="";
+}
+function time(){
+  const elapsed=audio.currentTime||0;
+  $("elapsed").textContent=Math.floor(elapsed/60)+":"+String(Math.floor(elapsed%60)).padStart(2,"0");
+  $("seek").value=audio.duration?Math.round(1000*elapsed/audio.duration):0;
+}
+function select(i){
+  audio.pause(); current=i;
+  const clip=study.audio[i];
+  audio.src=(clip.startsWith("T2dnUw")?"data:audio/ogg;base64,":"data:audio/wav;base64,")+clip;
+  $("heading").textContent="Clip "+(i+1);
+  $("value").value=notes[i].value;
+  $("unsure").checked=notes[i].unsure;
+  time(); sync();
+}
+function state(){
+  $("play").setAttribute("aria-label",audio.paused?"Play clip":"Pause clip");
+  $("icon").setAttribute("d",audio.paused?"M6 3l15 9-15 9z":"M5 3h5v18H5zM14 3h5v18h-5z");
+}
+audio.ontimeupdate=time;
+audio.onplaying=()=>{notes[current].plays++; state(); sync();};
+audio.onpause=state;
+audio.onended=state;
+$("play").onclick=async()=>{
+  if(!audio.paused){ audio.pause();return; }
+  try{await audio.play();}catch{$("notice").textContent="Audio unavailable. Open the downloaded file in a browser that supports Ogg Opus and WAV.";}
+};
+$("seek").oninput=()=>{if(audio.duration)audio.currentTime=audio.duration*Number($("seek").value)/1000;};
+$("value").oninput=()=>{ notes[current].value=$("value").value; sync(); };
+$("unsure").onchange=()=>{ notes[current].unsure=$("unsure").checked; sync(); };
+$("back").onclick=()=>select(current-1);
+$("next").onclick=()=>{
+  if(!notes[current].plays) $("notice").textContent="Play the clip first.";
+  else if(!complete(notes[current])) $("notice").textContent="Enter an answer or tick the box if unsure.";
+  else select(current<notes.length-1?current+1:notes.findIndex(a=>!complete(a)));
+};
+$("download").onclick=()=>{
+  if(!notes.every(complete))return;
+  const result={schema:study.schema,study:study.study,form:study.form,answers:notes};
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(result)],{type:"application/json"}));
+  a.download="Listening-"+study.form+"-"+study.study.slice(0,8)+".json";
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),15000);
+  $("notice").textContent="Check your downloads for "+a.download+".";
+};
+select(0);
+</script>
+</body></html>

@@ -155,6 +155,9 @@ def sources(a):
         if a.kernel:
             require(wrapper in files['extra.py'].read_text(encoding='utf8'),'select v7 extra.py for +'+a.kernel)
             triple=ASCEND_C[a.kernel]+(SMALL_LN if a.ln else ())+('cube19.asc','libcube19.so','cbank19.py','cube19core.py','qnorm20.asc','gq19.asc','libqnorm20.so','libgq19.so','ffbank20.py','gqbank19.py','gain19.npy','boost20.npy','qbank21.py','q21.npy')
+            from performance import active
+            if active() is not None:
+                triple=tuple(n for n in triple if not n.endswith('.npy'))
             # Both wrappers call Path(__file__).resolve() before loading their
             # .so. Require a single physical directory containing the full trio.
             candidates=([a.ascendc_dir] if a.ascendc_dir else
@@ -186,11 +189,13 @@ def kernel_hashes(a,files):
     return {name:digest(files[name]) for name in ASCEND_C[a.kernel]}
 
 def arguments(a):
+    from performance import active
+    model = active().key if active() else 'naijavox'
     extra=['--extra',a.extra] if a.extra!='off' else []
     if a.enc!='off':extra.extend(['--enc',a.enc])
     frontend=['--mel'] if a.frontend=='mel' else ['--dft',a.frontend]
     banks=['--kv-bins',a.kv_bins] if a.kv_bins!='off' else []
-    args=['--card','910B3','--model','naijavox','--model-dir',a.model_dir,
+    args=['--card','910B3','--model',model,'--model-dir',a.model_dir,
           '--manifest',a.manifest,'--mode','whole','--dtype','float16','--attention','eager','--sync-stages',
           '--seed',1217,'--threads',a.threads,'--wait-ms',0,'--max-tokens',256,'--check-every',4,
           '--batch-size',a.batch_size,'--concurrency',a.batch_size,'--decoder-mode','graph',
@@ -243,12 +248,12 @@ def launch(ctrl,a,files,asr):
         if a.ln:
             require(engine.host.get('smallln')=={k:digest(files[k]) for k in SMALL_LN},'normalization identity mismatch')
         args.out.mkdir(exist_ok=False)
-        info=dict(card='910B3',model='naijavox',dtype='float16',mode='whole',frontend=a.frontend,
+        info=dict(card='910B3',model=args.model,dtype='float16',mode='whole',frontend=a.frontend,
                   extra=a.extra,kv_bins=a.kv_bins,buckets=a.buckets,ascend_c=expected,
                   weights_sha256=engine.snapshot['weights_sha256'],parity_count=args.decoder_check)
-        from calibration812 import load
+        from calibration812 import load,service_data
         require(args.seed==1217 and args.decoder_check==8 and not args.ids, 'startup parity contract')
-        inputs=load(args.manifest)
+        inputs=service_data(args.manifest)
         warm=list(inputs.warm)
         engine.audio11=list(inputs.fc1)
         info.update(parity_frames=1500,warm_count=len(warm),calibration_paired=inputs.paired,
@@ -296,14 +301,18 @@ def main():
     ctrl=Controller(a)
     for sig in (signal.SIGINT,signal.SIGTERM):
         signal.signal(sig,ctrl.request_drain)
-    with runtime(files,asr,a.run_dir/'runtime'),LocalServer(ctrl,a.port) as server:
-        thread=threading.Thread(target=server.serve_forever,kwargs={'poll_interval':.1},daemon=True)
-        thread.start()
-        try:launch(ctrl,a,files,asr)
-        finally:
-            if not ctrl.stop.is_set():ctrl.close('initialization_failed')
-            server.shutdown()
-            thread.join(2)
-    ctrl.replies.drain()
+    try:
+        with runtime(files,asr,a.run_dir/'runtime'),LocalServer(ctrl,a.port) as server:
+            thread=threading.Thread(target=server.serve_forever,kwargs={'poll_interval':.1},daemon=True)
+            thread.start()
+            try:launch(ctrl,a,files,asr)
+            finally:
+                if not ctrl.stop.is_set():ctrl.close('initialization_failed')
+                server.shutdown()
+                thread.join(2)
+    finally:
+        # Engine errors also settle admitted jobs. Flush those failure replies
+        # before releasing the worker process.
+        ctrl.replies.drain()
 
 if __name__=='__main__':main()

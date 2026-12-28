@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="@LANG@">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src '@STYLE@'; script-src '@SCRIPT@'; media-src blob:; base-uri 'none'; form-action 'none'">
+<title>AscendVox · Prompt review</title>
+<style>
+*{box-sizing:border-box}html{font:16px/1.5 system-ui,sans-serif;color:#192f30;background:#f5f5ed}body{margin:0}
+header,main{width:min(1130px,94%);margin:auto}
+header,.row,.actions,nav,.brand,.item{display:flex;gap:12px;align-items:center}.row,header{justify-content:space-between}
+header{min-height:75px;border-bottom:1px solid #d6dad1}.brand{font-size:19px;font-weight:750;letter-spacing:-.4px}
+.mark{height:33px;width:33px;display:flex;align-items:center;justify-content:center;gap:3px;background:#0b584f;border-radius:9px}
+.mark i{display:block;width:3px;height:11px;background:#b2f0cc;border-radius:3px}.mark i:nth-child(2){height:23px}.mark i:nth-child(3){height:16px}
+h1{font-size:clamp(29px,4.3vw,52px);line-height:1.1;letter-spacing:-1.6px;margin:31px 0 10px;font-weight:690}
+h2{margin:0;font-size:18px;letter-spacing:-.2px}
+p{margin:0}main>p{color:#566963}button,select{font:inherit;cursor:pointer;min-height:42px;padding:9px 14px;border-radius:9px;color:#153b35;background:white;border:1px solid #bfcfc6;font-weight:580}
+button:hover{border-color:#115a52}button:disabled{opacity:.46;cursor:default}button:focus-visible,select:focus-visible{outline:3px solid #d38926;outline-offset:3px}
+header button{background:none;min-height:35px;font-size:14px;padding:6px 12px}
+.grid{display:grid;grid-template-columns:minmax(246px,31%) minmax(0,1fr);gap:18px;margin:27px 0 17px;align-items:start}
+.card{min-width:0;background:white;border-radius:17px;border:1px solid #dfe3d9;overflow:hidden}
+.listHeader{padding:19px 16px 11px}.sub,#counter,.listHeader span,#where,#status{color:#536963;font-size:14px}
+select{font-size:14px;margin:0 16px 15px;width:calc(100% - 32px);background:#f8faf6}
+#list{max-height:435px;overflow:auto;padding:0 7px 9px}
+.item{width:100%;text-align:left;justify-content:space-between;border:0;background:transparent;gap:6px;border-radius:8px;padding:12px 10px}
+.item[aria-current=true]{background:#daf1e4;box-shadow:inset 3px 0 #05675c}
+.item span{overflow:hidden;max-width:100%;white-space:nowrap;text-overflow:ellipsis;display:block;font-size:14px}
+.item span:first-child{max-width:62%;font-family:ui-monospace,monospace}
+[data-state=keep]{color:#046052}[data-state=redo],[data-state=skip]{color:#98460e}
+.detail{padding:clamp(18px,3.2vw,32px)}.index{font-size:13px;font-weight:bold;letter-spacing:1.3px;text-transform:uppercase;color:#116052}
+#prompt{margin:17px 0 22px;font-size:clamp(23px,2.7vw,33px);font-weight:600;line-height:1.38;letter-spacing:-.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+#name{overflow-wrap:anywhere;max-width:70%}.player{background:#123f3c;padding:20px;border-radius:14px;color:white}
+nav{flex-wrap:wrap;gap:6px}nav button{background:#244e49;color:#f0f7ed;border:1px solid #527674;font-size:14px;padding:8px 12px;min-height:36px}
+nav button[aria-pressed=true]{background:#b6efd1;color:#123e34;border-color:#b6efd1}
+audio{width:100%;height:44px;margin:18px 0 5px}#format{font-size:14px;color:#d4e8de}
+.hint{color:#566963;margin:21px 0 12px;font-size:15px}
+.actions{flex-wrap:wrap;gap:8px}.actions button[aria-pressed=true]{background:#d4f3e5;border-color:#087565}
+#redo[aria-pressed=true]{background:#fee5cc;border-color:#c47934;color:#753907}#keep{font-weight:700}
+#advance{margin-left:auto}#status{min-height:23px;margin-top:9px}#empty{padding:18px}
+.foot{padding:21px 25px;margin-bottom:28px;gap:22px;flex-wrap:wrap}.foot button{background:#07564e;color:white;border:0;padding:13px 19px}
+.foot p{font-size:14px;margin-top:5px;color:#516562;max-width:700px}
+[hidden]{display:none!important}
+@media(max-width:750px){.grid{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:18px}
+#list{max-height:155px}.listHeader{padding:12px 15px 8px}select{margin-bottom:8px}
+header{min-height:61px}h1{margin-top:22px}#prompt{margin:12px 0 15px}
+.player{padding:15px}nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}nav button{padding:8px 5px}button{padding:8px 10px}#advance{margin-left:0}.foot{padding:18px}.foot button{width:100%}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>AscendVox</div><button id="lang">中文</button></header>
+<main>
+<h1 data-t="title"></h1>
+<p data-t="lead"></p>
+<div class="grid">
+<section class="card">
+<div class="listHeader row"><h2 data-t="list"></h2><span id="counter"></span></div>
+<select id="filter" aria-label="Filter">
+<option value="all" data-t="all"></option><option value="new" data-t="new"></option>
+<option value="keep" data-t="kept"></option><option value="redo" data-t="redo"></option><option value="skip" data-t="skip"></option>
+</select><div id="list"></div>
+</section>
+<section class="card detail">
+<div id="content">
+<div class="row"><span id="name" class="index"></span><span id="where"></span></div>
+<p id="prompt"></p>
+<div class="player" id="player">
+<nav aria-label="Playback">
+<button data-key="source" data-t="source"></button><button data-key="phone" data-t="phone"></button>
+<button data-key="alaw">A-law</button><button data-key="mulaw">μ-law</button>
+</nav>
+<audio controls preload="metadata"></audio>
+<p id="format"></p>
+</div>
+<p class="hint" id="hint"></p>
+<div class="actions"><button id="keep" data-t="keep"></button><button id="redo" data-t="redo"></button>
+<button id="advance" data-t="next"></button></div>
+<p id="status" role="status" aria-live="polite"></p>
+</div>
+<p id="empty" data-t="empty" hidden></p>
+</section>
+</div>
+<section class="row card foot">
+<div><h2 id="ready"></h2><p data-t="files"></p><p data-t="privacy"></p></div>
+<button id="download" disabled data-t="download"></button>
+</section>
+</main>
+<script type="application/json" id="data">@DATA@</script>
+<script>
+
+'use strict';
+const $=id=>document.getElementById(id);
+const {items,tables}=JSON.parse($('data').textContent);
+const audio=document.querySelector('audio');
+const labels={
+ title:['Review call prompts','电话话术听审'],
+ lead:['Check the words and pronunciation. Compare the original with the audio a caller would hear.','核对播报内容和发音，对照原音与电话音质。'],
+ list:['Prompts','话术列表'],all:['All prompts','全部话术'],new:['Pending','待听审'],keep:['Approve','选用'],kept:['Approved','已选用'],
+ redo:['Re-record','需重录'],skip:['Unavailable','缺少音频'],next:['Next →','下一条 →'],
+ source:['Original','原音'],phone:['8 kHz WAV','8 kHz WAV'],empty:['No prompts in this view.','当前筛选下没有话术。'],
+ hint:['Listen for the intended name, amount and payment direction. Check the start and end for missing words.','核对姓名、金额和收付款方向，注意开头和结尾是否漏读。'],
+ absent:['Check the recording or regenerate this prompt. It is excluded from the download.','检查原始录音或重新合成。此项不会导出。'],
+ files:['The ZIP includes the 24 kHz master, an 8 kHz WAV, raw A-law and μ-law for each approved prompt, plus SHA-256 checksums.','每条获选话术包含 24 kHz 母版、8 kHz WAV、A-law 和 μ-law 裸数据，另附 SHA-256 清单。'],
+ privacy:['This page contains speech and scripts. Keep it private. Your selections reset when you close or reload the page.','本页包含语音和文本，请私下保管。关闭或刷新后选择会清空。'],
+ download:['Download approved ZIP','下载已选 ZIP'],failed:['Could not create ZIP. Try a smaller set.','导出失败，请尝试较小的批次。'],
+ filter:['Filter prompts','筛选话术'],decode:['Decoded preview','解码试听'],frame:['20 ms frames','20 毫秒帧']
+};
+let zh=document.documentElement.lang==='zh',current=0,key='source',url=null;
+const states=items.map(x=>x.files?'new':'skip'),t=tag=>labels[tag][zh?1:0];
+const shown=()=>items.map((x,i)=>i).filter(i=>$('filter').value==='all'||states[i]===$('filter').value);
+function unpack(text){const raw=atob(text),b=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)b[i]=raw.charCodeAt(i);return b}
+function preview(bytes,codec){
+ const out=new Uint8Array(44+bytes.length*2),dv=new DataView(out.buffer),txt=new TextEncoder();
+ out.set(txt.encode('RIFF'),0);out.set(txt.encode('WAVEfmt '),8);out.set(txt.encode('data'),36);
+ for(const [pos,val] of [[4,out.length-8],[16,16],[24,8000],[28,16000],[40,bytes.length*2]])dv.setUint32(pos,val,true);
+ for(const [pos,val] of [[20,1],[22,1],[32,2],[34,16]])dv.setUint16(pos,val,true);
+ for(let i=0;i<bytes.length;i++)dv.setInt16(44+2*i,tables[codec][bytes[i]],true);
+ return out
+}
+function clearAudio(){
+ audio.pause();audio.removeAttribute('src');audio.load();
+ if(url){URL.revokeObjectURL(url);url=null}
+}
+function playback(){
+ clearAudio();
+ const item=items[current];if(!item?.files)return;
+ const law=key==='mulaw'||key==='alaw',b=unpack(item.files[key]),wav=law?preview(b,key):b;
+ url=URL.createObjectURL(new Blob([wav],{type:'audio/wav'}));audio.src=url;
+ document.querySelectorAll('[data-key]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.key===key)));
+ $('format').textContent=(key==='source'?'24':'8')+' kHz · '+(key==='source'?item.samples/24000:(Math.ceil(item.samples/3)+item.pad)/8000).toFixed(2)+' s · '+
+  (law?t('decode')+' · '+b.length/160+' × '+t('frame'):'PCM16');
+}
+function draw(move=true){
+ const visible=shown(),list=$('list');
+ if(!visible.includes(current))current=visible[0]??-1;
+ list.replaceChildren();
+ for(const i of visible){
+  const node=document.createElement('button'),title=document.createElement('span'),badge=document.createElement('span');
+  node.className='item';node.setAttribute('aria-current',String(current===i));
+  title.textContent=items[i].id;badge.dataset.state=states[i];badge.textContent=t(states[i]==='keep'?'kept':states[i]);
+  node.append(title,badge);node.onclick=()=>{current=i;draw()};list.append(node);
+  if(current===i&&node.offsetTop>=list.offsetTop+list.clientHeight)list.scrollTop=node.offsetTop-list.offsetTop-20;
+ }
+ const n=states.filter(s=>s==='keep').length;
+ $('ready').textContent=zh?('已选 '+n+' 条话术'):(n+' approved prompt'+(n===1?'':'s'));
+ $('download').disabled=n===0;
+ $('counter').textContent=(states.filter(s=>s==='new').length)+' '+t('new');
+ $('empty').hidden=current>=0;$('content').hidden=current<0;
+ if(current<0){clearAudio();return}
+ const x=items[current],valid=!!x.files;
+ $('name').textContent=x.id;$('where').textContent=(current+1)+' / '+items.length;
+ $('prompt').textContent=x.text;$('hint').textContent=t(valid?'hint':'absent');
+ $('player').hidden=!valid;$('advance').disabled=visible.length<2;
+ for(const id of ['keep','redo']){
+  $(id).setAttribute('aria-pressed',String(states[current]===id));$(id).disabled=!valid;
+ }
+ $('status').textContent=t(states[current]==='keep'?'kept':states[current]);
+ if(move)playback();
+}
+function language(){
+ document.documentElement.lang=zh?'zh':'en';$('lang').textContent=zh?'English':'中文';
+ document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
+ $('filter').setAttribute('aria-label',t('filter'));draw();
+}
+$('lang').onclick=()=>{zh=!zh;language()};
+for(const button of document.querySelectorAll('[data-key]'))button.onclick=()=>{key=button.dataset.key;playback()};
+$('filter').onchange=()=>{current=-1;draw()};
+$('advance').onclick=()=>{const order=shown();current=order[(order.indexOf(current)+1)%order.length];draw()};
+for(const id of ['keep','redo'])$(id).onclick=()=>{
+ states[current]=states[current]===id?'new':id;
+ draw($('filter').value!=='all');
+};
+window.addEventListener('pagehide',clearAudio);
+
+// Store uncompressed audio so a PBX operator can extract it with standard ZIP tools.
+const crcTable=Uint32Array.from({length:256},(_,i)=>{
+ let c=i;for(let j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0);return c>>>0
+});
+function crc32(b){
+ let c=-1;for(let i=0;i<b.length;i++)c=(c>>>8)^crcTable[(c^b[i])&255];return (c^-1)>>>0
+}
+function archive(){
+ const text=new TextEncoder(),files=[],central=[],entries=[],hashes=[];
+ let offset=0,directorySize=0;
+ function add(path,data){
+  const name=text.encode(path),crc=crc32(data);
+  function header(directory){
+   const n=directory?46:30,h=new Uint8Array(n+name.length),v=new DataView(h.buffer),at=directory?6:4;
+   v.setUint32(0,directory?0x02014b50:0x04034b50,true);
+   if(directory){v.setUint16(4,20,true);v.setUint32(42,offset,true)}
+   v.setUint16(at,20,true);v.setUint16(at+8,33,true);v.setUint32(at+10,crc,true);
+   v.setUint32(at+14,data.length,true);v.setUint32(at+18,data.length,true);
+   v.setUint16(at+22,name.length,true);h.set(name,n);return h
+  }
+  const file=header(false),record=header(true);
+  files.push(file,data);central.push(record);directorySize+=record.length;offset+=file.length+data.length;
+ }
+ for(let i=0;i<items.length;i++){
+  if(states[i]!=='keep')continue;
+  const {id,files:audio,hashes:pins,samples,pad}=items[i];
+  entries.push({id,source_samples:samples,phone_padding_samples:pad,phone_frames_20ms:(Math.ceil(samples/3)+pad)/160});
+  for(const [codec,path] of [['source','source/'+id+'.wav'],['phone','phone/'+id+'.wav'],
+                           ['mulaw','phone/'+id+'.ulaw'],['alaw','phone/'+id+'.alaw']]){
+   add(path,unpack(audio[codec]));hashes.push(pins[codec]+'  '+path);
+  }
+ }
+ if(!entries.length)throw Error('empty');
+ add('SHA256SUMS',text.encode(hashes.join('\n')+'\n'));
+ add('manifest.json',text.encode(JSON.stringify({source_hz:24000,phone_hz:8000,channels:1,entries},null,2)+'\n'));
+ const end=new Uint8Array(22),view=new DataView(end.buffer);
+ view.setUint32(0,0x06054b50,true);view.setUint16(8,central.length,true);view.setUint16(10,central.length,true);
+ view.setUint32(12,directorySize,true);view.setUint32(16,offset,true);
+ return new Blob([...files,...central,end],{type:'application/zip'})
+}
+$('download').onclick=()=>{
+ try{
+  const href=URL.createObjectURL(archive()),a=document.createElement('a');
+  a.href=href;a.download='approved-prompts.zip';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(href),60000);
+ }catch{$('ready').textContent=t('failed')}
+};
+language();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# Private ARM64 interpreter
+
+The optional host interpreter runs the launcher, local tools and client on Linux ARM64. It uses CPython 3.11.18 from [Astral python-build-standalone 20261110](https://github.com/astral-sh/python-build-standalone/releases/tag/20261110). Keep this directory with the rest of the kit. Run `bash start.sh` from the kit directory. Use your configured interpreter directly for a provider or CPU environment.
+
+The builder selects the original executable, shared libraries, C headers and standard library from the stripped installation. It omits the external package directory, package installer, virtual environment tools, GUI modules, the Berkeley DB extension and ancillary utilities. It adds small Bash launchers named `python` and `python3`. No CPython source is changed. Use the dedicated interpreter only for this kit.
+
+The Python license is in `lib/python3.11/LICENSE.txt`. The entire set of component notices from the corresponding full upstream build is in `licenses/`, including notices for omitted components. The two input archive names and SHA-256 digests are listed in `upstream.sha256`. Source and build instructions are available from [CPython](https://github.com/python/cpython/tree/v3.11.18) and [python-build-standalone](https://github.com/astral-sh/python-build-standalone/tree/20261110). The enclosing kit manifest covers all installed files. Weights, CANN, the host driver and the optional Docker image have separate terms.

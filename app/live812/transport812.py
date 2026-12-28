@@ -5,6 +5,7 @@ from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
+import socket
 import threading
 import time
 
@@ -22,9 +23,11 @@ def write_once(run, name, payload):
 
 
 def require_routes(ctrl, pipeline):
+    from performance import active
+    bound = active()
     info = ctrl.info
     widths = list(range(1, 17))
-    if (info["weights_sha256"] != MODEL_SHA or info["card"] != "910B3"
+    if (info["weights_sha256"] != (bound.sha if bound else MODEL_SHA) or info["card"] != "910B3"
             or info["parity_count"] != 8 or info["compact8"]["decoder_frames"] != 288
             or info["warm_shapes"] != widths or not info["exact8"]["exact"]
             or info["exact8"]["decoder_graphs"] != 109
@@ -34,6 +37,8 @@ def require_routes(ctrl, pipeline):
     for w in widths:
         actual = settings["widths"][str(w)]
         expected = (w in (2, 5) or w >= 6, w in (3, 4) or w >= 6)
+        if bound:
+            expected = (actual["auto783"], actual["group18"]["auto783"])
         if (actual["use_int8"], actual["group18"]["chosen"]) != expected:
             raise RuntimeError(f"route drift at width {w}")
     fallback = os.environ["ASR812_FALLBACK"] == "1"
@@ -48,7 +53,22 @@ def require_routes(ctrl, pipeline):
     info.update(route812="W_flow,A" if fallback else "W_stage,D",
                 ports812=[ctrl.cfg.port, int(os.environ["ASR812_PORT_B"])],
                 calibration_match804=settings["calibration_sha256"] == HIST_CAL)
-    if info["calibration_paired"] and not info["calibration_match804"]:
+    if bound:
+        policy = pipeline.front.ctrl
+        engine = pipeline.front.e
+        if (not policy.registered or info["model"] != bound.key or info["route812"] != bound.route
+                or info["calibration_inputs"] != bound.data.digest):
+            raise RuntimeError("mismatched live execution binding")
+        selected = {}
+        for w in widths:
+            item = settings["widths"][str(w)]
+            pair = [policy.choice[w], pipeline.front.key(w) in policy.alt18]
+            if pair != [item["use_int8"], item["group18"]["chosen"]]:
+                raise RuntimeError(f"mismatched graph for width {w}")
+            selected[str(w)] = pair
+        info.update(registration=bound.ready(engine, dict(fc1=settings["calibration_sha256"],
+                    fc1_and_g18=selected)), calibration_match804=None)
+    elif info["calibration_paired"] and not info["calibration_match804"]:
         raise RuntimeError("unexpected peak digest for pinned calibration set")
 
 
@@ -59,26 +79,67 @@ def publish(ctrl):
 
 
 class Replies:
-    """Track admitted HTTP exchanges until response bytes or a socket error."""
+    """Interrupt unfinished reads and flush admitted replies on both ports."""
     def __init__(self):
         self.gate = threading.Condition()
         self.count = 0
+        self.clients = set()
+        self.closed = False
+
+    def attach(self, sock):
+        with self.gate:
+            if self.closed:
+                return False
+            self.clients.add(sock)
+            return True
+
+    def detach(self, sock):
+        with self.gate:
+            self.clients.remove(sock)
+            if self.closed and not self.clients:
+                self.gate.notify_all()
+
+    @contextmanager
+    def connection(self, sock):
+        accepted = self.attach(sock)
+        try:
+            yield accepted
+        finally:
+            if accepted:
+                self.detach(sock)
 
     @contextmanager
     def writing(self):
         with self.gate:
-            self.count += 1
+            accepted = not self.closed
+            if accepted:
+                self.count += 1
         try:
-            yield
+            yield accepted
         finally:
-            with self.gate:
-                self.count -= 1
-                if self.count == 0:
-                    self.gate.notify_all()
+            if accepted:
+                with self.gate:
+                    self.count -= 1
+                    if self.closed and self.count == 0:
+                        self.gate.notify_all()
 
     def drain(self):
         # Each TCP write has its own 12 s timeout. A stuck client cannot hold
         # the owner indefinitely after both listeners stop.
+        deadline = time.monotonic() + 15.
         with self.gate:
-            if not self.gate.wait_for(lambda: self.count == 0, 15.):
+            self.closed = True
+            clients = tuple(self.clients)
+        # writing() covers the whole handler, including reading a partial
+        # POST body. Wake those reads *before* waiting for the handlers.
+        # The write half stays open for every admitted result.
+        for sock in clients:
+            try:
+                sock.shutdown(socket.SHUT_RD)
+            except OSError:
+                pass  # connection already closed by the handler
+        with self.gate:
+            if not self.gate.wait_for(lambda: self.count == 0, deadline-time.monotonic()):
                 raise TimeoutError("unflushed connection at shutdown")
+            if not self.gate.wait_for(lambda: not self.clients, deadline-time.monotonic()):
+                raise TimeoutError("unclosed connection at shutdown")

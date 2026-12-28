@@ -24,6 +24,14 @@ def route(args):
     p.add_argument('--device',default='910B3')
     p.add_argument('--registered',type=Path)
     p.add_argument('--engine',default='auto')
+    p.add_argument('--batch-size')
+    p.add_argument('--queue-capacity')
+    p.add_argument('--batch-wait-ms')
+    p.add_argument('--warmup',action='store_true')
+    p.add_argument('--diagnose-batches',action='store_true')
+    p.add_argument('--decoder-mode')
+    p.add_argument('--encoder-attention')
+    p.add_argument('--eos-interval')
     p.add_argument('--calibration-manifest')
     p.add_argument('--calibration-profile')
     p.add_argument('--selection',type=Path)
@@ -33,16 +41,32 @@ def route(args):
     p.add_argument('--model',default='naijavox')
     p.add_argument('--manifest',action='append',type=Path,default=[])
     a,_=p.parse_known_args(args[1:])
-    if cmd=='online' and a.profile=='short144':return 'none' if a.check else 'short144'
+    if a.check:return 'none'
+    if cmd=='online' and a.profile=='short144':return 'short144'
     if a.registered:
         from model_registry import registration_path
         registration_path(a.registered)
-        if a.selection and digest(a.selection)==a.selection_sha256 and load(a.selection)['selected']!='direct':
+        if a.device=="auto":
+            from device_runtime import resolve_cli
+            resolve_cli(a)
+        if (cmd in ('online','offline','verify-model') and a.batch_size is not None
+                or cmd in ('online','offline') and (a.decoder_mode is not None or a.encoder_attention is not None)
+                or cmd=='online' and (a.warmup or a.diagnose_batches or a.queue_capacity is not None or a.batch_wait_ms is not None)
+                or cmd in ('online','offline') and a.eos_interval is not None):
             return 'none'
+        if a.selection:
+            from select_backend import read_selection
+            if read_selection(a.selection,a.selection_sha256)['selected']!='direct':
+                return 'none'
         if a.device=='cpu' or a.engine=='eager' or (cmd!='select' and (a.calibration_manifest or a.calibration_profile)):
             return 'none'
         from model_shape import execution_plan
-        plan=execution_plan(load(a.registered/'model.json'),'910B3',a.engine)
+        card=load(a.registered/'model.json')
+        plan=execution_plan(card,'910B3',a.engine)
+        if (cmd=='offline' and a.engine=='auto' and not a.selection and plan['engine']=='direct'
+                and a.offline_policy!='general' and any(x=='--calibration' or x.startswith('--calibration=') for x in args)):
+            from fast807 import eligible
+            if eligible(a.manifest,card['model_id'],card['spec']['prompts']):return 'none'
         return 'general' if plan['engine']=='direct' else 'none'
     if cmd=='offline' and a.manifest and a.offline_policy=='fast':
         from fast807 import eligible
@@ -102,6 +126,9 @@ def main(argv):
     if argv[0]=='up':
         from start_service import online
         argv=online(argv[1:])
+    elif argv[0]=='online':
+        from start_service import normalize
+        argv=normalize(argv)
     mode=route(argv)
     if mode!='none':prepare(mode)
     if argv[0]=='prepare':return 0

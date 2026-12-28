@@ -14,7 +14,9 @@ def setup(engine,decoder,nz):
     kernel=dll.cube19_launch
     kernel.argtypes=[ct.c_void_p]*6+[ct.c_int]*4
     kernel.restype=ct.c_int
-    stats=dict(mask=mask,library=hashlib.sha256(so.read_bytes()).hexdigest(),captures=0,
+    stats=dict(pipe20=dict(l0a_k=1280, weight_depth=4, bypass_weight_l2=True,
+                           targets=['out_f19','up_q19_b3','qkv_q19_b3']),
+               mask=mask,library=hashlib.sha256(so.read_bytes()).hexdigest(),captures=0,
                candidate=0,baseline=0,matrices=0,bytes=0,matched_rows=0,test_rows=0,
                ops={'qkv':1,'outq':2,'fc1fc2':4},precision='fp16')
     flags=(1,2,2,2,4,4)

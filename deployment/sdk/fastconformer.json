@@ -1,0 +1,21 @@
+{
+  "name": "fastconformer",
+  "role": "library",
+  "version": "0.1.0.dev6",
+  "libraries": [],
+  "inventory": "deployment/nvidia_speech/fastconformer.sha256",
+  "inventory_sha256": "93f5305b64bb88407ff231f07d1884a77eb94c2d2a8b3d77403525c07bdc94fa",
+  "data": [
+    "kernels/fusion/causal9.asc",
+    "kernels/fusion/decision.asc",
+    "kernels/fusion/decision_core.h",
+    "kernels/fusion/decision_input.asc",
+    "kernels/fusion/depthwise9.asc",
+    "kernels/fusion/depthwise9_core.h",
+    "kernels/fusion/gather_joint.asc",
+    "kernels/fusion/lstm_gate.asc"
+  ],
+  "layout_sha256": "aab86f54f0721f257cad714e7aebc1202983487ce187c50959b1105e56e3ab0c",
+  "requirements": [],
+  "licenses": []
+}

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>AscendVox · CosyVoice 2</title>
+<style>
+:root{--ink:#112e2b;--sea:#006e60;--dim:#4c6460;--line:#d4dfd9;--soft:#eff5f1;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 0 48px;width:min(94%,1056px);font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:#f5f6f1;font-variant-numeric:tabular-nums}
+header,nav,.line,.head,footer{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{padding:18px 0;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:740;letter-spacing:-.04em}
+svg{color:var(--sea)}
+h1,h2,p,ol{margin:0}
+h1{font-size:clamp(31px,4.5vw,48px);letter-spacing:-.045em;line-height:1.14;margin-top:6px}
+h2{font-size:21px;letter-spacing:-.025em}
+.eyebrow{font:700 12px/1.6 var(--mono);letter-spacing:.1em;color:var(--sea)}
+.head{margin:26px 0}
+button,input,select,a{font:inherit;color:inherit}
+button,select,input{padding:8px 12px;border:1px solid #b4c7c1;background:white;border-radius:9px;min-height:42px}
+button,select{cursor:pointer}
+button:enabled:hover,select:hover{background:var(--soft);border-color:var(--sea)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e49b36;outline-offset:2px}
+section{background:white;padding:22px 24px;border-radius:18px;border:1px solid var(--line);margin:15px 0;min-width:0}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;background:#10332e;color:white;gap:12px;padding:23px 26px}
+strong{display:block;font-weight:610;font-size:clamp(22px,3.2vw,38px);line-height:1.4;letter-spacing:-.025em}
+.stats span{color:#b8e5d2;font-size:14px}
+label,p,footer,nav{font-size:14px;color:var(--dim)}
+input{width:9em;margin-left:7px}
+table{width:100%;border-collapse:collapse;margin:13px 0 10px}
+th,td{text-align:right;width:23%;padding:11px 0;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-size:14px;font-weight:600}
+th:first-child,td:first-child{text-align:left;width:31%}
+a{color:var(--sea);font-weight:600;text-underline-offset:4px}
+ol{list-style:none;padding:0}
+li{display:flex;align-items:center;gap:15px;border-bottom:1px solid var(--line);padding:14px 0;font-size:14px}
+li b{font:600 14px var(--mono)}
+li em{font-style:normal;color:#9c3b13;overflow-wrap:anywhere}
+li a{font-family:var(--mono);font-weight:500}
+audio{flex:1;min-width:200px;max-width:540px;height:40px;margin-left:auto}
+nav{margin-top:17px}
+footer{justify-content:flex-start;gap:20px}
+[hidden]{display:none!important}
+@media(max-width:630px){
+ body{width:93%}
+ .stats{grid-template-columns:1fr 1fr;gap:10px 16px}
+ .stats div:last-child{grid-column:span 2}
+ section,.stats{padding:16px}
+ label{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+ input{margin:0}
+ th,td{font-size:13px;vertical-align:bottom;overflow-wrap:anywhere}
+ th{font-size:12px;line-height:1.35}
+ th+th,td+td{padding-left:6px}
+ li{gap:6px 12px;flex-wrap:wrap}
+ audio{flex-basis:100%;min-width:0;margin:0;width:100%}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 12v6m6-12v18m6-21v24m6-20v16m6-12v8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg> AscendVox</div>
+<button id="language" type="button">中文</button>
+</header>
+<main>
+<div class="head"><div><div class="eyebrow">COSYVOICE 2 · 24 kHz</div>
+<h1 data-en="Batch results" data-zh="批量合成结果"></h1></div></div>
+<noscript>Open report.json and the audio folder. 请打开 report.json 和 audio 目录。</noscript>
+<section class="stats">
+<div><span data-en="WAVs ready" data-zh="已生成 WAV"></span><strong id="completed"></strong></div>
+<div><span data-en="Failed" data-zh="失败数"></span><strong id="failed"></strong></div>
+<div><span data-en="Generated audio" data-zh="音频总时长"></span><strong id="audio"></strong></div>
+</section>
+<section>
+<div class="line"><h2 data-en="Time and cost" data-zh="耗时与成本"></h2>
+<label><span data-en="Machine price per hour" data-zh="机器每小时单价"></span><input id="price" type="number" step="any" inputmode="decimal" placeholder="—" min="0"></label></div>
+<table>
+<thead><tr><th data-en="Scope" data-zh="统计范围"></th><th data-en="Seconds" data-zh="耗时（秒）"></th><th data-en="Speed" data-zh="实时倍数"></th><th data-en="Cost per audio hour" data-zh="每小时音频成本"></th></tr></thead>
+<tbody>
+<tr><td data-en="Order to WAV" data-zh="接单到写盘"></td><td id="time1"></td><td id="speed1"></td><td id="cost1"></td></tr>
+<tr><td data-en="Including setup" data-zh="含启动准备"></td><td id="time2"></td><td id="speed2"></td><td id="cost2"></td></tr>
+</tbody></table>
+<p id="scope" data-en="Setup includes loading, any downloads or tuning by the launcher, and shutdown. Enter an hourly price in your own currency to estimate cost for this order size." data-zh="含启动准备的耗时包括启动器内的加载、下载、寻优和退出。输入任意币种的机器单价，估算同样订单规模的成本。"></p>
+</section>
+<section>
+<div class="line"><h2 data-en="Review recordings" data-zh="核听录音"></h2>
+<select id="filter" aria-label="Filter / 筛选">
+<option value="all" data-en="All rows" data-zh="全部"></option>
+<option value="ok" data-en="Ready" data-zh="已生成"></option>
+<option value="bad" data-en="Failed" data-zh="仅失败"></option>
+</select></div>
+<p style="margin-top:10px" data-en="Keep the audio folder beside this page. File numbers start at zero. Check names, amounts and the end of each sentence. Retry failed lines in a fresh folder." data-zh="请把 audio 目录与本页放在一起。文件编号从 0 开始。核对姓名、金额和句尾，失败行可以另存订单，在新目录重试。"></p>
+<p id="sources" hidden><select id="source" aria-label="Order number / 订单序号"></select></p>
+<ol id="items"></ol>
+<nav><button id="prev" data-en="Previous" data-zh="上一页"></button><span id="page" aria-live="polite"></span><button id="next" data-en="Next" data-zh="下一页"></button></nav>
+</section>
+<footer><a href="report.json" download>report.json</a><a href="summary.json" download>summary.json</a></footer>
+</main>
+<script>
+"use strict";
+const data=/*__ORDER__*/null;
+if(data){
+ const {order,summary}=data;
+ const $=id=>document.getElementById(id), fmt=(n,k=2)=>Number.isFinite(n)?n.toFixed(k):'—';
+ let zh=navigator.language.startsWith('zh'), page=0, rows=order.rows;
+ const size=12, text=(en,cn)=>zh?cn:en, batches=summary.batches||[];
+ if(order.schema==='tts-http-batch-v1'){
+   $('time2').closest('tr').hidden=true;
+   $('scope').dataset.en='Includes HTTP requests and saving WAVs on this client. Service startup and idle time are excluded. Use the hourly price only for a dedicated server.';
+   $('scope').dataset.zh='计入 HTTP 往返和客户端写盘。服务启动和闲置时间未计入。仅在独享服务器时使用每小时单价估算成本。';
+ }
+ if(batches.length){
+   $('sources').hidden=false;
+   for(const b of batches){
+     for(let n=0;n<b.rows;n++){
+       const r=order.rows[b.first_index+n];r.batch=b.batch;r.line=n+1;
+     }
+   }
+ }
+ $('price').value=summary.price_per_hour??'';
+ $('completed').textContent=order.completed+' / '+order.scheduled;
+ $('failed').textContent=order.failed;
+ $('audio').textContent=fmt(order.audio_s)+' s';
+ function pricing(){
+   const price=$('price').valueAsNumber;
+   [summary.order_s,summary.elapsed_s].forEach((seconds,i)=>{
+     const k=String(i+1), speed=seconds>0?summary.audio_s/seconds:0;
+     $('time'+k).textContent=fmt(seconds);
+     $('speed'+k).textContent=fmt(speed)+'×';
+     $('cost'+k).textContent=price>=0&&speed>0?fmt(price/speed,4):'—';
+   });
+ }
+ function draw(){
+   const list=$('items'), start=page*size,end=Math.min(start+size,rows.length);
+   list.querySelectorAll('audio').forEach(a=>a.pause());
+   list.replaceChildren();
+   for(const r of rows.slice(start,end)){
+     const li=document.createElement('li'),id=String(r.index).padStart(6,'0');
+     const node=document.createElement(r.ok?'a':'b');
+     li.append(node);
+     node.textContent=r.ok?id+'.wav':'#'+id;
+     const where=r.batch?text('Order ','订单 ')+r.batch+text(' · line ',' · 第 ')+r.line+text('',' 行'):
+       text('Line ','原文件第 ')+(r.index+1)+text('',' 行');
+     if(r.batch&&r.ok){
+       const info=document.createElement('span');
+       info.textContent=where;li.append(info);
+     }
+     if(r.ok){
+       node.href='audio/'+id+'.wav';
+       node.download=id+'.wav';
+       const player=document.createElement('audio');
+       player.controls=true;player.preload='metadata';
+       player.setAttribute('aria-label',id+'.wav');
+       player.src=node.getAttribute('href');
+       player.onplay=()=>list.querySelectorAll('audio').forEach(a=>{if(a!==player)a.pause()});
+       li.append(fmt(r.frames/order.sample_rate)+' s',player);
+     }else{
+       const error=document.createElement('em');
+       error.textContent=where+' · '+r.error;
+       li.append(error);
+     }
+     list.append(li);
+   }
+   $('prev').disabled=page===0;
+   $('next').disabled=end>=rows.length;
+   $('page').textContent=rows.length?(start+1)+'–'+end+' / '+rows.length:text('No rows','没有匹配行');
+ }
+ function translate(){
+   document.documentElement.lang=zh?'zh-Hans':'en';
+   document.querySelectorAll('[data-en]').forEach(n=>n.textContent=text(n.dataset.en,n.dataset.zh));
+   $('language').textContent=text('中文','English');
+   if(batches.length){
+     const source=$('source'), previous=source.value;
+     source.replaceChildren(new Option(text('All orders','全部订单'),''));
+     for(const b of batches) source.add(new Option(text('Order ','订单 ')+b.batch+' · '+b.completed+' / '+b.rows,b.batch));
+     source.value=previous;
+   }
+   draw();
+ }
+ $('price').oninput=pricing;
+ $('language').onclick=()=>{zh=!zh;translate()};
+ $('filter').onchange=$('source').onchange=()=>{
+   const mode=$('filter').value,source=Number($('source').value);
+   rows=order.rows.filter(r=>(!source||r.batch===source)&&(mode==='all'||r.ok===(mode==='ok')));
+   page=0;draw();
+ };
+ $('prev').onclick=()=>{page--;draw()};
+ $('next').onclick=()=>{page++;draw()};
+ pricing();translate();
+}
+</script>
+</body>
+</html>

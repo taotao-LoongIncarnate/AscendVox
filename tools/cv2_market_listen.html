@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; media-src data:; style-src '@STYLE@'; script-src '@SCRIPT@'; base-uri 'none'; form-action 'none'">
+<title>Market listening · AscendVox</title>
+<style>
+:root { color-scheme:light; --ink:#162f2a; --muted:#465f56; --line:#d9dfd5; --green:#0b6051; --peach:#ffc298 }
+* { box-sizing:border-box }
+body { margin:0 auto; width:min(640px,92%); background:#f5f4ee; color:var(--ink); font:16px/1.45 system-ui,sans-serif }
+header,.bar,.actions,.player,.check,.options { display:flex; align-items:center; gap:12px }
+header,.bar,.actions { justify-content:space-between }
+header { padding:26px 0 18px }
+header strong { font-size:18px; letter-spacing:-.6px }
+header svg { vertical-align:-4px; margin-right:6px }
+#set { font-size:14px; border:1px solid #bbc7bc; border-radius:20px; padding:4px 13px }
+h1 { font:normal clamp(32px,6vw,44px)/1.08 Georgia,serif; letter-spacing:-1.2px; margin:6px 0 10px }
+p { margin:6px 0 18px; color:var(--muted) }
+section { background:#fffefa; border:1px solid var(--line); padding:clamp(16px,4.5vw,28px); border-radius:20px; box-shadow:0 5px 20px #18312b06 }
+.bar { font-size:14px; font-weight:600 }
+#steps { display:flex; gap:4px; flex:1; max-width:56% }
+#steps i { flex:1; height:5px; background:#e4e8df; border-radius:5px }
+#steps .current { background:#b5501e }
+#steps .done { background:var(--green) }
+.player { margin:18px 0 20px; background:#123e35; border-radius:14px; padding:16px; color:white; gap:15px }
+button,input,textarea { min-width:0; font:inherit; color:inherit }
+button { border:1px solid #adbbb0; border-radius:10px; background:#fffefa; padding:10px 16px; min-height:46px; font-weight:600; cursor:pointer }
+button:disabled { opacity:.55; cursor:default }
+button:enabled:hover { filter:brightness(.94) }
+:focus-visible { outline:3px solid #bd591f; outline-offset:3px }
+.primary { color:white; background:var(--green); border-color:var(--green) }
+#play { display:flex; align-items:center; gap:9px; color:#143b33; background:var(--peach); border:0; border-radius:30px; flex-shrink:0 }
+#play:disabled { opacity:1 }
+#play:focus-visible { outline-color:white }
+progress { flex:1; width:0; height:8px; accent-color:var(--peach) }
+time { font-size:13px; font-variant-numeric:tabular-nums }
+label,legend { font-weight:600 }
+label { display:block }
+input[type=text],textarea { width:100%; border:1px solid #9aac9e; background:white; border-radius:10px; padding:11px; margin:7px 0 10px; font-weight:400 }
+textarea { resize:vertical; display:block }
+textarea:disabled { background:#f6f7f2 }
+input[type=radio],input[type=checkbox] { width:19px; height:19px; margin:0; flex-shrink:0; accent-color:var(--green) }
+.check { font-weight:400; gap:8px; cursor:pointer; min-height:36px }
+fieldset { margin:6px 0; padding:0; border:0; min-width:0 }
+legend { padding:0; margin-bottom:4px }
+.options { flex-wrap:wrap; column-gap:24px; row-gap:2px }
+#wordsBack { font:italic 19px/1.4 Georgia,serif; overflow-wrap:anywhere; margin:16px 0; padding:10px 14px; border-left:3px solid #cd7549; background:#f5f4ee }
+#amounts { display:grid; grid-template-columns:1fr 1fr; gap:0 12px }
+#amounts label:last-child { grid-column:1/-1 }
+#notice { color:#893813; font-size:14px; margin:10px 0 2px }
+.actions { margin-top:18px; flex-wrap:wrap }
+.actions .primary { margin-left:auto }
+#skip { font-size:14px; padding:4px 0; border:0; color:var(--muted) }
+#save { margin-top:4px }
+#files { font-size:14px; margin-top:12px; color:var(--green) }
+#files button { background:none; border:0; padding:6px 0; min-height:38px; text-decoration:underline; text-underline-offset:3px }
+footer { color:var(--muted); font-size:13px; margin:14px 0 28px }
+summary { cursor:pointer; margin-top:10px; font-weight:600 }
+#credit { white-space:pre-line; overflow-wrap:anywhere }
+[hidden] { display:none!important }
+@media(max-width:480px) {
+  header { padding:16px 0 10px }
+  .player { gap:10px; padding:12px }
+  button { padding:9px 13px }
+  #amounts { grid-template-columns:1fr }
+}
+</style>
+</head>
+<body>
+<header>
+  <strong><svg width="24" height="22" viewBox="0 0 24 22" aria-hidden="true"><path d="M2 10v3m5-7v10M12 2v18m5-13v9m5-6v3" stroke="#b44c1b" stroke-width="3" stroke-linecap="round"/></svg>AscendVox</strong>
+  <span id="set"></span>
+</header>
+<main>
+  <noscript>Open this downloaded file in a browser that allows local scripts.</noscript>
+  <h1 id="heading" tabindex="-1">What did you hear?</h1>
+  <p id="guide"></p>
+  <section>
+    <div class="bar"><span id="count"></span><div id="steps" aria-hidden="true"></div></div>
+    <div id="listen">
+      <div class="player">
+        <button id="play"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M2 1l13 8-13 8z" fill="currentColor"/></svg><span id="state">Play once</span></button>
+        <progress id="elapsed" value="0" max="1" aria-label="Playback"></progress>
+        <time id="time">0:00</time>
+      </div>
+      <label for="words">Write the words as you heard them</label>
+      <textarea id="words" rows="3" maxlength="600" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" disabled></textarea>
+      <label class="check"><input id="unclear" type="checkbox" autocomplete="off" disabled>Some or all of the words were unclear</label>
+    </div>
+    <div id="meaning" hidden>
+      <div id="wordsBack"></div>
+      <label for="intent">What is the speaker telling you or asking you to do?</label>
+      <textarea id="intent" rows="2" maxlength="600" autocomplete="off" spellcheck="false"></textarea>
+      <label class="check"><input id="unknown" type="checkbox" autocomplete="off">I’m unsure what they meant</label>
+      <label>Quantity and unit, if stated<input id="quantity" type="text" maxlength="120" autocomplete="off"></label>
+      <fieldset>
+        <legend>Did you hear a price or sum of money?</legend>
+        <div class="options">
+          <label class="check"><input type="radio" name="money" value="heard" autocomplete="off">Yes</label>
+          <label class="check"><input type="radio" name="money" value="none" autocomplete="off">No amount</label>
+          <label class="check"><input type="radio" name="money" value="unsure" autocomplete="off">Unsure</label>
+        </div>
+      </fieldset>
+      <div id="amounts" hidden>
+        <label>Price per unit<input id="each" type="text" maxlength="120" autocomplete="off"></label>
+        <label>Total price<input id="total" type="text" maxlength="120" autocomplete="off"></label>
+        <label>Other or unclear amount<input id="other" type="text" maxlength="120" autocomplete="off"></label>
+      </div>
+    </div>
+    <div id="finish" hidden>
+      <p id="completed"></p>
+      <button class="primary" id="save">Save answers</button>
+    </div>
+    <div id="notice" role="status"></div>
+    <div class="actions" id="actions">
+      <button id="skip">Audio problem?</button>
+      <button class="primary" id="next" disabled>Continue</button>
+    </div>
+  </section>
+  <div class="actions" id="files">
+    <button id="draft" hidden>Save progress</button>
+    <button id="resume">Restore a draft</button>
+    <input type="file" id="restore" hidden accept=".json,application/json">
+  </div>
+</main>
+<footer>
+  Synthetic speech for research only. No real transactions. Keep personal details out of your answers.
+  This page works offline. Save progress between clips before you close it.
+  <details><summary>Source and licence</summary><p id="credit"></p></details>
+</footer>
+<script type="application/json" id="deck">@DECK@</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const deck=JSON.parse($("deck").textContent);
+const {author,title,source,license,changes}=deck.credit;
+$("credit").textContent=[author+" · "+title,"CC BY 4.0 · "+license,source,changes].join("\n");
+const textFields=["words","intent","quantity","each","total","other"];
+const exact=(o,fields)=>o && typeof o==="object" && !Array.isArray(o) &&
+  Object.keys(o).length===fields.length && fields.every(k=>Object.hasOwn(o,k));
+function valid(row,trial){
+  if(!row || row.ticket!==trial.ticket)return false;
+  if(row.status==="unheard")return exact(row,["ticket","status","reason"]) &&
+    ["not_played","interrupted","inaudible"].includes(row.reason);
+  if(!exact(row,["ticket","status","unclear","unknown","money",...textFields]) ||
+     row.status!=="played" || typeof row.unclear!=="boolean" || typeof row.unknown!=="boolean" ||
+     !textFields.every(k=>typeof row[k]==="string" && row[k]===row[k].trim() &&
+       row[k].length<=(["words","intent"].includes(k)?600:120)))return false;
+  const amount=Boolean(row.each || row.total || row.other);
+  return Boolean((row.words || row.unclear) && (row.intent || row.unknown) &&
+    (row.money==="unsure" || (row.money==="heard" && amount) || (row.money==="none" && !amount)));
+}
+async function readBallot(file,draft=false){
+  if(!file.size || file.size>1048576)throw Error();
+  const b=JSON.parse(await file.text());
+  if(!exact(b,["schema","study","form","rows"]) || b.schema!==deck.schema+(draft?"-draft":"") ||
+     b.study!==deck.study || typeof b.form!=="string" || !Array.isArray(b.rows))throw Error();
+  const trials=draft ? (b.form===deck.form && deck.trials) :
+    (Object.hasOwn(deck.forms,b.form) && deck.forms[b.form].trials);
+  if(!trials || !b.rows.length || (draft ? b.rows.length>=trials.length : b.rows.length!==trials.length) ||
+     !b.rows.every((row,i)=>valid(row,trials[i])))throw Error();
+  return b;
+}
+function download(name,data){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
+  a.download=name+"-"+deck.study.slice(0,8)+".json";
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),15000);
+  $("notice").textContent="Check your downloads for "+a.download+".";
+}
+// Listener controls
+const n=deck.trials.length;
+let rows=[],audio=null,played=false,dirty=false;
+$("set").textContent="Set "+deck.form;
+for(let i=0;i<n;i++)$("steps").append(document.createElement("i"));
+const money=()=>document.querySelector("input[name=money]:checked")?.value;
+const notice=message=>{$("notice").textContent=message;};
+function heading(title,guide){
+  $("heading").textContent=title;
+  $("guide").textContent=guide;
+  if(rows.length || audio){
+    $("heading").focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+}
+function show(){
+  if(audio){audio.onpause=audio.onerror=audio.onended=audio.ontimeupdate=null;audio.pause();audio=null;}
+  const done=rows.length===n;
+  played=false;
+  $("count").textContent=done?"All clips complete":"Clip "+(rows.length+1)+" of "+n;
+  [...$("steps").children].forEach((step,i)=>step.className=i<rows.length?"done":i===rows.length?"current":"");
+  $("actions").hidden=$("listen").hidden=$("files").hidden=done;
+  $("meaning").hidden=true; $("finish").hidden=!done;
+  notice("");
+  if(done){
+    heading("Thank you","Save the answer file and return it privately to the organiser.");
+    const skipped=rows.filter(a=>a.status==="unheard").length;
+    $("completed").textContent=(n-skipped)+" played in full · "+skipped+" marked unheard";
+    return;
+  }
+  heading("What did you hear?","Use headphones in a quiet place. Each clip plays once. Keep the speaker’s own words, even when they switch languages.");
+  $("resume").hidden=rows.length>0; $("draft").hidden=!rows.length;
+  $("play").disabled=$("skip").hidden=$("resume").disabled=false;
+  $("state").textContent="Play once"; $("elapsed").value=0; $("time").textContent="0:00";
+  $("next").textContent="Continue"; $("next").disabled=$("words").disabled=$("unclear").disabled=true;
+  for(const k of textFields)$(k).value="";
+  document.querySelectorAll("input:checked").forEach(el=>el.checked=false);
+  $("amounts").hidden=true;
+}
+function interrupted(){
+  $("state").textContent="Stopped";
+  notice("Playback stopped. Use Audio problem to mark this clip unheard.");
+}
+$("play").onclick=async()=>{
+  if(audio || rows.length===n)return;
+  dirty=true; $("play").disabled=$("files").hidden=true;
+  $("state").textContent="Playing"; notice("");
+  const player=audio=new Audio();
+  player.ontimeupdate=()=>{
+    const t=player.currentTime || 0;
+    $("elapsed").value=player.duration?t/player.duration:0;
+    $("time").textContent=Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+  };
+  player.onpause=()=>{if(!player.ended)interrupted();};
+  player.onerror=interrupted;
+  player.onended=()=>{
+    let through=0;
+    const history=player.played;
+    for(let j=0;j<history.length && history.start(j)<=through+.02;j++)through=Math.max(through,history.end(j));
+    if(!(through>0 && through+.02>=player.duration))return interrupted();
+    played=true; $("state").textContent="Played";
+    $("words").disabled=$("unclear").disabled=$("next").disabled=false;
+    notice(""); $("words").focus();
+  };
+  player.src="data:audio/wav;base64,"+deck.trials[rows.length].audio;
+  try{await player.play();}catch{if(audio===player)interrupted();}
+};
+$("skip").onclick=()=>{
+  if(!confirm("If you couldn't hear the audio, mark this clip unheard and move on. If the words were unclear, cancel and tick the box instead. Continue?"))return;
+  rows.push({ticket:deck.trials[rows.length].ticket,status:"unheard",reason:played?"inaudible":audio?"interrupted":"not_played"});
+  dirty=true; show();
+};
+document.querySelectorAll("input[name=money]").forEach(el=>el.onchange=()=>{
+  $("amounts").hidden=money()==="none";
+});
+$("next").onclick=()=>{
+  if(!played)return;
+  if(!$("listen").hidden){
+    if(!$("words").value.trim() && !$("unclear").checked)return notice("Write what you heard or tick the box if unclear.");
+    $("wordsBack").textContent=$("words").value.trim() || "Words unclear";
+    $("meaning").hidden=false; $("listen").hidden=$("skip").hidden=true;
+    $("next").textContent=rows.length+1===n?"Finish":"Next clip";
+    heading("What did it mean?","Use your own words. Include only details you heard. Leave unstated details blank and don’t calculate a missing price.");
+    return notice("");
+  }
+  const row={ticket:deck.trials[rows.length].ticket,status:"played",unclear:$("unclear").checked,
+             unknown:$("unknown").checked,money:money()};
+  for(const k of textFields)row[k]=$(k).value.trim();
+  if(!row.intent && !row.unknown)return notice("Describe the message or tick the box if unsure.");
+  if(!row.money)return notice("Choose whether you heard an amount.");
+  if(row.money==="none")row.each=row.total=row.other="";
+  if(!valid(row,deck.trials[rows.length]))return notice("Enter the amount you heard, or choose Unsure.");
+  rows.push(row); show();
+};
+function save(draft){
+  if(!rows.length || draft!==(rows.length<n) || audio)return;
+  const schema=deck.schema+(draft?"-draft":"");
+  download("Market-"+(draft?"draft-":"answers-")+deck.form,{schema,study:deck.study,form:deck.form,rows});
+  dirty=false;
+}
+$("draft").onclick=()=>save(true);
+$("save").onclick=()=>save(false);
+$("resume").onclick=()=>$("restore").click();
+$("restore").onchange=async event=>{
+  const file=event.target.files[0];
+  event.target.value="";
+  if(!file || rows.length || audio)return;
+  $("resume").disabled=true;
+  try{
+    const b=await readBallot(file,true);
+    if(rows.length || audio)return;
+    rows=b.rows; show(); notice("Draft restored. Continue with the next clip.");
+  }catch{notice("Choose a draft from this set and study.");}
+  finally{$("resume").disabled=false;}
+};
+window.addEventListener("beforeunload",event=>{
+  if(dirty){event.preventDefault();event.returnValue="";}
+});
+show();
+</script>
+</body>
+</html>

@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>AscendVox · Voice auditions</title>
+<style>
+:root{--ink:#192f34;--muted:#51676d;--bg:#f5f6f2;--white:#fff;--line:#d7e0dd;--sea:#075f55;--soft:#e2f4eb;--accent:#eabc54}
+*{box-sizing:border-box}body{color:var(--ink);background:var(--bg);font:16px/1.55 system-ui,"PingFang SC",sans-serif;margin:0}
+main,header,footer{max-width:1080px;padding:0 24px;margin:auto}header,nav,.bar,footer,.count{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{justify-content:space-between;padding-block:18px}header{border-bottom:1px solid var(--line)}header b{font-size:19px;letter-spacing:-.4px}header small{margin-inline-end:auto}
+[hidden]{display:none!important}.logo{color:var(--sea);display:flex;align-items:center;gap:9px}.logo svg{width:32px;height:32px}
+main{padding-bottom:22px}section{background:white;border-radius:18px;border:1px solid var(--line);padding:22px;margin:16px 0}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4vw,38px);line-height:1.2;font-weight:730;letter-spacing:-.7px;margin:27px 0 7px}
+h2{font-size:19px;line-height:1.35}h3{font-size:16px}p,small,footer,.note{color:var(--muted)}p,footer,small{font-size:14px}p{margin:.45rem 0 .9rem}
+button,a,.file{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;cursor:pointer;text-decoration:none;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--white);color:var(--sea);padding:9px 15px;font-weight:630;min-height:42px}
+button:enabled:hover,a:hover,.file:hover{background:var(--soft);border-color:var(--sea)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #cc8c0a;outline-offset:3px}.primary,nav button[aria-pressed="true"]{background:var(--sea);border-color:var(--sea);color:white}
+.primary:hover,nav button[aria-pressed="true"]:hover{background:#06483f!important}
+nav{margin:21px 0 4px}nav button{border-radius:30px;padding-inline:20px}.bar>*:first-child:not(button){margin-inline-end:auto}
+b.num{background:var(--soft);padding:5px 11px;border-radius:20px;color:var(--sea);font-size:14px;font-weight:650}
+label{display:block;font-size:14px;font-weight:590}input:not([type=checkbox]),select,textarea{background:#fcfdfc;color:var(--ink);line-height:1.45;border:1px solid #b9cac6;font:inherit;border-radius:9px;padding:10px;width:100%;margin-top:5px}
+textarea{resize:vertical;tab-size:7}input[type=checkbox]{accent-color:var(--sea);width:18px;height:18px;vertical-align:-4px}
+#scripts{font:15px/1.7 ui-monospace,monospace}.voice{display:grid;grid-template-columns:1fr 1.6fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #edf1ee}
+.voice .remove{font-weight:450;font-size:14px;align-self:center}.voice small{overflow-wrap:anywhere}.voice label[hidden]+button{grid-column:3}.voice .ref{align-self:center}
+.voice:first-child{padding-top:3px}.columns,.two{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:16px 0}.two{grid-template-columns:minmax(0,1fr) minmax(0,.92fr)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:14px;margin:14px 0}.clip{background:white;padding:16px;border:1px solid var(--line);border-radius:16px;min-width:0;overflow-wrap:anywhere}.clip.pick{border-color:var(--sea);box-shadow:inset 0 0 0 1px var(--sea);background:var(--soft)}
+.clip button{width:100%}audio{width:100%;margin:14px 0;height:40px}.dead{background:#f2f3f2}
+code,pre{font-family:ui-monospace,"SF Mono",monospace}code{font-size:.96em;overflow-wrap:anywhere}
+pre{background:#122d33;color:#f6fdf9;white-space:pre-wrap;padding:18px;border-radius:14px;font-size:13px;overflow-wrap:anywhere}
+
+#phrase{font-size:clamp(20px,3vw,28px);line-height:1.4;overflow-wrap:anywhere;margin:15px 0 5px;font-weight:580}
+#status{font-size:15px;font-weight:550;margin-top:14px;color:var(--sea)}#status.bad{color:#9f311b}
+#total{background:#fff3cf;padding:5px 13px;border-radius:24px;font-size:14px}.wide{flex:1 1 235px}#line{width:6rem;margin:0}.choices{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#open{font-size:14px;width:100%;background:white;padding:8px;border-style:dashed;margin:4px 0 12px}#open::file-selector-button{min-height:40px;padding:7px 15px;color:white;background:var(--sea);border:none;border-radius:9px;margin-inline-end:11px;cursor:pointer}
+footer{border-top:1px solid var(--line)}.caution{border-left:3px solid var(--accent);padding-left:10px;margin:14px 0}
+@media(max-width:660px){main,header,footer{padding-inline:14px}section{padding:16px}.columns,.two{grid-template-columns:1fr}.voice{grid-template-columns:minmax(0,1fr) auto}.voice .remove,.voice label[hidden]+button{grid-row:1;grid-column:2}.voice .ref,.voice .transcript{grid-row:2;grid-column:1/-1}.bar>button,.bar>a{flex:1 1 126px}.bar h2{flex:1 1 100%}header small{display:none}nav button{flex:1 1 auto;padding:8px;font-size:14px}.clip{padding:14px}}
+</style>
+</head>
+<body>
+<header>
+<b class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M6 14v4m5-9v14m5-18v22m5-16v10m5-7v4" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/></svg>AscendVox</b>
+<small>CosyVoice 2 · 910B3</small><button id="locale" type="button">中文</button>
+</header>
+<main>
+<h1 data-en="Choose a voice for each line" data-zh="为每句话挑选声音"></h1>
+<p data-en="Prepare one batch, compare recordings locally and keep the exact takes you choose." data-zh="一次生成多种声线，在本机逐句试听，保留选中的原始录音。"></p>
+<nav>
+<button id="tab1" aria-pressed="true" data-en="1   Prepare" data-zh="1   准备订单"></button>
+<button id="tab2" aria-pressed="false" data-en="2   Listen &amp; select" data-zh="2   试听和挑选"></button>
+</nav>
+<div id="setup">
+<section>
+<div class="bar"><h2 data-en="Voices" data-zh="音色"></h2><button id="add" data-en="+ Add voice" data-zh="+ 添加音色"></button></div>
+<p data-en="Use an authorised 3–10 second recording for each voice, 16 or 24 kHz. Keep the WAV on the host. Zero-shot also needs the transcript." data-zh="每个音色准备一份 3 到 10 秒、16 或 24 kHz 的清晰授权录音。录音文件保留在部署机。零样本模式需另填录音原文。"></p>
+<div class="two">
+<label><span data-en="Synthesis mode" data-zh="合成方式"></span><select id="mode">
+<option value="cross_lingual" data-en="Cross-lingual" data-zh="跨语言"></option>
+<option value="zero_shot" data-en="Zero-shot" data-zh="零样本复刻"></option>
+<option value="instruct2" data-en="Voice direction" data-zh="指令控制"></option>
+</select></label>
+<label id="direction" hidden><span data-en="Direction for all voices" data-zh="所有音色的合成指令"></span><input id="instruction" value="Speak calmly and clearly." autocomplete="off"></label>
+</div>
+<div id="voices"></div>
+</section>
+<section>
+<div class="bar"><h2 data-en="Scripts" data-zh="文案"></h2><b id="total"></b></div>
+<p data-en="One line per sentence. Paste two spreadsheet columns for mixed languages. Put en-GH, en-NG, en, zh or auto in the first column and the text in the second." data-zh="每行一句。混合语言可粘贴表格两列，第一列填 en-GH、en-NG、en、zh 或 auto，第二列填正文。"></p>
+<textarea id="scripts" rows="8" aria-label="Scripts / 文案" autocomplete="off" spellcheck="false">en-GH	Ama, collect GHc 20.05 on 02/03/2027.
+en-NG	Adé, your refund is NGN 2.5k.
+en-GH	The fee for Accra is ghs 1.01.
+en-NG	Collect your order in Lagos on 09/04/2027.
+en-GH	Your appointment in Kumasi is on 29-02-2028.
+en-NG	Your service fee is ngn 200.50.
+en-GH	Your payment was received. Ref: GH-0407.
+en-NG	Please check the order number NG-0319.</textarea>
+<div class="columns">
+<label><span data-en="Unlabelled lines" data-zh="未标注语言的文案"></span><select id="language">
+<option value="en-GH">English · Ghana</option><option value="en-NG">English · Nigeria</option>
+<option value="en">English</option><option value="zh">中文</option><option value="auto">Auto</option>
+</select></label>
+<label><span data-en="Profile" data-zh="推理预设"></span><select id="preset">
+<option value="quality" data-en="Quality · 10 steps" data-zh="质量 · 10 步"></option>
+<option value="throughput" data-en="Throughput · 4 steps" data-zh="吞吐 · 4 步"></option>
+<option value="tune" data-en="Tune for this order" data-zh="按订单实测寻优"></option>
+</select></label>
+<label><span data-en="Logical card" data-zh="逻辑卡号"></span><input id="card" type="number" min="0" max="65535" value="0"></label>
+</div>
+<label><input type="checkbox" id="assets"> <span data-en="Use the offline model and wheels in ~/cv2-assets" data-zh="使用 ~/cv2-assets 中的离线模型及依赖"></span></label>
+<label><input type="checkbox" id="share"> <span data-en="Reuse speech tokens within this order where supported" data-zh="在本次订单内复用符合条件的语音词元"></span></label>
+<p data-en="All voices share one seed per line. Reuse may change the waveform. It is unavailable in zero-shot mode." data-zh="同句的不同声线使用同一种子。开启词元复用可能改变波形。零样本模式不复用。"></p>
+<button class="primary" id="build" data-en="Prepare files and command" data-zh="生成文件和命令"></button>
+</section>
+<section id="handoff" hidden>
+<h2 data-en="Run on your Ascend host" data-zh="在昇腾主机上运行"></h2>
+<p data-en="Save both files with the named recordings in a new private folder ~/cv2-voices. Run the command in the verified r4 kit on an idle 910B3 with CANN active." data-zh="在新建的私有目录 ~/cv2-voices 中放入下列两份文件和按代号命名的录音。在空闲 910B3 上激活 CANN，进入已校验的 r4 套件目录，执行以下命令。"></p>
+<div class="bar"><a id="registry" download="voices.json">voices.json</a><a id="jobs" download="orders.jsonl">orders.jsonl</a></div>
+<pre id="cmd"></pre>
+<button id="copy" data-en="Copy command" data-zh="复制命令"></button>
+<p class="caution" data-en="The result folder includes the scripts and synthesized speech. Keep it private. Transfer it intact to the listening computer and open it in step 2." data-zh="结果目录中包含文案与合成语音，请妥善保管。将完整 result 目录传至审核电脑，在第二步打开。"></p>
+</section>
+</div>
+<div id="listen" hidden>
+<section>
+<h2 data-en="Open the result folder" data-zh="打开合成结果目录"></h2>
+<p data-en="Choose result, including audio/ and the three companion files. This page reads files locally. Save your picks before opening another folder or closing this page." data-zh="选择包含 audio/、报告、订单和订单摘要的 result 目录。文件仅在本地读取。更换目录或关闭页面前请先导出选择。"></p>
+<input type="file" id="open" webkitdirectory multiple aria-label="Choose result / 选择结果目录">
+<div id="review" hidden>
+<div class="bar"><div class="choices">
+<button id="prev" aria-label="Previous / 上一句">←</button>
+<input id="line" type="number" min="1" value="1" aria-label="Line / 行号"><b id="lines"></b>
+<button id="next" aria-label="Next / 下一句">→</button>
+</div><b class="num" id="picked"></b></div>
+<div id="phrase" dir="auto"></div><small id="details"></small>
+<div class="grid" id="takes"></div>
+<div class="bar"><button id="first" data-en="Next undecided" data-zh="下一条未选文案"></button>
+<button class="primary" id="export" data-en="Export selected WAVs" data-zh="打包选中的 WAV"></button></div>
+<p data-en="You can leave lines unselected. The TAR keeps the original PCM and numbers files by script line starting at 000000. Check names, amounts, status and clarity before use." data-zh="可以跳过部分文案。TAR 保留原始 PCM，按文案行号从 000000 开始编号。使用前核听专名、金额、业务状态和清晰度。"></p>
+</div>
+</section>
+</div>
+<div id="status" role="status" aria-live="polite"></div>
+</main>
+<footer><span data-en="On this device only · No upload or analytics" data-zh="本机处理 · 无上传或统计"></span><span>AscendVox · r4 compatible</span></footer>
+<script>
+"use strict";
+const languages = ["en-GH", "en-NG", "en", "zh", "auto"];
+const modes = ["cross_lingual", "zero_shot", "instruct2"];
+const enc = new TextEncoder();
+const text = (en, cn) => zh ? cn : en;
+function need(ok, en, cn) {
+  if (!ok) throw Error(text(en, cn));
+}
+function allowed(s, limit) {
+  return typeof s === "string" && s.trim().length && [...s].length <= limit && !/[\x00\ud800-\udfff]/u.test(s);
+}
+function packLines(items) {
+  return items.map(r => JSON.stringify(r) + "\n").join("");
+}
+async function digest(bytes) {
+  const hash = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(hash), v => v.toString(16).padStart(2, "0")).join("");
+}
+const wav = index => String(index).padStart(6, "0") + ".wav";
+function order(voices, scripts, language, mode, command) {
+  need(voices.length >= 1 && voices.length <= 128, "Use 1 to 128 voices.", "可登记 1 到 128 个音色。");
+  need(languages.includes(language) && modes.includes(mode), "Check the mode and language.", "请检查语言和合成模式。");
+  const registry = Object.create(null), keys = new Set();
+  for (const { id, transcript } of voices) {
+    need(/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(id) && !keys.has(id.toLowerCase()),
+      "Give each voice a different short ID. Start with a letter or digit and use letters, digits, - or _.",
+      "每个音色需使用不同的简短英文代号。首位用字母或数字，可包含连字符和下划线。");
+    keys.add(id.toLowerCase());
+    const prompt = mode === "zero_shot" ? transcript.trim() : "";
+    need(mode !== "zero_shot" || allowed(prompt, 4096),
+      "Zero-shot needs a transcript of every recording.", "零样本模式需要为每份录音填写原文。");
+    registry[id] = { prompt_wav: id + ".wav", prompt_text: prompt };
+  }
+  if (mode === "instruct2") need(allowed(command, 1024), "Enter a voice direction.", "请填写合成指令。");
+  const rows = [];
+  let count = 0;
+  for (const line of scripts.split(/\r\n?|\n/)) {
+    if (!line.trim()) continue;
+    const columns = line.split("\t");
+    const lang = columns.length === 1 ? language : columns[0].trim();
+    const phrase = columns.at(-1).trim();
+    need(columns.length <= 2 && languages.includes(lang) && allowed(phrase, 4096),
+      "Check line " + (count + 1) + ". Use text or a language code and text separated by a tab.",
+      "请检查第 " + (count + 1) + " 条。每行填一句，或用制表符分开语言代码和正文。");
+    // Same text, language, mode and seed across voices. Preserve input order.
+    for (const { id } of voices) {
+      const row = { voice:id, text:phrase, mode, text_language:lang, seed:1111 + count, stream:false };
+      if (mode === "instruct2") row.instruct_text = command.trim();
+      rows.push(row);
+    }
+    count++;
+  }
+  need(count, "Enter at least one line.", "请至少填写一条文案。");
+  const manifest = JSON.stringify(registry, null, 2) + "\n";
+  need(enc.encode(manifest).length <= 1048576, "Split this voice list.", "音色清单较长，请拆分。");
+  return { manifest, requests:packLines(rows), rows, count };
+}
+
+async function launch(job, card, assets, preset, share) {
+  need(Number.isInteger(card) && card >= 0 && card <= 65535, "Select the logical card.", "请填写逻辑卡号。");
+  need(["quality", "throughput", "tune"].includes(preset), "Select a profile.", "请选择预设。");
+  const id = await digest(enc.encode(job.requests));
+  const voices = await digest(enc.encode(job.manifest));
+  const local = assets ? '--local-assets "$HOME/cv2-assets"' : '--backend native';
+  const setting = preset === "tune" ? "--tune-for order --tune-workers " + Math.min(4, job.rows.length)
+                                      : "--preset " + preset;
+  const reuse = share && job.rows[0].mode !== "zero_shot" && job.rows.length > job.count;
+  return [
+    "(",
+    "set -e",
+    "umask 077",
+    'src="$HOME/cv2-voices"',
+    "sha256sum --quiet -c SHA256SUMS",
+    '( cd "$src" && printf "%s  %s\\n" ' + voices + " voices.json " + id + " orders.jsonl | sha256sum -c - )",
+    assets ? 'bash start.sh --verify-assets "$HOME/cv2-assets"' : null,
+    'out=$(mktemp -d "$HOME/cv2-review.XXXXXXXX")/result',
+    "rc=0",
+    "bash start.sh " + local + " --card " + card + " \\",
+    '  --voices "$src" --batch "$src/orders.jsonl" --output-dir "$out" \\',
+    "  " + setting + (reuse ? " --reuse-speech-tokens" : "") + " || rc=$?",
+    'test -f "$out/report.json" || exit 1',
+    'cp "$src/orders.jsonl" "$out/orders.jsonl"',
+    '( cd "$out" && printf "%s  %s\\n" ' + id + " orders.jsonl | sha256sum -c - )",
+    'printf "%s\\n" ' + id + ' > "$out/order.sha256"',
+    'printf "%s\\n" "$out"',
+    'exit "$rc"',
+    ")",
+  ].filter(line => line !== null).join("\n");
+}
+
+// Read only the generated order, its digest, the report and the named outputs.
+async function review(files) {
+  const chosen = new Map();
+  for (const file of files) {
+    const path = file.webkitRelativePath.split("/").slice(1).join("/");
+    if (["orders.jsonl","order.sha256","report.json"].includes(path) || /^audio\/\d{6,}\.wav$/.test(path))
+      chosen.set(path, file);
+  }
+  const bad = () => Error(text("Select the complete result folder printed by the command.",
+                                "请选择上方命令最后打印的完整 result 目录。"));
+  const take = k => { if (!chosen.has(k)) throw bad(); return chosen.get(k); };
+  const raw = await take("orders.jsonl").arrayBuffer();
+  const pin = await digest(raw);
+  if (pin !== (await take("order.sha256").text()).trim()) throw bad();
+  let rows, report;
+  try {
+    report = JSON.parse(await take("report.json").text());
+    rows = new TextDecoder().decode(raw).trimEnd().split("\n").map(line => JSON.parse(line));
+  } catch { throw bad(); }
+  if (!rows.length || report?.schema !== "tts-offline-v1" || report.sample_rate !== 24000 ||
+      report.scheduled !== rows.length || !(report.completed > 0) ||
+      !Array.isArray(report.rows) || report.rows.length !== rows.length) throw bad();
+  const lines = [];
+  for (const [i, req] of rows.entries()) {
+    const row = report.rows[i];
+    if (row?.index !== i || typeof row.ok !== "boolean" ||
+        (row.ok && (row.file !== wav(i) || !Number.isInteger(row.frames) || row.frames < 1)) ||
+        !allowed(req?.text,4096) || !allowed(req.voice,64) || !languages.includes(req.text_language) ||
+        !Number.isSafeInteger(req.seed) || req.stream !== false) throw bad();
+    const file = row.ok ? take("audio/" + wav(i)) : null;
+    if (file && file.size !== 44 + row.frames * 2) throw bad();
+    if (req.seed !== lines.at(-1)?.seed) {
+      if (req.seed !== 1111 + lines.length) throw bad();
+      lines.push({ seed:req.seed, text:req.text, language:req.text_language, takes:[] });
+    }
+    const line = lines.at(-1);
+    if (line.text !== req.text || line.language !== req.text_language || line.takes.some(t => t.voice === req.voice))
+      throw bad();
+    line.takes.push({ file, voice:req.voice, index:i, seconds:row.frames / report.sample_rate });
+  }
+  const ids = line => JSON.stringify(line.takes.map(t => t.voice));
+  if (!lines.every(l => ids(l) === ids(lines[0]))) throw bad();
+  return { lines, pin, selected:new Map() };
+}
+
+// USTAR. Append file handles directly to the Blob. Read at most one WAV
+// into JavaScript memory at a time to compute its digest.
+function addTar(parts, name, data) {
+  const head = new Uint8Array(512);
+  const put = (pos, value) => head.set(enc.encode(value), pos);
+  const size = data.size ?? data.length;
+  const oct = (n, len) => n.toString(8).padStart(len, "0");
+  put(0, "AscendVox-Takes/" + name);
+  put(100, "0000600"); put(108, "0000000"); put(116, "0000000");
+  put(124, oct(size, 11)); put(136, "00000000000"); put(148, "        0");
+  put(257, "ustar\0" + "00");
+  put(148, oct(head.reduce((n, x) => n + x, 0), 6) + "\0 ");
+  parts.push(head, data, new Uint8Array((512 - size % 512) % 512));
+}
+async function selectedArchive(study) {
+  const choices = new Map(study.selected);
+  const parts = [], sums = [], rows = [];
+  for (const [i, line] of study.lines.entries()) {
+    const take = line.takes[choices.get(i)];
+    if (!take?.file) continue;
+    const name = wav(i);
+    const pin = await digest(await take.file.arrayBuffer());
+    addTar(parts, name, take.file);
+    sums.push(pin + "  " + name + "\n");
+    rows.push({ line:i + 1, voice:take.voice, language:line.language, seed:line.seed,
+      source:"audio/" + wav(take.index), file:name, sha256:pin });
+  }
+  need(rows.length, "Pick one or more takes.", "请至少选择一段音频。");
+  const info = enc.encode(JSON.stringify({ order_sha256:study.pin, total_lines:study.lines.length,
+    selected:rows.length, takes:rows }, null, 2) + "\n");
+  sums.push(await digest(info) + "  selections.json\n");
+  addTar(parts, "selections.json", info);
+  addTar(parts, "SHA256SUMS", enc.encode(sums.join("")));
+  parts.push(new Uint8Array(1024));
+  return new Blob(parts, { type:"application/x-tar" });
+}
+
+let zh = navigator.language.toLowerCase().startsWith("zh");
+const $ = id => document.getElementById(id);
+function el(tag, content, cls) {
+  const node = document.createElement(tag);
+  if (content !== undefined) node.textContent = content;
+  if (cls) node.className = cls;
+  return node;
+}
+function message(value = "", error = false) {
+  $("status").textContent = value;
+  $("status").className = error ? "bad" : "";
+}
+function dispose(id) {
+  if ($(id).hasAttribute("href")) URL.revokeObjectURL($(id).href);
+  $(id).removeAttribute("href");
+}
+let revision = 0;
+const voices = [];
+function change() {
+  revision++;
+  $("handoff").hidden = true;
+  $("cmd").textContent = "";
+  dispose("registry"); dispose("jobs"); message();
+  layout();
+}
+function layout() {
+  const zero = $("mode").value === "zero_shot";
+  $("direction").hidden = $("mode").value !== "instruct2";
+  $("share").disabled = zero || voices.length < 2;
+  $("add").disabled = voices.length === 128;
+  const lines = $("scripts").value.split(/[\r\n]+/).filter(s => s.trim()).length;
+  $("total").textContent = lines + " × " + voices.length + " = " + lines * voices.length + text(" takes", " 段语音");
+  for (const row of voices) {
+    row.tag.textContent = text("Voice ID", "音色代号");
+    row.caption.textContent = text("Recording transcript", "录音原文");
+    row.ref.textContent = row.id.value.trim() + ".wav";
+    row.transcript.placeholder = row.ref.textContent;
+    row.label.hidden = !zero;
+    row.ref.hidden = zero;
+    row.remove.textContent = text("Remove", "移除");
+    row.remove.disabled = voices.length === 1;
+  }
+}
+function addVoice(name) {
+  const block = el("div", undefined, "voice"), key = el("label");
+  const tag = el("span"), id = el("input"), ref = el("small", "", "ref");
+  id.value = name; id.maxLength = 64; id.autocomplete = "off"; id.spellcheck = false;
+  key.append(tag, id);
+  const label = el("label", undefined, "transcript"), caption = el("span"), transcript = el("input");
+  transcript.autocomplete = "off"; label.append(caption, transcript);
+  const remove = el("button", "", "remove");
+  block.append(key, ref, label, remove);
+  $("voices").append(block);
+  const row = { tag, id, ref, label, caption, transcript, remove };
+  voices.push(row);
+  remove.onclick = () => {
+    voices.splice(voices.indexOf(row), 1); block.remove(); change();
+  };
+  change();
+  if (!name) id.focus();
+}
+$("add").onclick = () => addVoice("");
+$("setup").addEventListener("input", change);
+$("build").onclick = async () => {
+  change();
+  const version = revision;
+  try {
+    const input = voices.map(row => ({ id:row.id.value.trim(), transcript:row.transcript.value }));
+    const job = order(input, $("scripts").value, $("language").value, $("mode").value, $("instruction").value);
+    const command = await launch(job, $("card").valueAsNumber, $("assets").checked, $("preset").value, $("share").checked);
+    if (version !== revision) return;
+    $("cmd").textContent = command;
+    $("registry").href = URL.createObjectURL(new Blob([job.manifest], { type:"application/json" }));
+    $("jobs").href = URL.createObjectURL(new Blob([job.requests], { type:"application/x-ndjson" }));
+    $("handoff").hidden = false;
+    $("handoff").scrollIntoView({ block:"nearest" });
+  } catch (error) { message(error.message, true); }
+};
+$("copy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($("cmd").textContent);
+    message(text("Command copied.", "命令已复制。"));
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents($("cmd"));
+    const selection = window.getSelection();
+    selection.removeAllRanges(); selection.addRange(range);
+    message(text("Command selected. Copy the selection.", "命令已选中，请复制。"));
+  }
+};
+
+let study, current = 0, opening = 0;
+const players = [];
+function releasePlayers() {
+  for (const player of players) {
+    player.pause(); URL.revokeObjectURL(player.src); player.removeAttribute("src");
+  }
+  players.length = 0;
+  $("takes").replaceChildren();
+}
+function mark() {
+  const choice = study.selected.get(current);
+  const count = study.selected.size;
+  $("picked").textContent = text("Selected ", "已选 ") + count + " / " + study.lines.length;
+  $("export").disabled = !count;
+  $("first").disabled = !study.lines.some((l, i) => !study.selected.has(i) && l.takes.some(t => t.file));
+  for (const [idx, card] of Array.from($("takes").children).entries()) {
+    const button = card.querySelector("button");
+    if (!button) continue;
+    const chosen = idx === choice;
+    card.classList.toggle("pick", chosen);
+    button.setAttribute("aria-pressed", String(chosen));
+    button.textContent = chosen ? text("Selected · Undo", "已选中 · 取消") : text("Keep this take", "选择这段");
+  }
+}
+function show(index) {
+  releasePlayers();
+  if (!study || $("listen").hidden) return;
+  current = Math.min(Math.max(0, Math.trunc(index) || 0), study.lines.length - 1);
+  const line = study.lines[current];
+  $("line").value = String(current + 1);
+  $("line").max = String(study.lines.length);
+  $("lines").textContent = "/ " + study.lines.length;
+  $("prev").disabled = !current; $("next").disabled = current === study.lines.length - 1;
+  $("phrase").textContent = line.text;
+  $("details").textContent = line.language + text(" · Order ", " · 订单 ") + study.pin.slice(0, 12);
+  for (const [idx, take] of line.takes.entries()) {
+    const box = el("article", undefined, "clip"), bar = el("div", undefined, "bar");
+    bar.append(el("h3", take.voice), el("small", wav(take.index)));
+    box.append(bar); $("takes").append(box);
+    if (!take.file) {
+      box.classList.add("dead");
+      box.append(el("p", text("This row did not finish.", "本行未成功合成。")));
+      continue;
+    }
+    const audio = el("audio");
+    audio.controls = true; audio.preload = "metadata";
+    audio.src = URL.createObjectURL(take.file);
+    audio.setAttribute("aria-label", take.voice);
+    audio.onplay = () => players.forEach(other => { if (other !== audio) other.pause(); });
+    players.push(audio);
+    const pick = el("button");
+    pick.onclick = () => {
+      if (study.selected.get(current) === idx) study.selected.delete(current);
+      else study.selected.set(current, idx);
+      message(); mark();
+    };
+    box.append(el("small", take.seconds.toFixed(2) + " s"), audio, pick);
+  }
+  mark();
+}
+$("prev").onclick = () => show(current - 1);
+$("next").onclick = () => show(current + 1);
+$("line").onchange = () => show($("line").valueAsNumber - 1);
+$("first").onclick = () => {
+  for (let i = 1; i <= study.lines.length; i++) {
+    const pos = (current + i) % study.lines.length;
+    if (!study.selected.has(pos) && study.lines[pos].takes.some(t => t.file)) { show(pos); break; }
+  }
+};
+$("open").onchange = async event => {
+  if (!event.target.files.length) return;
+  const seq = ++opening;
+  // The next order may fail verification. Never leave a previous take exportable.
+  releasePlayers();
+  study = undefined;
+  current = 0;
+  $("review").hidden = true;
+  $("export").disabled = true;
+  for (const id of ["picked", "phrase", "details", "lines"]) $(id).textContent = "";
+  message(text("Reading the local order…", "正在本地读取订单…"));
+  try {
+    const fresh = await review(event.target.files);
+    if (opening !== seq) return;
+    study = fresh; $("review").hidden = false; show(0); message();
+  } catch (error) {
+    if (opening === seq) message(error.message, true);
+  } finally {
+    if (opening === seq) event.target.value = "";
+  }
+};
+let saving = false;
+$("export").onclick = async () => {
+  if (saving || !study) return;
+  saving = true;
+  const source = study, total = source.selected.size;
+  message(text("Preparing the selected takes…", "正在打包选中的音频…"));
+  try {
+    const blob = await selectedArchive(source);
+    if (study !== source) return;
+    const link = el("a");
+    const url = URL.createObjectURL(blob);
+    link.href = url; link.download = "AscendVox-Takes-" + source.pin.slice(0,12) + ".tar";
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    message(text("Prepared " + total + " takes. Check SHA256SUMS after extraction.",
+                 "已打包 " + total + " 段。解压后请核对 SHA256SUMS。"));
+  } catch (error) {
+    if (study === source) message(error.message, true);
+  }
+  finally { saving = false; }
+};
+function tab(listening) {
+  $("setup").hidden = listening; $("listen").hidden = !listening;
+  $("tab1").setAttribute("aria-pressed", String(!listening));
+  $("tab2").setAttribute("aria-pressed", String(listening));
+  message(); show(current);
+}
+function translate() {
+  document.documentElement.lang = zh ? "zh-Hans" : "en";
+  $("locale").textContent = zh ? "English" : "中文";
+  document.querySelectorAll("[data-en]").forEach(node => node.textContent = text(node.dataset.en, node.dataset.zh));
+  layout();
+  show(current);
+}
+$("tab1").onclick = () => tab(false);
+$("tab2").onclick = () => tab(true);
+$("locale").onclick = () => { zh = !zh; translate(); };
+addVoice("accra"); addVoice("lagos"); translate();
+</script>
+</body>
+</html>

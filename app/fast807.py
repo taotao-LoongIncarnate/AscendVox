@@ -10,28 +10,14 @@ from kernel_layout import NATIVE as TILE
 DEFAULT = "DHI"
 
 
-def eligible(orders, model):
+def eligible(orders, model, languages=None):
     """Preflight only routing fields. Ingest still verifies headers and rejects broken rows."""
-    if model != "naijavox":
+    if languages is None and model != "naijavox":
         return False
-    has_batch = False
-    for filename in orders:
-        with filename.open("rb") as inp:
-            valid = 0
-            for line in inp:
-                try:
-                    x = json.loads(line)
-                except (ValueError, UnicodeError):
-                    continue
-                if not isinstance(x, dict) or not isinstance(x.get("path"), str):
-                    continue
-                ext = Path(x["path"]).suffix.lower()
-                if ext == ".pcm":
-                    return False
-                if ext == ".wav" and x.get("language") in ("en", "ha", "ig", "pcm", "yo"):
-                    valid += 1
-            has_batch |= valid >= 10
-    return has_batch
+    if languages is None:
+        languages=("en", "ha", "ig", "pcm", "yo")
+    from offline.orders import wav_orders
+    return wav_orders(orders, languages, minimum=10)
 
 
 def measure_fc1(model):
@@ -64,13 +50,23 @@ def bind(batch, run, choose, plugin):
     batch.infer = observed
 
 
-def run(manifests, model, weights, root, started, policy=None):
+def run(manifests, model, weights, root, started, policy=None, *, registered=None):
+    from sdk.whisper import batch
+    return batch(tuple(manifests), model, weights, root, started, policy, registered)
+
+
+def _execute(manifests, model, weights, root, started, policy=None, *, registered=None):
     import dispatch752
     from contextlib import contextmanager
     orders = [Path(p).resolve(strict=True) for p in manifests]
     if not orders or Path(root).exists():
         raise ValueError("need manifests and a new run directory")
-    if policy == "auto" or not eligible(orders, model):
+    if registered is not None:
+        if not (policy=="fast" and registered.key==model and registered.profile=="fast"
+                and registered.ctx.weight==weights and registered.run==root
+                and eligible(orders, model, registered.langs)):
+            raise ValueError("incompatible full-batch registration or order")
+    elif policy == "auto":
         print("Offline policy auto", flush=True)
         saved = os.environ.get("ORDER805")
         try:
@@ -81,6 +77,8 @@ def run(manifests, model, weights, root, started, policy=None):
                 os.environ.pop("ORDER805", None)
             else:
                 os.environ["ORDER805"] = saved
+    if registered is None and not eligible(orders, model):
+        raise ValueError("full-batch order changed after planning")
     from contextlib import ExitStack
     import dec808
     @contextmanager
@@ -101,6 +99,10 @@ def run(manifests, model, weights, root, started, policy=None):
     try:
         batch = dispatch752.rank_module(state, fp=False)
         bind(batch, root, selector, plugin)
+        if registered is not None:
+            from registered_rank import run_registered
+            with registered.scope():
+                return run_registered(batch, registered, orders, started)
         return batch.run([(p, "trim") for p in orders], weights, root, started)
     finally:
         sys.path[:] = saved_path

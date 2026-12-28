@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>AscendVox · CosyVoice 2</title>
+<style>
+:root {--ink:#112c2b;--faded:#435f5e;--line:#ced9d2;--teal:#006d5e;--sand:#f5f6f1;--mono:ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sand);color:var(--ink);font:16px/1.5 system-ui,'Noto Sans CJK SC',sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--line);padding:17px 0}
+main,header,footer{width:min(1130px,92%);margin:auto}
+.brand{display:flex;gap:10px;align-items:center;font-size:19px;font-weight:730;letter-spacing:-.6px}
+svg{color:var(--teal);flex:none}
+h1,h2,p,ol{margin:0}h1{font-size:clamp(32px,4vw,51px);line-height:1.12;letter-spacing:-.042em;margin:.22em 0}
+h2{font-weight:680;font-size:21px;letter-spacing:-.02em;line-height:1.3}
+.lead{padding:29px 0 26px}.lead p{color:var(--faded);max-width:81ch}
+.eyebrow{font:700 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:1.6px;color:var(--teal)}
+.setup{display:grid;grid-template-columns:1fr 1.18fr;gap:18px;align-items:start}
+.box,.shell{border-radius:17px;border:1px solid var(--line);padding:24px;min-width:0;background:#fff}
+.shell{background:#102f2c;border-color:#102f2c;color:#f7fffc}
+.side{display:grid;gap:16px;min-width:0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{font-size:14px;font-weight:650;display:block;min-width:0;margin-top:15px}
+input,select,button{font:inherit;color:inherit}
+select,input:not([type=checkbox]){display:block;width:100%;margin-top:6px;min-height:43px;line-height:1.25;padding:9px 10px;border-radius:8px;background:#fcfdfb;border:1px solid #aebab3;font-weight:470;appearance:auto;font-size:15px}
+input:not([type=checkbox]){font-family:var(--mono);font-size:14px}
+:disabled{opacity:.6}input:disabled,select:disabled{background:var(--sand)}
+input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--teal);flex:none}
+textarea{width:100%;display:block;resize:vertical;margin-top:6px;font:400 15px/1.5 system-ui,sans-serif;color:var(--ink);padding:10px 12px;background:#fcfdfb;border:1px solid #aebab3;border-radius:8px}
+.export{margin:16px 0 8px;flex-wrap:wrap}#count{color:var(--dim,#435f5e);font-size:14px}
+.export button{background:var(--teal);color:#fff;min-height:42px}
+.export button:hover:not(:disabled){background:#12554b} .export button:disabled{opacity:.55}
+.check{display:flex;align-items:center;gap:9px;font-weight:540}
+:focus-visible{outline:3px solid #d38620;outline-offset:3px}
+button{border:none;border-radius:8px;cursor:pointer;background:#a7f0ce;color:#103e35;padding:9px 14px;font-weight:690;font-size:14px}
+button:hover:not(:disabled){background:#c9f6de}
+button:disabled{cursor:default}
+#switch{background:transparent;border:1px solid #aebab3;color:var(--ink);padding:7px 13px}
+#switch:hover{background:white}
+#requirements,.hint,footer{color:var(--faded);font-size:14px}#requirements{padding-top:10px}
+#requirements:empty{padding:0}.hint{margin-top:6px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.shell p{color:#c8e0d8;font-size:14px;margin-top:10px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;margin:18px 0 0;padding-top:17px;border-top:1px solid #42605b;color:#fff;font:14px/1.74 var(--mono);tab-size:2}
+code{font-family:var(--mono);font-size:.94em;overflow-wrap:anywhere}
+#status:empty{margin:0}#status{color:#aff9dc}#status.error{color:#ffcdaf}
+ol{padding-left:22px}li{margin-top:13px;padding-left:3px}li::marker{color:var(--teal);font-weight:700}
+a{color:var(--teal);text-underline-offset:3px;text-decoration-thickness:1px;overflow-wrap:anywhere}
+.checks{border-left:3px solid #d99444;padding-left:14px;margin-top:19px;font-size:14px;color:var(--faded)}
+footer{margin:22px auto;padding:0 0 22px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
+footer span{flex:1;flex-basis:22em} [hidden]{display:none!important}
+@media(max-width:840px){.setup{grid-template-columns:1fr}.box,.shell{padding:19px}.lead{padding:22px 0}.side{gap:14px}.setup{gap:14px}}
+@media(max-width:410px){.row{gap:9px}h2{font-size:19px}select{padding:8px 5px}pre{font-size:13px}.box,.shell{padding:16px}.bar{flex-wrap:wrap}}
+@media print{header{padding:4px 0}.brand{font-size:14px}body{background:white;font-size:11px}main,header,footer{width:100%}.setup{grid-template-columns:.88fr 1.12fr;gap:11px}.box,.shell{padding:13px;border-radius:8px}.shell,.shell p,pre{color:var(--ink);background:white}#requirements,.hint,footer,.checks,.shell p,label,select,input:not([type=checkbox]),pre{font-size:10px}label{margin-top:9px}input:not([type=checkbox]),select{min-height:23px;padding:4px}button,#status{display:none}h1{font-size:26px}h2{font-size:15px}.lead{padding:13px 0}ol{padding-left:14px}.side{gap:10px}li{margin-top:10px}pre{margin-top:10px;padding-top:10px}}
+</style>
+</head>
+<body data-edition="full">
+<header><div class="brand"><svg viewBox="0 0 40 32" width="36" height="30" aria-hidden="true">
+<path d="M3 16v3m6-11v16m6-21v26m6-19v12m6-17v22m6-15v8m5-5v2" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" fill="none"/></svg>AscendVox</div>
+<button id="switch" lang="zh-Hans">中文</button></header>
+<main>
+<div class="lead"><div class="eyebrow">CosyVoice 2 &nbsp;/&nbsp; 0.5B</div>
+<h1 data-en="From setup to first reply" data-zh="从部署到第一段语音"></h1>
+<p data-en="Verify the kit with your provider’s checksum. Extract it on Linux and open a terminal beside start.sh. This page builds commands locally. It never reads recordings, asks for tokens or launches the service." data-zh="用发布方另行提供的摘要核对套件，在 Linux 上解压并进入 run.py 所在目录。本页仅在浏览器内生成命令，不读取录音，不收集令牌，也不会自行启动服务。"></p></div>
+<noscript>Open START-HERE.md for manual setup. 请阅读 START-HERE.md 手动部署。</noscript>
+<div class="setup">
+<section class="box">
+<h2 data-en="1 · Choose your environment" data-zh="1 · 选择部署环境"></h2>
+<label><span data-en="Task" data-zh="运行方式"></span><select id="task">
+<option value="serve" data-en="Live service or a first sample" data-zh="在线服务或首句试听"></option>
+<option value="batch" data-en="Offline batch · WAVs and a report" data-zh="离线批量生成 WAV 和报告"></option>
+</select></label>
+<div id="order-row" hidden>
+<label><span data-en="Sentences" data-zh="合成内容"></span><select id="order-source">
+<option value="sample" data-en="Eight English examples from Ghana and Nigeria" data-zh="八条加纳和尼日利亚英语示例"></option>
+<option value="markets" data-en="Local dates, fees and references · 8 examples" data-zh="当地日期、费用与参考号 · 八条例句"></option>
+<option value="write" data-en="Paste text · one WAV per line" data-zh="粘贴文本 · 每行一段语音"></option>
+<option value="file" data-en="One or more JSONL files" data-zh="一份或多份 JSONL 文件"></option>
+</select></label>
+<div id="write-row" hidden>
+<label><span data-en="One sentence per line" data-zh="每行填写一条要合成的文本"></span>
+<textarea id="sentences" rows="5" spellcheck="false" autocomplete="off" placeholder="Ama, your refund is GH₵35.50.&#10;Adé, your refund is ₦20.05."></textarea></label>
+<div class="row">
+<label><span data-en="Text processing" data-zh="文本处理"></span><select id="language">
+<option value="en" data-en="English" data-zh="英语"></option>
+<option value="en-GH" data-en="Ghana · dates and numbers" data-zh="加纳英语 · 日期与号码"></option>
+<option value="en-NG" data-en="Nigeria · dates and numbers" data-zh="尼日利亚英语 · 日期与号码"></option>
+<option value="zh" data-en="Chinese" data-zh="中文"></option>
+<option value="auto" data-en="Auto" data-zh="自动"></option>
+</select></label>
+<label><span data-en="Speaking rate" data-zh="语速"></span><input id="rate" type="number" value="1" min=".5" max="2" step=".05" required></label>
+</div>
+<label class="check"><input type="checkbox" id="style"><span data-en="Give the model a speaking instruction" data-zh="使用风格指令"></span></label>
+<label id="instruction-row" hidden><span data-en="Instruction for all sentences" data-zh="整批使用相同指令"></span>
+<input id="instruction" value="Speak calmly and clearly." autocomplete="off"></label>
+<div class="bar export"><button id="save-order" type="button" data-en="Save orders.jsonl" data-zh="保存 orders.jsonl"></button><span id="count" role="status"></span></div>
+<p class="hint" id="store"></p>
+</div>
+<label id="jobs-row" hidden><span id="jobs-label"></span>
+<textarea id="jobs" rows="2" spellcheck="false" autocomplete="off">~/orders.jsonl</textarea></label>
+<label><span data-en="New output folder" data-zh="新建的输出目录"></span><input id="results" value="~/cv2-results" spellcheck="false"></label>
+<label class="check"><input type="checkbox" id="phone-menu"><span data-en="Also prepare a phone menu with matched loudness" data-zh="同时生成响度统一的电话菜单"></span></label>
+<label><span data-en="Machine cost per hour · optional" data-zh="机器每小时单价 · 可选"></span><input id="hourly" min="0" type="number" step="any" inputmode="decimal"></label>
+<p class="hint" data-en="Choose a new name in an existing directory. The job saves WAVs without starting a service." data-zh="在已有目录下选一个新名称。任务直接生成 WAV，无需启动服务。"></p>
+</div>
+<label><span data-en="Inference environment" data-zh="推理环境"></span>
+<select id="backend">
+<option value="native" data-en="Ascend · Install bundled wheels" data-zh="昇腾 · 安装随包依赖"></option>
+<option value="installed" data-en="Ascend · Existing environment" data-zh="昇腾 · 已有推理环境"></option>
+<option value="docker" data-en="Ascend · Docker host" data-zh="昇腾 · Docker 宿主机"></option>
+<option value="arm-cpu" data-en="ARM64 CPU · Use bundled wheels" data-zh="ARM64 CPU · 使用随包依赖"></option>
+<option value="cpu" data-en="CPU · Reference environment" data-zh="CPU · 参考环境"></option>
+</select></label>
+<p id="requirements"></p>
+<div class="row">
+<label><span id="card-label"></span><input id="card" value="0" type="number" min="0" max="65535" required></label>
+<label id="port-row"><span data-en="Local port" data-zh="本机端口"></span><input id="port" value="8787" type="number" min="1" max="65535" required></label>
+</div>
+<label><span data-en="Model" data-zh="模型"></span>
+<select id="source">
+<option value="fetch" data-en="Download or resume the official model" data-zh="下载官方模型，支持断点续传"></option>
+<option value="modelscope" data-en="ModelScope · Mainland China" data-zh="魔搭社区 · 中国大陆"></option>
+<option value="bundle" data-en="Offline model beside the kit" data-zh="与套件并排解压的离线模型"></option>
+<option id="local-cache" value="assets" hidden disabled data-en="Offline · Official model and ARM64 wheels" data-zh="断网安装 · 官方模型和 ARM64 依赖"></option>
+<option value="local" data-en="Use a local directory" data-zh="使用本地模型目录"></option>
+</select></label>
+<div id="assets-row" hidden>
+<label><span data-en="Transferred assets directory" data-zh="已转移到目标机的素材目录"></span><input id="assets" value="~/cv2-assets" spellcheck="false" autocomplete="off"></label>
+<p class="hint" data-en="On a connected Linux host with Python 3.11+, run the following in this same kit. After verification, move the cv2-assets folder to the path above." data-zh="先在有网、已安装 Python 3.11 或更高版本的 Linux 电脑上进入同一份套件，执行下方命令。校验完成后，将 cv2-assets 目录转移到上方填写的目标机路径。"></p>
+<code>bash start.sh --prepare-assets "$HOME/cv2-assets"</code>
+</div>
+<label id="model-row" hidden><span data-en="Model directory" data-zh="模型目录"></span><input id="model" value="~/cv2-model" spellcheck="false" autocomplete="off"></label>
+<label class="check"><input type="checkbox" id="derived"><span data-en="Import a fine-tune or quantized export over this base" data-zh="在此底模上导入微调或量化权重"></span></label>
+<div id="weights-row" hidden>
+<label><span data-en="Local checkpoint, GGUF file or export directory" data-zh="本地权重、GGUF 文件或导出目录"></span><input id="weights" value="~/exports/cv2" spellcheck="false"></label>
+<label id="base-pin-row"><span data-en="Training base ID · leave empty for the official model" data-zh="训练底模标识 · 官方模型留空"></span><input id="base-pin" placeholder="cv2-…" spellcheck="false"></label>
+<label id="bias-row" class="check"><input type="checkbox" id="bias"><span data-en="Use the official speech bias for a supported incomplete Tinysoft GGUF" data-zh="为支持的缺偏置 Tinysoft GGUF 显式补入官方语音偏置"></span></label>
+<p class="hint" data-en="Keep the source outside the base and state directories. Allow another 4 GiB for the restored model. A complete model can be used directly above." data-zh="源文件应独立于底模和工作目录。首次导入另预留 4 GiB。完整模型直接在上方选择本地目录。"></p>
+</div>
+<label class="check" id="upload-row"><input type="checkbox" id="choose-later"><span data-en="Choose a WAV in Studio after startup" data-zh="启动后在 Studio 里选择录音"></span></label>
+<p class="hint" id="upload-hint" hidden data-en="No voice file is needed on the server at launch. Your WAV is sent to this service when you select Generate." data-zh="启动时无需把录音放到服务器。点击生成时，Studio 才会把录音发给这台服务。"></p>
+<div id="voice-inputs">
+<label><span data-en="Authorised reference WAV" data-zh="经授权的参考录音"></span><input id="wav" value="~/approved.wav" spellcheck="false" autocomplete="off"></label>
+<p class="hint" data-en="Use 3–10 seconds of clear mono speech at 16 or 24 kHz. Supply paths on the Linux host." data-zh="使用 3 至 10 秒、16 或 24 kHz 的清晰单声道录音。填写部署机上的路径。"></p>
+<p class="hint"><a href="VOICE.html" target="_blank" rel="noopener" data-en="Prepare a WAV locally" data-zh="在本机准备参考录音"></a></p>
+<label class="check"><input type="checkbox" id="transcribed"><span data-en="I have a transcript for zero-shot speech" data-zh="使用完全匹配的提示文本启用零样本合成"></span></label>
+<label id="text-row" hidden><span data-en="Exact transcript · UTF-8 text file" data-zh="提示录音原文 · UTF-8 文件"></span><input id="text" value="~/approved.txt" spellcheck="false" autocomplete="off"></label>
+</div>
+<label><span data-en="Inference preset" data-zh="推理预设"></span><select id="preset">
+<option value="standard" data-en="Standard · 10 steps" data-zh="标准 · 10 步"></option>
+<option value="quality" data-en="Quality · 10 steps with graphs" data-zh="质量 · 图模式 10 步"></option>
+<option value="balanced" data-en="Balanced · 6 fitted steps with graphs" data-zh="均衡 · 图模式 6 步拟合"></option>
+<option value="fast" data-en="Fast · 4 multistep solver steps" data-zh="快速 · 图模式 4 步多步法"></option>
+<option value="throughput" data-en="Throughput · 8 slots, BF16, 4 steps" data-zh="吞吐 · 八路并发，BF16，4 步"></option>
+<option value="playback" data-en="Whole text · 8 slots, longer first chunk" data-zh="整句流式 · 八路，延长首段"></option>
+<option value="duplex-2" data-en="Live text · 2 sessions, short first chunk" data-zh="边写边播 · 2 路，短首段"></option>
+<option value="duplex-4" data-en="Live text · 4 sessions" data-zh="边写边播 · 4 路"></option>
+<option value="duplex-6" data-en="Live text · 6 sessions" data-zh="边写边播 · 6 路"></option>
+<option value="duplex" data-en="Live text · up to 8 sessions" data-zh="边写边播 · 最多 8 路"></option>
+<option value="duplex-10" data-en="Live text · up to 10 with a longer first chunk" data-zh="边写边播 · 较长首段，最多 10 路"></option>
+<option value="duplex-12" data-en="Live text · 12 sessions, test locally" data-zh="边写边播 · 12 路，需本地复测"></option>
+<option id="measure" value="tune" data-en="Measure on this card · select a configuration" data-zh="本卡实测 · 自动选配置"></option>
+</select></label>
+<div id="tune-row" hidden>
+<div class="row">
+<label><span data-en="Test requests" data-zh="测试请求"></span><select id="workload">
+<option value="order" id="tune-order" hidden disabled data-en="Sample my offline order" data-zh="从本次离线订单抽样"></option>
+<option value="west-africa" selected data-en="Ghana &amp; Nigeria · 8" data-zh="加纳与尼日利亚 · 8 条"></option>
+<option value="file" data-en="My JSONL file" data-zh="自备 JSONL 文件"></option>
+</select></label>
+<label><span data-en="Concurrent callers" data-zh="同时请求数"></span><input id="workers" value="4" type="number" min="1" max="32" required></label>
+</div>
+<label id="custom-workload" hidden><span id="requests-label" data-en="Requests for voice demo · stream true and integer seed" data-zh="音色名 demo，每条设 stream 为 true 并指定整数 seed"></span><input id="requests" value="~/calls.jsonl" spellcheck="false" autocomplete="off"></label>
+<label class="check"><input type="checkbox" id="fit-int8"><span data-en="Also fit and compare INT8" data-zh="同时校准并比较 INT8"></span></label>
+<p class="hint" data-en="Allow several minutes on an idle card. The search includes approximate choices. Check a new sentence before serving traffic. Keep the printed plan and digest for restart." data-zh="请在空闲卡上预留几分钟。搜索包含近似方案，上线前请用新句试听。保留输出的方案目录和摘要供下次启动。"></p>
+</div>
+<label id="sample-row"><span data-en="First reply" data-zh="首句试听"></span>
+<select id="sample">
+<option value="welcome" data-en="English welcome" data-zh="英文欢迎语"></option>
+<option value="ng" data-en="Nigeria · ₦20.05 refund" data-zh="尼日利亚 · ₦20.05 退款"></option>
+<option value="gh" data-en="Ghana · GH₵35.50 refund" data-zh="加纳 · GH₵35.50 退款"></option>
+</select></label>
+<label id="forms-row" class="check"><input id="forms" type="checkbox"><span data-en="Accept CosyVoice forms with uploaded WAVs" data-zh="接收原版 CosyVoice 表单及随请求上传的录音"></span></label>
+<label class="check" id="prompts-row" hidden><input id="device-prompts" type="checkbox"><span data-en="Use Ascend for speech tokens and speaker embeddings with official weights" data-zh="用昇腾提取上传录音的语音词元和声纹（官方权重）"></span></label>
+<label id="once-row" class="check"><input id="once" type="checkbox"><span data-en="Stop after saving the first WAV" data-zh="保存首段 WAV 后停止服务"></span></label>
+</section>
+<div class="side">
+<section class="shell" aria-labelledby="run">
+<div class="bar"><h2 id="run" data-en="2 · Run in Bash" data-zh="2 · 在 Bash 中运行"></h2><button id="copy" data-en="Copy command" data-zh="复制命令"></button></div>
+<p data-en="Use the same account to prepare and launch. Keep at least 3 GiB free for weights, plus room for dependencies and images." data-zh="准备和启动时使用同一账户。除依赖和镜像空间外，模型另需至少 3 GiB。"></p>
+<pre id="command" dir="ltr" tabindex="0"></pre><p id="status" role="status" aria-live="polite"></p>
+<p id="diagnose" data-en="For local checks only, append --diagnose to the start command. It will skip download and synthesis." data-zh="只检查本机配置时，在启动命令末尾加 --diagnose。不会下载模型或执行合成。"></p>
+</section>
+<section class="box">
+<h2 data-en="3 · Check the audio" data-zh="3 · 核听合成效果"></h2>
+<ol><li id="batch-check" hidden data-en="Open index.html in the output folder. Match row 0 with audio/000000.wav. Check pronunciations and amounts. Retry just the failed lines in a fresh folder." data-zh="打开输出目录的 index.html。第 0 行对应 audio/000000.wav。核听发音和金额，失败行可单独放入新订单，在新目录重试。"></li>
+<li id="phone-check" hidden data-en="Open phone-menu/index.html to audition the matched copies. The original WAVs stay in audio/. Confirm the required 8 kHz format with your phone provider." data-zh="打开 phone-menu/index.html 试听统一响度的副本。原始 WAV 保留在 audio/。请向电话服务商确认所需的 8 kHz 编码。"></li>
+<li id="listen" data-en="Wait for First reply. Play the indicated 24 kHz WAV and listen for “Welcome. Your voice service is ready.”" data-zh="等待出现 First reply，播放提示路径下的 24 kHz WAV，核听 “Welcome. Your voice service is ready.”"></li>
+<li id="exit" hidden data-en="The process stops here. Clear the stop option and run again to keep the service open." data-zh="进程将自动退出。取消左侧的停止选项后重跑，即可保持服务运行。"></li>
+<li id="running"><span data-en="Leave the terminal open. On the server, open " data-zh="保持终端运行。在部署机上打开 "></span><a id="studio">Studio</a><span data-en=". Paste the token from the indicated private file into Service token and select Connect." data-zh="。将提示的私有文件中的令牌粘贴到 Service token，选择 Connect。"></span></li>
+<li id="upload-play" hidden data-en="In Studio, choose Reference WAV. Select 3–10 seconds of clear, authorised speech and Cross-lingual mode. Try the Ghana or Nigeria example. Select Generate and compare the original with the 8 kHz call audio. Press Ctrl+C to stop." data-zh="在 Studio 选择参考录音，载入 3 至 10 秒清晰、经授权的 WAV。用跨语言模式生成加纳或尼日利亚示例，对照原音和 8 kHz 电话效果。按 Ctrl+C 停止服务。"></li>
+<li id="play" data-en="Choose demo, Cross-lingual and English in Studio. Try the Nigeria and Ghana scripts. Compare 24 kHz original audio and 8 kHz call audio. Press Ctrl+C to stop." data-zh="在 Studio 中选择 demo、Cross-lingual 和 English，分别试听尼日利亚和加纳示例，对照 24 kHz 原音及 8 kHz 电话效果。用 Ctrl+C 停止服务。"></li>
+</ol><div class="checks" data-en="Before launch, check names, repeated digits, naira and cedis with local listeners. Keep voice data private. Test call quality on an actual line." data-zh="上线前请当地听者核对人名、连续数字、奈拉和塞地金额，妥善保管声线资料，并通过真实电话线路验证通话效果。"></div>
+</section></div></div>
+</main>
+<footer><span data-en="Offline guide · No installation or data collection in the browser" data-zh="离线指南 · 浏览器内不执行安装或采集数据"></span><a href="START-HERE.md" data-en="Quick start" data-zh="快速启动"></a><a href="OPERATIONS.md" data-en="SDK, batch and tuning" data-zh="SDK、批量合成与寻优"></a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let zh=false;
+const t=(en,cn)=>zh?cn:en;
+const hosts={
+ native:["Use Linux ARM64 with CANN 8.5.1 and an idle 910B3. The full kit supplies Python 3.11 and installs the wheels privately without pip.",
+         "使用 Linux ARM64、已激活的 CANN 8.5.1 和一张空闲 910B3。完整版提供 Python 3.11，依赖在私有目录内安装，无需 pip。"],
+ installed:["Use a configured Python 3.11 inference environment on an idle Ascend device. Activate CANN and check PyTorch, torchaudio and torch-npu 2.9.",
+            "在空闲昇腾设备上激活已有的 Python 3.11 推理环境和 CANN，确认 PyTorch、torchaudio 和 torch-npu 2.9 已就绪。"],
+ docker:["Use an ARM64 Docker host with an idle 910B3 and a CANN 8.5.1 compatible driver. The full kit provides Python 3.11. For offline use, place the matching image tar intact in image/ and select a local model.",
+         "使用 ARM64 Docker 宿主机、空闲 910B3 和兼容 CANN 8.5.1 的驱动。完整版提供 Python 3.11。离线时将配套镜像 tar 原样放在 image/ 中，并选择本地模型。"],
+ "arm-cpu":["On Linux ARM64, check integration with the same wheels before connecting an NPU. Choose Standard. CPU synthesis takes longer.",
+            "Linux ARM64 可先用随包依赖测试接入流程，无需昇腾卡。使用标准预设，CPU 生成耗时较长。"],
+ cpu:["Activate a working Python 3.11 CPU environment. See OPERATIONS.md for installation. CPU mode is for integration checks.",
+      "先激活 Python 3.11 CPU 推理环境。安装方式见 OPERATIONS.md。此模式用于接入验证。"]
+};
+const online=document.body.dataset.edition==='online';
+if(online){
+ $('local-cache').hidden=$('local-cache').disabled=false;
+ const options=$('backend').options;
+ for (const option of Array.from(options)){
+  if(option.value==='docker'){option.remove();continue}
+  if(option.value==='native'||option.value==='arm-cpu'){
+   const npu=option.value==='native';
+   option.dataset.en=npu?'Ascend · Native install':'ARM64 CPU · Download pinned wheels';
+   option.dataset.zh=npu?'昇腾 · 原生安装':'ARM64 CPU · 下载固定依赖';
+   hosts[option.value]=[
+    (npu?'Activate CANN 8.5.1 on an idle 910B3. ':'Select Standard for CPU inference. ')+
+    'Use Linux ARM64. Setup verifies each wheel and keeps it in your private directory. Select ModelScope for Chinese mirrors.',
+    (npu?'请在空闲 910B3 上激活 CANN 8.5.1。':'CPU 推理使用标准预设。')+
+    '使用 Linux ARM64。启动程序逐个校验依赖文件并缓存到私有目录，选择魔搭也会切换到国内依赖源。'];
+  }
+ }
+}
+function path(id,value=$(id).value) {
+ if(!/^(\/|~\/).+/.test(value)||/[\x00-\x1f\x7f]/.test(value))
+   throw Error(t("Use absolute paths beginning with / or ~/.","请使用以 / 或 ~/ 开头的路径。"));
+ if(['model','jobs','results'].includes(id) && $('backend').value==='docker' && /[,"]/.test(value))
+   throw Error(t("Docker mount paths cannot contain commas or double quotes.","Docker 挂载路径不能含逗号或双引号。"));
+ const home=value.startsWith('~/');
+ if(home && /^[a-zA-Z0-9_./ -]+$/.test(value.slice(2))) return '"$HOME/'+value.slice(2)+'"';
+ return (home?'"$HOME"/':'')+"'"+value.slice(home?2:0).replaceAll("'","'\\''")+"'";
+}
+function compose(){
+ const rate=$('rate').valueAsNumber, style=$('style').checked;
+ const mode=style?'instruct2':$('transcribed').checked?'zero_shot':'cross_lingual';
+ const command=$('instruction').value.trim();
+ const lines=$('sentences').value.split(/\r\n|[\r\n]/).map(line=>line.trim()).filter(Boolean);
+ $('count').dataset.total=lines.length;
+ $('count').textContent=lines.length+t(" clips"," 条语音");
+ $('store').textContent=t("Save the list locally, then put it at the Linux path below. Blank lines are skipped. Mode ",
+    "请保存清单，放到下方填写的 Linux 文件路径。空行会跳过。合成模式为 ")+mode+".";
+ if(!lines.length) throw Error(t('Enter a sentence for the first WAV.','请填写第一条要合成的文本。'));
+ if(!$('rate').checkValidity()) throw Error(t('Use a rate from 0.5 to 2 in steps of 0.05.','语速为 0.5 至 2，步长 0.05。'));
+ if(style&&(!command||[...command].length>1024)) throw Error(t("Use an instruction of 1–1024 characters.","请填写 1 至 1024 个字符的指令。"));
+ return lines.map((text,i)=>{
+    if([...text].length>4096) throw Error(t("Limit each sentence to 4,096 characters.","每条文本最多 4096 个字符。"));
+    const row={voice:"demo",text,mode,text_language:$('language').value,speed:rate,seed:1111+i,stream:false};
+    if(style) row.instruct_text=command;
+    return JSON.stringify(row)+"\n";
+ }).join('');
+}
+$('save-order').onclick=()=>{
+ const url=URL.createObjectURL(new Blob([compose()],{type:'application/x-ndjson;charset=utf-8'}));
+ const link=document.createElement('a');
+ link.href=url;link.download='orders.jsonl';document.body.appendChild(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+};
+function draw(){
+ const backend=$('backend').value, cpu=backend==='cpu'||backend==='arm-cpu', local=$('source').value==='local';
+ const cached=$('source').value==='assets';
+ $('assets-row').hidden=!cached;
+ $('requirements').textContent=cached?t('Use the native Ascend backend with CANN 8.5.1 on Linux ARM64. Check the transferred files, then start without downloads.',
+   '使用原生昇腾后端、Linux ARM64 和 CANN 8.5.1。命令先校验转移的文件，再从本地安装和启动。'):t(...hosts[backend]);
+ $('card-label').textContent=cpu?t('Unused','无需选择卡号'):backend==='docker'?t('Physical card','物理卡号'):t('Logical card','逻辑卡号');
+ $('card').disabled=$('preset').disabled=cpu;
+ if(cpu) $('preset').value='standard';
+ $('model-row').hidden=!local;
+ const derived=$('derived').checked, gguf=/\.gguf$/i.test($('weights').value);
+ $('weights-row').hidden=!derived;
+ $('base-pin-row').hidden=!local;
+ $('bias-row').hidden=!gguf;
+ $('text-row').hidden=!$('transcribed').checked;
+ $('status').textContent=''; $('status').className='';
+ const batch=$('task').value==='batch';
+ $('order-row').hidden=!batch;
+ $('tune-order').hidden=$('tune-order').disabled=!batch;
+ if(!batch && $('workload').value==='order') $('workload').value='west-africa';
+ const writing=batch && $('order-source').value==='write';
+ const example=$('order-source').value==='sample'?'batch':$('order-source').value==='markets'?'markets':'';
+ $('jobs-row').hidden=!!example;
+ $('write-row').hidden=!writing;
+ $('jobs-label').textContent=writing?t('Where you will place orders.jsonl','服务器上的 orders.jsonl 路径'):
+   t('One path per line · share one model load · voice demo, stream false','每行一个路径，共用一次加载。音色 demo，stream 为 false');
+ $('instruction-row').hidden=!$('style').checked;
+ $('save-order').disabled=true;
+ $('upload-row').hidden=$('port-row').hidden=$('diagnose').hidden=batch;
+ $('port').disabled=batch;
+ $('batch-check').hidden=!batch;
+ const phoneMenu=batch && $('phone-menu').checked;
+ $('phone-check').hidden=!phoneMenu;
+ const onlineOnly=value=>value==='playback' || value.startsWith('duplex');
+ for(const option of $('preset').options) if(onlineOnly(option.value)) option.disabled=batch;
+ if(batch && onlineOnly($('preset').value)) $('preset').value='standard';
+ const upload=!batch && $('choose-later').checked;
+ $('measure').disabled=upload;
+ if(upload && $('preset').value==='tune') $('preset').value='standard';
+ const tune=$('preset').value==='tune', custom=$('workload').value==='file';
+ $('tune-row').hidden=$('workers').disabled=!tune;
+ $('custom-workload').hidden=!custom;
+ $('voice-inputs').hidden=upload;
+ $('requests-label').textContent=t('Requests for voice demo with integer seed, stream ',
+   '音色名 demo，每条指定整数 seed，stream 为 ')+String(!batch);
+ for(const id of ['sample-row','forms-row','once-row','listen']) $(id).hidden=upload||batch;
+ $('upload-hint').hidden=$('upload-play').hidden=!upload;
+ const once=!batch && !upload && $('once').checked, offline=$('source').value==='bundle', sample=$('sample').value;
+ $('forms').disabled=once;
+ const forms=upload || (!batch && !once && $('forms').checked);
+ $('prompts-row').hidden=cpu||!forms||tune;
+ const expected={welcome:"Welcome. Your voice service is ready.",ng:"Adé, your refund is ₦20.05.",gh:"Ama, your refund is GH₵35.50."};
+ $('listen').textContent=t("Wait for First reply. Play the 24 kHz WAV and listen for ","等待出现 First reply，播放 24 kHz WAV，核听 ")+ "“"+expected[sample]+"”";
+ $('running').hidden=batch||once;
+ $('play').hidden=batch||once||upload;
+ $('exit').hidden=!once;
+ $('exit').textContent=tune?t("After this WAV the process stops. For a quick restart keep the same model, backend and card. Replace the reference, transcript and tuning options with the printed --optimization and --optimization-sha256. Remove --once.",
+   "保存 WAV 后会停止。再次启动请保留模型、后端和卡号，用输出的 --optimization 和 --optimization-sha256 替换录音、原文及寻优选项，并去掉 --once。"):t($('exit').dataset.en,$('exit').dataset.zh);
+ const action=$('copy'), cmd=$('command'), port=$('port').valueAsNumber;
+ try {
+  if(writing){compose();$('save-order').disabled=false;}
+  if(!$('card').checkValidity()||!$('port').checkValidity())
+    throw Error(t("Check your port and card number.","请检查端口和卡号。"));
+  if(cached && (!online || backend!=='native'))
+    throw Error(t("Choose Ascend · Native install for this offline folder.","使用该离线目录时，请选择昇腾 · 原生安装。"));
+  const parts=[cached?'bash start.sh --local-assets '+path('assets'):'bash start.sh --backend '+backend];
+  if(!cpu) parts[0]+=' --card '+$('card').valueAsNumber;
+  if(!batch && port!==8787) parts[0]+=' --port '+port;
+  if(!cached) parts.push(offline?'--model "$MODEL"':local?'--model '+path('model'):'--download');
+  if($('source').value==='modelscope') parts.push('--source modelscope');
+  if(derived){
+    parts.push('--import-weights '+path('weights'));
+    const pin=$('base-pin').value.trim();
+    if(local && pin){
+      if(!/^cv2-[0-9a-f]{64}$/.test(pin)) throw Error(t("Enter a base ID from the training record.","请填写训练记录中的完整底模标识。"));
+      parts.push('--base-id '+pin);
+    }
+    if(gguf && $('bias').checked) parts.push('--gguf-base-bias');
+  }
+  if(!upload){
+    if(!batch && sample!=='welcome') parts.push('--first-request examples/'+sample+'.json');
+    parts.push('--reference '+path('wav'));
+    if($('transcribed').checked) parts.push('--transcript-file '+path('text'));
+  }
+  if(tune){
+    const workers=$('workers').valueAsNumber;
+    const sampleOrder=$('workload').value==='order';
+    if(!$('workers').checkValidity() || (!custom && !sampleOrder && workers>8))
+      throw Error((custom||sampleOrder)?t('Choose 1–32 callers, at most one per request.','并发数应为 1 至 32，且不超过请求数。'):t('Choose 1–8 callers for these eight requests.','内置八条请求，请选择 1 至 8 路并发。'));
+    const available=writing?Number($('count').dataset.total):example?8:workers;
+    const actual=sampleOrder?Math.min(workers,available):workers;
+    if(actual<workers && writing) $('count').textContent+=t(" · callers "," · 实测并发 ")+actual;
+    parts.push('--tune-for '+(custom?path('requests'):$('workload').value),'--tune-workers '+actual);
+    if($('fit-int8').checked) parts.push('--tune-int8');
+  }else if($('preset').value!=='standard') parts.push('--preset '+$('preset').value);
+  if(batch){
+    if(example) parts.push('--batch examples/'+example+'.jsonl');
+    else{
+     const paths=$('jobs').value.split(/\r?\n/).filter(p=>p.trim());
+     if(!paths.length||(writing&&paths.length!==1))
+       throw Error(t('Enter the path to your order file.','请填写订单文件路径。粘贴文本时只用一个路径。'));
+     paths.forEach(p=>parts.push('--batch '+path('jobs',p)));
+    }
+    parts.push('--output-dir '+path('results'));
+    if(!$('hourly').checkValidity()) throw Error(t("Enter a nonnegative price or leave it blank.","单价须为非负数，也可以留空。"));
+    if($('hourly').value!=='') parts.push('--price-per-hour '+$('hourly').valueAsNumber);
+  }
+  if(forms) parts.push('--cosyvoice-api');
+  if(forms && !cpu && !tune && $('device-prompts').checked) parts.push('--npu-prompts');
+  if(once) parts.push('--once');
+  const verify=cached?'bash start.sh --verify-assets '+path('assets')+' &&\n':
+    offline?'MODEL="$(cd ../CosyVoice2-0.5B/model && pwd -P)" &&\nbash start.sh --verify-model --model-dir "$MODEL" &&\n':'';
+  cmd.textContent="sha256sum --quiet -c SHA256SUMS &&\n"+verify+parts.join(' \\\n  ');
+  if(phoneMenu){
+   const output=path('results');
+   cmd.textContent+=' &&\nbash start.sh --evaluate levels '+output+'/audio --output '+output+'/phone-menu';
+  }
+  const url='http://127.0.0.1:'+port+'/studio';
+  $('studio').href=url; $('studio').textContent=url;
+  action.disabled=false;
+ } catch(err) {
+  cmd.textContent=''; action.disabled=true;
+  $('status').className='error'; $('status').textContent=err.message;
+  $('studio').removeAttribute('href'); $('studio').textContent='Studio';
+ }
+}
+function translate(){
+ document.documentElement.lang=zh?'zh-Hans':'en';
+ $('switch').textContent=t('中文','English');
+ $('switch').lang=t('zh-Hans','en');
+ document.querySelectorAll('[data-en]').forEach(el=>el.textContent=t(el.dataset.en,el.dataset.zh));
+ draw();
+}
+$('switch').onclick=()=>{zh=!zh;translate()};
+document.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListener('input',draw));
+$('copy').onclick=async()=>{
+ const cmd=$('command');
+ try {await navigator.clipboard.writeText(cmd.textContent)}
+ catch {
+   const range=document.createRange(), s=getSelection();
+   range.selectNodeContents(cmd);s.removeAllRanges();s.addRange(range);
+   if(!document.execCommand('copy')){
+     $('status').textContent=t('Command selected. Press Ctrl+C to copy.','已选中命令，请按 Ctrl+C 复制。');return;
+   }
+ }
+ $('status').textContent=t('Copied. Paste into Bash beside start.sh.','已复制。请在 start.sh 所在目录粘贴到 Bash。');
+};
+translate();
+</script>
+</body>
+</html>

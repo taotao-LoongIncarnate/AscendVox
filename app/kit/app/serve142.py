@@ -158,7 +158,7 @@ class HTTP(ThreadingHTTPServer):
     def __init__(self, owner, port):
         self.owner = owner
         self.slots = threading.BoundedSemaphore(owner.cfg["max_connections"])
-        self.clients = set()
+        self.clients = {}
         self.clients_lock = threading.Lock()
         self.closing = False
         super().__init__(("127.0.0.1", port), Handler)
@@ -174,17 +174,46 @@ class HTTP(ThreadingHTTPServer):
             with self.owner.lock:
                 self.owner.events["connection_limit"] += 1
             return
-        with self.clients_lock:
-            self.clients.add(sock)
-        super().process_request(sock, peer)
+        # ThreadingMixIn registers threads before start(). A launch failure
+        # then leaves an unjoinable thread in its close list. Keep a single
+        # socket/handler registry and publish only successfully started pairs.
+        try:
+            with self.clients_lock:
+                worker = None
+                try:
+                    worker = threading.Thread(target=self.process_request_thread,
+                                              args=(sock, peer), daemon=False)
+                    self.clients[sock] = worker
+                    worker.start()
+                except BaseException:
+                    if worker is None or worker.ident is None:
+                        self.clients.pop(sock, None)
+                        self.slots.release()
+                    raise
+        except BaseException:
+            with self.owner.lock:
+                self.owner.events["worker_start_failed"] += 1
+            raise
 
     def process_request_thread(self, sock, peer):
+        # A start interrupted before assigning an ident can still enter here
+        # later. The caller already closed its socket and returned the slot.
+        with self.clients_lock:
+            if self.clients.get(sock) is not threading.current_thread():
+                return
         try:
             super().process_request_thread(sock, peer)
         finally:
             with self.clients_lock:
-                self.clients.discard(sock)
-            self.slots.release()
+                self.slots.release()
+                del self.clients[sock]
+
+    def server_close(self):
+        super().server_close()
+        with self.clients_lock:
+            handlers = tuple(self.clients.values())
+        for worker in handlers:
+            worker.join()
 
     def drain(self):
         self.closing = True
@@ -255,21 +284,7 @@ class Handler(BaseHTTPRequestHandler):
             size = sizes[0]
             if why == "incomplete_body" or not re.fullmatch(r"[0-9]{1,9}", size):
                 return
-            left = min(int(size), 4 * o.cfg["max_samples"])
-            limit = now() + 500_000_000
-            try:
-                while left > 0:
-                    remaining = (limit - now()) / 1e9
-                    if remaining <= 0:
-                        break
-                    self.connection.settimeout(remaining)
-                    part = self.rfile.read1(min(left, 65536))
-                    if not part:
-                        break
-                    left -= len(part)
-            except OSError:
-                pass
-            return
+            self.discard_body(min(int(size), 4 * o.cfg["max_samples"]))
         early=self.path=='/v1/transcribe/first' and getattr(o,'first642',False)
         if early and self.request_version!='HTTP/1.1':
             return reject(400,'requires_http_1_1')
@@ -279,6 +294,17 @@ class Handler(BaseHTTPRequestHandler):
                ("Content-Length","Content-Type","X-Request-Id","X-Language")) or any(
                h in self.headers for h in ("Transfer-Encoding","Content-Encoding","Expect")):
             return reject(400,"bad_framing")
+        marker = self.headers.get_all("X-First-Preview")
+        if marker is not None and (marker != ["1"] or early or not getattr(o, "preview_boost_ms", 0)):
+            return reject(400, "invalid_first_preview")
+        expected = self.headers.get_all("X-Model-Id")
+        if expected is not None:
+            if len(expected) != 1 or not ID.fullmatch(expected[0]):
+                return reject(400, "bad_model_id")
+            model = o.cfg.get("options", {}).get("model")
+            if expected[0] != model:
+                return reject(409, "model_identity_mismatch")
+            out["model_id"] = model
         if not out["request_id"] or lang not in o.cfg["languages"]:
             return reject(400, "bad_identity_or_language")
         if self.headers["Content-Type"].lower() != "application/octet-stream":
@@ -288,14 +314,39 @@ class Handler(BaseHTTPRequestHandler):
             return reject(400,"bad_pcm_size")
         if int(size)>o.cfg["max_samples"]*2:
             return reject(413, "audio_too_long")
-        pcm = self.rfile.read(int(size))
-        if len(pcm)!=int(size):
+        return self.post_body(int(size),lang,req,marker,early,entered,out,reject)
+
+    def discard_body(self, left):
+        limit = now() + 500_000_000
+        try:
+            while left > 0:
+                remaining = (limit - now()) / 1e9
+                if remaining <= 0:
+                    break
+                self.connection.settimeout(remaining)
+                part = self.rfile.read1(min(left, 65536))
+                if not part:
+                    break
+                left -= len(part)
+        except OSError:
+            pass
+
+    def post_body(self, size, lang, req, marker, early, entered, out, reject):
+        o = self.server.owner
+        pcm = self.rfile.read(size)
+        if len(pcm)!=size:
             return reject(400,"incomplete_body")
         out["pcm_sha256"] = hashlib.sha256(pcm).hexdigest()
-        code, result = o.submit(pcm, lang, req, True) if early else o.submit(pcm, lang, req)
+        if marker:
+            code, result = o.submit(pcm, lang, req, first_preview=True)
+        else:
+            code, result = o.submit(pcm, lang, req, True) if early else o.submit(pcm, lang, req)
         if code:
             return self.respond(code, dict(out,error=result,timing_ms=timing(entered)))
         if early:return result.write(self,out,entered,sys.modules[__name__])
+        return self.post_result(result,out,entered)
+
+    def post_result(self, result, out, entered):
         code, reason, value, sub, start, end = result.result()
         out.update(value, ok=code==200, error=reason, timing_ms=timing(entered,sub,start,end))
         self.respond(code, out)

@@ -1,0 +1,12 @@
+{
+  "name": "transducer",
+  "role": "library",
+  "version": "0.1.0.dev3",
+  "libraries": [],
+  "inventory": "deployment/nvidia_speech/transducer.sha256",
+  "inventory_sha256": "36d445d0c5c113474b7a8c2c8fabc558e50b1d92e58056144f31246daae8f4b8",
+  "data": [],
+  "layout_sha256": "321791b29cd4ffe4e6a3121b8d7f600887d16e6ff793f359d27d9622946476a3",
+  "requirements": [],
+  "licenses": []
+}

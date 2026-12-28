@@ -249,8 +249,12 @@ class Front18:
         self.pending=None
         self.meta['taken']+=1
         if not full:return self.run_body(z,items)
-        assert q==(self.ctrl.request and self.ctrl.choice[len(items)])
-        assert g==(self.ctrl.ask18 and self.ctrl.request and self.key(len(items)) in self.ctrl.alt18)
+        m=len(items)
+        if self.ctrl.registered and getattr(items[0],'tag802',None):
+            m=items[0].tag802[1]
+            assert all(j.tag802[1]==m for j in items)
+        assert q==(self.ctrl.request and self.ctrl.choice[m])
+        assert g==(self.ctrl.ask18 and self.ctrl.request and self.key(m) in self.ctrl.alt18)
         self.ctrl.active=q
         self.ctrl.ran18=g
         return z
@@ -279,6 +283,26 @@ class Queue18:
         self.front.lead801=Lead801(self.front)
         engine.pipe18=self
 
+    def close(self, *, failed):
+        """Release only after the owner has fenced the auxiliary stream."""
+        front=self.front
+        engine,lead=front.e,front.lead801
+        if engine.pipe18 is not self:
+            raise RuntimeError('unexpected prefetch owner at shutdown')
+        # The last decoder step can fail while the next H2D or prefill is
+        # still reading this storage. Never scrub or return its roots early.
+        engine.sync()
+        pending=any(x is not None for x in (self.pending,front.pending,lead.ticket))
+        self.pending=front.pending=lead.ticket=None
+        lead.roots.clear()
+        del engine.pipe18
+        with front.t.inference_mode():
+            front.scrub()
+            lead.host.zero_()
+            lead.ids.zero_()
+        if pending and not failed:
+            raise RuntimeError('unconsumed prefetch reservation at shutdown')
+
     def select783(self):
         self.arm783=self.startup783
         req793,self.arm783=self.arm783.split("_")
@@ -294,7 +318,8 @@ class Queue18:
             assert len(ctrl.banks793)==11
             for key,banks in ctrl.banks793.items():
                 actual="P" if (req793=="W" or req793=="P" and key[1]>=10) else "A"
-                ctrl.alt18[key]=banks[actual]
+                from enc_opt import selected_bank
+                selected_bank(ctrl,key)[key]=banks[actual]
                 ctrl.sub795[key]=actual
             ctrl.switch793=req793
         self.max_live,self.full,self.allow_one={

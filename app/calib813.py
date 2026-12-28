@@ -151,8 +151,19 @@ def _context(owner, binding):
         _check(str(bound["dtype"]).removeprefix("torch.") == str(owner.dtype).removeprefix("torch."),
                "binding precision differs")
     if device.type == "npu":
-        _check(shape == [128, 1500, 1280, 5120, 32, 32, 20, 20] and owner.dtype == t.float16,
-               "NPU requires full Large-v3 FP16")
+        from models.whisper.operators import fc1_trial
+        from models.whisper.shape import Shape
+        geom = Shape.parse(cfg.to_dict())
+        trial = fc1_trial(geom, "910B3")
+        _check(trial["eligible"] and owner.dtype == t.float16,
+               "NPU FC1 calibration requires a supported full-window FP16 Whisper model")
+        _check(getattr(owner, "host", {}).get("card") == "910B3" and
+               t.npu.is_available() and t.npu.device_count() == 1 and device.index == 0,
+               "NPU calibration requires a verified single 910B3")
+        tn = sys.modules.get("torch_npu")
+        _check(all(callable(getattr(tn, name, None)) for name in
+                   ("npu_trans_quant_param", "npu_quantize", "npu_quant_matmul")),
+               "NPU quantization operators unavailable")
         _check(bound.get("runtime") and (bound.get("graph_key") or bound.get("cache_key")),
                "NPU needs trusted runtime and graph binding")
     snapshot = getattr(owner, "snapshot", {}) or {}
@@ -297,12 +308,17 @@ def _bank(ctx, i, m):
     if tn is not None:
         mat = q.to(dev).t()
         encoded = tn.npu_trans_quant_param(step.to(dev).contiguous())
-        _check(encoded.dtype == t.int64 and encoded.numel() == ctx.f, "bad dequantization scale")
+        _check(encoded.device == dev and encoded.dtype == t.int64 and tuple(encoded.shape) == (ctx.f,),
+               "bad dequantization scale")
         digest.update(_cpu_bytes(encoded))
 
         def run(x):
             a8 = tn.npu_quantize(x.view(-1, ctx.d), gain, None, t.qint8, -1, False)
+            _check(a8.device == dev and a8.dtype == t.int8 and tuple(a8.shape) == (ctx.positions, ctx.d),
+                   "bad quantized FC1 input")
             z = tn.npu_quant_matmul(a8, mat, encoded, bias=ib, output_dtype=t.float16)
+            _check(z.device == dev and z.dtype == t.float16 and tuple(z.shape) == (ctx.positions, ctx.f),
+                   "bad quantized FC1 output")
             return z.view(1, ctx.positions, ctx.f)
     else:
         # Real CPU integer GEMM for local controls. Never use CPU times to select NPU ops.

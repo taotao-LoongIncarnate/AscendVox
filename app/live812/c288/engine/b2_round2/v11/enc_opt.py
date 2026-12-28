@@ -81,7 +81,7 @@ For aligned shapes 288 integral positions require no padding.
 """
 import math
 class Mass:
-    def __init__(self,t,tn,like,mode):
+    def __init__(self,t,tn,like,mode,mass=None):
         self.mode=mode
         self.tn=tn
         algo,form,size=mode.split('_')
@@ -91,6 +91,13 @@ class Mass:
         assert s in (288,)
         shape={'full':(1,20,s,s),'row':(1,20,1,s),'batch':(b,20,1,s),'one':(1,1,s,s)}[form]
         self.bias=like.new_zeros(shape)
+        if mass is not None:
+            import math
+            require(mode=='fa_batch_288' and len(mass)==288,'invalid attention calibration')
+            self.bias.copy_(self.bias.new_tensor([8*math.log(w) for w in mass])
+                            .view(1,1,1,288).expand_as(self.bias))
+            self.mask=None
+            return
         self.bias.copy_(self.bias.new_tensor([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 14.515625, 13.0546875, 18.515625, 17.5625, 19.4375, 21.4375, 23.359375, 19.171875, 25.25, 25.265625, 27.46875, 21.1875, 26.75, 18.234375, 27.609375, 26.890625, 26.40625, 28.390625, 23.203125, 26.5625, 27.921875, 27.390625, 25.09375, 27.359375, 23.09375, 29.140625, 28.53125, 28.796875, 27.15625, 27.59375, 28.640625, 27.484375, 27.6875, 27.0, 29.125, 28.796875, 27.875, 28.203125, 26.390625, 26.875, 25.140625, 21.4375, 24.375, 23.25, 23.09375, 22.3125, 22.640625, 26.84375, 17.28125, 7.94140625, 5.1328125, 14.625, 19.078125, 11.0625, 15.0234375, 14.6015625, 7.9296875, 7.71875, 7.03515625, 14.8515625, 6.44140625, 8.359375, 8.1796875, 8.9453125, 11.2890625, 6.33984375, 10.2890625, 14.0, 13.5625, 11.734375, 13.4375, 8.8359375, 8.1640625, 6.34765625, 5.75390625, 6.91796875, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]).view(1,1,1,288).expand_as(self.bias))
         self.mask=None
         if s>288:
@@ -184,6 +191,12 @@ class Encoder:
         self.graphs.clear()
         import torch_npu as tn
         idx=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 209, 214, 221, 231, 242, 256, 277, 281, 320, 347, 357, 393, 406, 423, 426, 461, 484, 525, 548, 580, 602, 636, 663, 676, 713, 735, 763, 817, 853, 897, 921, 936, 977, 1000, 1037, 1087, 1105, 1145, 1168, 1210, 1228, 1251, 1275, 1292, 1308, 1326, 1350, 1361, 1387, 1393, 1395, 1398, 1402, 1409, 1418, 1423, 1428, 1431, 1434, 1437, 1442, 1445, 1446, 1449, 1453, 1455, 1459, 1463, 1468, 1474, 1479, 1483, 1486, 1488, 1490, 1492, 1494, 1495, 1496, 1497, 1498, 1499]
+        registration=getattr(self.engine,'registration',None)
+        mass=None
+        if registration is not None:
+            values=registration.values(self.engine,'short144')
+            idx=values['positions'].tolist()
+            mass=values['mass'].tolist()
         assert len(idx)==288 and idx[:206]==list(range(206)) and idx[-6:]==list(range(1494,1500))
         with self.t.inference_mode():
             w=self.enc.embed_positions.weight
@@ -209,12 +222,14 @@ class Encoder:
                 self.g18_banks[id(sa)]=(wg18,biases)
             self.g18=False
             # Keep each graph's exact B,H,1,S bias and strict padding mask alive.
-            self.mass8={b:Mass(self.t,tn,w.new_empty((b,1)),'fa_batch_288') for b in widths}
+            self.mass8={b:Mass(self.t,tn,w.new_empty((b,1)),'fa_batch_288',mass) for b in widths}
         self.engine.sync()
         self.live8=True
         self.meta['live8']=dict(method='fa_batch_288',encoder_frames=288,
             decoder_frames=288,positions=[206,76,6],stride=None,method22='cfd22x288',positions22=idx,weights22=[1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 6.138265855522343, 5.11098996584328, 10.113412877834959, 8.988935333911158, 11.354385271428216, 14.574833967515094, 18.535377763996006, 10.980687912789907, 23.46854975324984, 23.524153195379068, 30.986663100874882, 14.136812166092914, 28.334705114788008, 9.77875219859231, 31.525655205158376, 28.8434514495599, 27.15152011103416, 34.75282203417551, 18.182240023270175, 27.64985576455941, 32.79564553258061, 30.69098700001097, 23.03819367476227, 30.57077213752693, 17.943282574000182, 38.18172627446425, 35.41321220339893, 36.57444236359801, 29.825794876980382, 31.4466692960723, 35.85802897529458, 31.040910212212214, 31.82334961308422, 29.24605412037672, 38.12758544823707, 36.603356920353015, 32.5896452698497, 33.999239502639675, 27.07872510686332, 28.772771193496958, 23.15754552942733, 14.570360957938282, 21.062171120532373, 18.277767424817746, 17.940877499517004, 16.252215849269767, 16.959184707065358, 28.63570619807443, 8.673498868801824, 2.697921524811203, 1.8993767417416145, 6.223074781933743, 10.848494931903009, 3.986149431413529, 6.543044233269951, 6.201857867936654, 2.6950460824283136, 2.623805889636466, 2.409670863178517, 6.4035371598174, 2.2368962522000215, 2.84253484739476, 2.779765353022025, 3.059542939559135, 4.1018247124009335, 2.2093825552034443, 3.6174983721952523, 5.757007539833925, 5.448975119199338, 4.33566074272938, 5.365349611987667, 3.0181136380096913, 2.7755222481531248, 2.2107644310903707, 2.052595040954182, 2.374797571174361, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],mask_last=0,
             compact_layer=0,retry=False,graph=True,widths=widths)
+        if mass is not None:
+            self.meta['live8'].update(method22='registered-weighted-288',weights22=mass)
         return self.meta['live8']
 
     def compact_front8(self,x):
@@ -472,6 +487,11 @@ def linear(t,tn,x,bank):
     return tn.npu_quant_matmul(q,bank.w,bank.encoded,bias=bank.b,output_dtype=t.float16)
 
 """Whisper short input FC1-only W8A8 graph capture and calibrated graph selection."""
+def registered_recipe():
+    # Symmetric per-channel activation/weight smoothing. Do not inherit the
+    # public checkpoint's layer-specific clipping table. Keep 8% headroom.
+    return {i:(.5, 1.08) for i in range(1, 31)}
+
 class Policy11:
     def __init__(self,enc,items):
         import torch_npu as tn
@@ -486,10 +506,15 @@ class Policy11:
         self.meta=dict(layers=sorted(RECIPE11),policy=POLICY11,activation='static per channel',
             ops=['fc1'],bypass=['qkv','fc2','decoder'],widths={},warm_ids=[x.id for x in items],
             prefixes_s=[1,2,3,4],selection='pinned 16-width FC1/G18 table')
+        self.registered=hasattr(enc.engine,'registration')
+        self.recipe=registered_recipe() if self.registered else RECIPE11
+        if self.registered:
+            self.meta.update(selection='measured per width on this registration',
+                             layers=sorted(self.recipe),policy='per-channel-symmetric-1.08')
         assert len(items)==20 and all(len(i.pcm)>128000 for i in items)
         with t.inference_mode():
             e=enc.engine
-            # Five languages, four different recordings per language. Prefixes only.
+            # Twenty recordings from the approved startup manifest. Prefixes only.
             for n in [1,2,3,4]:
                 for j in [0,10]:
                     audio=[np.frombuffer(i.pcm[:32000*n],dtype='<i2').astype('float32')/32768 for i in items[j:j+10]]
@@ -500,8 +525,8 @@ class Policy11:
                     self.body11(enc,z)
                     e.sync()
             signature=hashlib.sha256()
-            assert set(self.peaks)==set(RECIPE11)
-            for i,(alpha,h) in RECIPE11.items():
+            assert set(self.peaks)==set(self.recipe)
+            for i,(alpha,h) in self.recipe.items():
                 v=self.peaks[i].reshape(1,-1)
                 signature.update(v.cpu().numpy().tobytes())
                 fc=enc.enc.layers[i].fc1
@@ -518,7 +543,7 @@ class Policy11:
         return enc.body(x)
 
     def up(self,i,proj,x):
-        if i not in RECIPE11:return proj(x)
+        if i not in self.recipe:return proj(x)
         w=x.reshape(-1,x.shape[-1])
         if self.calibrating:
             m=w.abs().amax(dim=0)
@@ -560,6 +585,7 @@ class Policy11:
         ok=quant<fp*.99 and wins>=3 and rel<.15
         auto783=ok
         ok,pin18={1: (False, False), 2: (True, False), 3: (False, True), 4: (False, True), 5: (True, False), 6: (True, True), 7: (True, True), 8: (True, True), 9: (True, True), 10: (True, True), 11: (True, True), 12: (True, True), 13: (True, True), 14: (True, True), 15: (True, True), 16: (True, True)}[w]
+        if self.registered:ok=auto783
         if ok and not rel<.15:raise RuntimeError("FC1 numeric drift")
         if ok:self.alt[key]=graph1
         self.choice[w]=ok
@@ -599,7 +625,7 @@ class Policy11:
         wins18=sum(a1<b1 for a1,b1 in zip(times18[1],times18[0]))
         use18=bool(cand18<ref18*.995 and wins18>=3 and rel18<=.01)
         auto18=use18
-        use18=pin18
+        use18=auto18 if self.registered else pin18
         if use18 and not rel18<=.01:raise RuntimeError("GMM numeric drift")
         if use18:self.alt18[key]=trial
         s['group18']=dict(original_ms=ref18,trial_ms=cand18,wins=wins18,chosen=use18,auto783=auto18,
@@ -613,12 +639,12 @@ class Policy11:
         if x.size(0) not in self.choice:self.probe(key,x)
         self.active=self.request and self.choice[x.size(0)]
         self.ran18=self.ask18 and self.request and key in self.alt18
+        if key in getattr(self,'banks793',{}) and self.request and self.ask18:
+            sub=self.sub795[key]
+            assert selected_bank(self,key)[key] is self.banks793[key][sub]
+            self.meta['widths'][str(x.size(0))]['count793'][sub]+=1
         if self.ran18:
             g,stream,buf,out=self.alt18[key]
-            if key in getattr(self,'banks793',{}):
-                sub=self.sub795[key]
-                assert self.alt18[key] is self.banks793[key][sub]
-                self.meta['widths'][str(x.size(0))]['count793'][sub]+=1
             self.meta['widths'][str(x.size(0))]['group18']['replays']+=1
         else:
             if not self.active:return enc.orig11(x)
@@ -696,6 +722,9 @@ def recapture(enc,key,z,operator,*,packed804=False):
     parent=enc.graphs.pop(key)
     enc.mass8[b]=operator
     try:
+        if packed804 and policy.registered:
+            require(3<=b<=5 and b in policy.choice,'missing measured packed route')
+            packed804=False
         if packed804:require(3<=b<=5 and policy.choice[6] and ('pair',6,288,1280) in policy.alt18,'mixed packing provenance')
         policy.use=packed804 or policy.choice[b]
         enc.g18=packed804 or key in policy.alt18
@@ -707,19 +736,28 @@ def recapture(enc,key,z,operator,*,packed804=False):
         policy.use,enc.g18=previous
 
 
+def selected_bank(policy,key):
+    if key in policy.alt18:return policy.alt18
+    if policy.choice[key[1]]:return policy.alt
+    return policy.enc.graphs
+
+
 def install778p(policy,key,x):
-    # Only the live W8 FC1 + G18 branch. Off, FP16, G18 disabled and other shapes stay native.
+    # A registered model keeps its measured FC1/G18 choices under W and D.
     setting=os.getenv('ASR_ATTENTION778','off')
     require(setting in ('on','off'),'ASR_ATTENTION778 must be off or on')
     if setting=='off':
         return
     w=key[1]
-    if key!=('pair',w,288,1280) or not 6<=w<=16 or not policy.choice[w] or key not in policy.alt18:
+    if key!=('pair',w,288,1280) or not 6<=w<=16:
+        return
+    if not policy.registered and (not policy.choice[w] or key not in policy.alt18):
         return
     path=Path(os.environ['ASR_LIB778'])
     require(path.is_absolute(),'use an absolute directory for ASR_LIB778')
     enc=policy.enc
-    require(enc.ctl11 is policy and key in enc.graphs and key in policy.alt,'incomplete original graph')
+    bank=selected_bank(policy,key)
+    require(enc.ctl11 is policy and key in enc.graphs and key in bank,'incomplete original graph')
     if not hasattr(policy,'keep778'):
         policy.keep778={}
     require(key not in policy.keep778,'duplicate graph attachment')
@@ -732,8 +770,8 @@ def install778p(policy,key,x):
         policy.switch793="A"
         policy.sub795={}
     assert key not in policy.banks793
-    assert policy.alt18[key][3].data_ptr()!=graph[3].data_ptr()
-    policy.banks793[key]={'A':policy.alt18[key],'P':graph}
+    assert bank[key][3].data_ptr()!=graph[3].data_ptr()
+    policy.banks793[key]={'A':bank[key],'P':graph}
     policy.sub795[key]='A'
     policy.meta['widths'][str(w)]['count793']={'A':0,'P':0}
     policy.meta['widths'][str(w)]['drift793']=[]

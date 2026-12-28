@@ -4,6 +4,7 @@ CLOCK = time.monotonic_ns
 START = CLOCK()
 import argparse
 import gc
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -13,8 +14,9 @@ import traceback
 import wave
 
 COMPILATION = "730/direct"
-RANK = {"en": 0, "pcm": 0, "ha": 1, "ig": 2, "yo": 2}
-LIMITS = ((580-6)*320, (980-6)*320, 480000)
+import av_paths
+from models.whisper.batches import RANK, LIMITS
+from core.batching import order, chunked
 POLICIES = ("serial", "fifo", "ranked", "duration")
 
 
@@ -24,68 +26,25 @@ def write(path, value):
         f.write("\n")
 
 
-def header(path, fetch=False):
-    if path.suffix.lower() == ".wav":
-        with wave.open(str(path), "rb") as src:
-            if (src.getnchannels(), src.getsampwidth(), src.getframerate(), src.getcomptype()) != (1, 2, 16000, "NONE"):
-                raise ValueError("wav_format")
-            n = src.getnframes()
-            pcm = src.readframes(n+1) if fetch and n <= 480000 else None
-    elif path.suffix.lower() == ".pcm":
-        size = path.stat().st_size
-        if size % 2:
-            raise ValueError("partial_sample")
-        n = size // 2
-        pcm = path.read_bytes() if fetch and n <= 480000 else None
-    else:
-        raise ValueError("unsupported_extension")
-    if not 1 <= n <= 480000:
-        raise ValueError("outside_1_to_480000_samples")
-    if fetch and len(pcm) != n*2:
-        raise ValueError("truncated_audio")
-    return n, pcm
-
-
-def ingest(manifest, languages):
-    rows, tasks = [], []
-    with manifest.open("rb") as f:
-        for i, line in enumerate(f):
-            r = dict(index=i, request_id=None, language=None, samples=0, ok=False,
-                     error="not_submitted", text="", tokens=[], eos=False)
-            rows.append(r)
-            try:
-                item = json.loads(line)
-                if not isinstance(item, dict):
-                    raise ValueError("invalid_row")
-                rid, lang, name = (item[k] for k in ("request_id", "language", "path"))
-                if not all(isinstance(v, str) and v for v in (rid, lang, name)):
-                    raise ValueError("invalid_fields")
-                r.update(request_id=rid, language=lang)
-                path = manifest.parent / name
-                r["samples"] = header(path)[0]
-                if lang not in languages:
-                    raise ValueError("unsupported_language")
-                tasks.append((r, path))
-            except (OSError, EOFError, KeyError, TypeError, wave.Error, ValueError) as exc:
-                r["error"] = str(exc) if type(exc) is ValueError else type(exc).__name__
-    if not rows:
-        raise ValueError("empty_order")
-    return rows, tasks
+from offline.ingest import header, ingest
 
 
 def plan(tasks, policy):
-    if policy not in POLICIES:
-        raise ValueError(policy)
-    def priority(t):
-        row = t[0]
-        n = row["samples"]
-        band = sum(n > b for b in LIMITS)
-        return -band, -RANK.get(row["language"], 0), -n
-    if policy == "ranked":
-        return sorted(tasks, key=priority)
-    if policy == "duration":
-        return sorted(tasks, key=lambda t: -t[0]["samples"])
-    return tasks
+    return order(tasks, policy, length=lambda t: t[0]["samples"],
+                 rank=lambda t: RANK.get(t[0]["language"], 0), limits=LIMITS)
+
+
+def read_request(row, path):
+    """Bind evidence to the immutable bytes passed to the owner, before enqueue."""
+    n, pcm = header(path, True)
+    if n != row["samples"]:
+        raise ValueError("length_changed")
+    digest = hashlib.sha256(pcm).hexdigest()
+    pin=row.get("pcm_sha256",digest)
+    row["pcm_sha256"] = digest
+    if pin != digest:
+        raise ValueError("pcm_digest_changed")
+    return pcm
 
 
 def execute(broker, tasks, depth, halt):
@@ -104,9 +63,7 @@ def execute(broker, tasks, depth, halt):
                 exhausted = True
                 break
             try:
-                n, pcm = header(path, True)
-                if n != row["samples"]:
-                    raise ValueError("length_changed")
+                pcm = read_request(row,path)
             except (OSError, EOFError, ValueError, wave.Error) as exc:
                 row["error"] = str(exc) if type(exc) is ValueError else type(exc).__name__
                 continue
@@ -129,20 +86,63 @@ def execute(broker, tasks, depth, halt):
             continue
         row, sent = pending.pop(fut)
         code, why, value, accepted, start, end = fut.result()
+        if value.get("pcm_sha256",row["pcm_sha256"]) != row["pcm_sha256"]:
+            raise ValueError("owner PCM digest mismatch")
         row.update(value)
         row.update(ok=code == 200 and row["eos"] and why is None, error=why)
         records.append([row["index"], sent, accepted, start, end, CLOCK(), code])
     return records
 
 
-def process(broker, cfg, manifest, policy, outputs, idx, halt, start_ns):
+def execute_batched(owner, tasks, width, halt):
+    """Bound live PCM by width and preserve row identities across duration sorting."""
+    def prepared():
+        for row, path in tasks:
+            if halt.is_set():
+                row["error"] = "owner_stopped"
+                continue
+            try:
+                pcm = read_request(row, path)
+            except (OSError, EOFError, ValueError, wave.Error) as exc:
+                row["error"] = str(exc) if type(exc) is ValueError else type(exc).__name__
+                continue
+            yield row, pcm, CLOCK()
+
+    records = []
+    for batch in chunked(prepared(), width):
+        if halt.is_set():
+            for row, _, _ in batch:
+                row["error"] = "owner_stopped"
+            continue
+        accepted = CLOCK()
+        queries = [(pcm, row["language"]) for row, pcm, _ in batch]
+        started = CLOCK()
+        results = owner.transcribe_batch(queries)
+        ended = CLOCK()
+        if len(results) != len(batch):
+            raise ValueError("incomplete batch")
+        for (row, _, sent), value in zip(batch, results, strict=True):
+            if value.get("pcm_sha256", row["pcm_sha256"]) != row["pcm_sha256"]:
+                raise ValueError("owner PCM digest mismatch")
+            ok = value["eos"] is True
+            row.update(text=value["text"], tokens=value["tokens"], eos=ok,
+                       ok=ok, error=None if ok else "no_eos")
+            records.append([row["index"], sent, accepted, started, ended, CLOCK(), 200 if ok else 422])
+    return records
+
+
+def process(broker, cfg, manifest, policy, outputs, idx, halt, start_ns, *, batch_size=1):
     begin = CLOCK()
     rows, tasks = ingest(manifest, cfg["languages"])
     tasks = plan(tasks, policy)
     scheduled = CLOCK()
     prepared = broker.prep.count
-    depth = 1 if policy == "serial" else 7
-    trace = execute(broker, tasks, depth, halt)
+    if batch_size > 1:
+        depth = batch_size
+        trace = execute_batched(broker.owners[0], tasks, batch_size, halt)
+    else:
+        depth = 1 if policy == "serial" else 7
+        trace = execute(broker, tasks, depth, halt)
     last = CLOCK()
     with (outputs / ("%03d.jsonl" % idx)).open("x", encoding="utf8") as f:
         for r in rows:
@@ -152,19 +152,21 @@ def process(broker, cfg, manifest, policy, outputs, idx, halt, start_ns):
     success = [r for r in rows if r["ok"]]
     failed = len(rows)-len(success)
     effective = sum(r["samples"] for r in success)/16000
+    # Sub-tick synthetic orders may finish before the monotonic clock advances.
+    rate = effective / seconds if seconds > 0 else None
     result = dict(number=idx, policy=policy, count=len(rows), failed=failed, depth=depth,
                   sample_count=sum(r["samples"] for r in rows), success_samples=sum(r["samples"] for r in success),
                   tokens=sum(len(r["tokens"]) for r in success), empty=sum(not r["text"].strip() for r in success),
                   no_eos=sum(r["error"] == "no_eos" for r in rows),
                   begin=begin, scheduled=scheduled, last_received=last, finish=finish, elapsed_s=seconds,
                   prepared_ahead=broker.prep.count-prepared, all_complete=not failed,
-                  valid_audio_s=effective, effective_x=effective/seconds, complete_x=effective/seconds if not failed else None)
+                  valid_audio_s=effective, effective_x=rate, complete_x=rate if not failed else None)
     if idx == 0:
         cold = (finish-start_ns)/1e9
-        result.update(cold_s=cold, cold_x=effective/cold if not failed else None)
+        result.update(cold_s=cold, cold_x=effective/cold if not failed and cold > 0 else None)
     write(outputs / ("%03d.trace.json" % idx), dict(fields=["index","submit","accepted","start","end","collect","code"],
                                                    rows=trace, summary=result))
-    print("ORDER", idx, policy, len(rows), "errors", failed, "x", round(effective/seconds, 3), flush=True)
+    print("ORDER", idx, policy, len(rows), "errors", failed, "x", round(rate, 3) if rate is not None else "unmeasurable", flush=True)
     return result
 
 
@@ -191,7 +193,8 @@ def run_orders(orders, model, weights, root, start_ns=START):
         broker = Broker(owners)
         broker.history, broker.events = service.Tally(), service.Tally()
         stages = [threading.Event() for _ in range(active)]
-        errors, workers = [], []
+        finished = [threading.Event() for _ in range(active)]
+        errors, workers, failures = [], [], []
         def worker(i, lane):
             try:
                 with lane.serve() as live:
@@ -206,17 +209,19 @@ def run_orders(orders, model, weights, root, start_ns=START):
                     stages[i].set()
                     broker.work(i, live, web, halt)
             except BaseException as exc:
-                traceback.print_exc()
+                failures.append(exc)
                 errors.append(type(exc).__name__)
+                traceback.print_exc()
             finally:
                 halt.set()
                 stages[i].set()
+                finished[i].set()
         outputs = run / "outputs"
         outputs.mkdir()
         frozen = False
         report["load_begin"] = CLOCK()
         try:
-            with load() as (lanes, diag):
+            with service.DirectOwner(load, workers, report, finished) as (lanes, diag):
                 slots = [l.backend._slot for l in lanes]
                 setattr(broker, "rows"+producer, slots)
                 setattr(broker, "switches"+producer, [])
@@ -225,8 +230,8 @@ def run_orders(orders, model, weights, root, start_ns=START):
                 try:
                     for i, lane in enumerate(lanes):
                         t = threading.Thread(target=worker, args=(i, lane), name=f"offline{i}")
-                        t.start()
                         workers.append(t)
+                        t.start()
                         if not stages[i].wait(90) or halt.is_set():
                             raise RuntimeError("worker setup failed")
                     broker.switch("offline", "fifth", "F")
@@ -251,14 +256,8 @@ def run_orders(orders, model, weights, root, start_ns=START):
                         reserved=torch.npu.memory_reserved(), peak_allocated=torch.npu.max_memory_allocated(),
                         peak_reserved=torch.npu.max_memory_reserved(), free=torch.npu.mem_get_info()[0])
                 finally:
-                    try:
-                        drained = service.drain(broker, 35)
-                    finally:
-                        broker.retire()
-                        for t in workers:
-                            t.join()
-                        if frozen:
-                            gc.unfreeze()
+                    report["errors"] = errors
+                    drained = service.finish_workers(broker, workers, frozen=frozen, failures=failures)
                     report.update(errors=errors, broker_failed=broker.failed, drained=drained,
                                   handled=broker.history.n, by_slot=[getattr(s,"audit"+producer).n for s in slots])
                 if not drained or errors or broker.failed or len(report["orders"]) != len(orders):
@@ -267,7 +266,7 @@ def run_orders(orders, model, weights, root, start_ns=START):
             report["stopped_cleanly"] = True
         finally:
             report["exit_ns"] = CLOCK()
-            write(run / "summary.json", report)
+            service.save_exit(write, run / "summary.json", report)
 
     options = argparse.Namespace(model=model, weights=Path(weights), run=Path(root), mode="joint",
         profile="ready", encoder_fc1="direct", encoder_scratch="reuse", active=5, prime_workers=True,

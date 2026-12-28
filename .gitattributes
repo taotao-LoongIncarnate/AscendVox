@@ -1,8 +1,4 @@
 * text=auto eol=lf
-# The frozen application includes byte-for-byte checksums, including upstream files.
+# Preserve byte-level source pins on Windows and Linux.
 app/** -text
-model-assets/** -text
-*.tgz binary
-*.pyz binary
-*.npy binary
-*.bin binary
+components/** -text

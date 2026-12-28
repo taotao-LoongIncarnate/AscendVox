@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; style-src '@STYLE@'; script-src '@SCRIPT@'; base-uri 'none'; form-action 'none'">
+<title>Market listening review · AscendVox</title>
+<style>
+:root { color-scheme:light; --ink:#162f2a; --green:#0b6051; --muted:#465f56; --amber:#883810; --line:#d9dfd5 }
+* { box-sizing:border-box }
+body { margin:0 auto; width:min(1160px,94%); padding:26px 0; color:var(--ink); background:#f5f4ee; font:16px/1.45 system-ui,sans-serif }
+header,.bar,nav,.filters { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px }
+header strong { font-size:18px; letter-spacing:-.6px }
+header span,.flag { font-weight:600; font-size:14px; color:var(--amber); background:#ffe6d2; border-radius:20px; padding:5px 12px }
+h1 { font:normal clamp(32px,5vw,44px)/1.08 Georgia,serif; letter-spacing:-1.2px; margin:26px 0 12px }
+p { color:var(--muted); max-width:88ch; margin:6px 0 18px }
+nav { background:#123e35; color:white; padding:18px; border-radius:15px; justify-content:start }
+#study { margin-right:auto; font-weight:600; font-variant-numeric:tabular-nums }
+button,select { cursor:pointer; font:inherit; color:var(--ink); background:#fffefa; border:1px solid #b1c3b6; border-radius:10px; padding:10px 14px; min-height:44px; max-width:100% }
+button { font-weight:600 }
+button:disabled { cursor:default; opacity:.55 }
+button:enabled:hover { filter:brightness(.95) }
+button:focus-visible,select:focus-visible { outline:3px solid #bd591f; outline-offset:3px }
+#open { background:#ffc298; border-color:#ffc298 }
+#clear { background:transparent; color:white }
+#notice { color:var(--amber); font-weight:600; margin-top:10px }
+#summary { font-weight:600; margin:10px 0 }
+#coverage { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:18px }
+article { background:#fffefa; border:1px solid var(--line); padding:13px 15px; border-radius:12px }
+small { display:block; font-size:13px; color:var(--muted) }
+article strong { display:block; margin:4px 0 }
+details { background:#e6eee4; border-radius:10px; padding:12px 16px; margin:14px 0 }
+summary { font-weight:600; cursor:pointer }
+details p { margin-bottom:4px }
+.filters { margin:20px 0 12px; justify-content:start }
+.filters strong { margin-left:auto }
+table { width:100%; table-layout:fixed; border-collapse:separate; border-spacing:0; border:1px solid var(--line); background:#fffefa; border-radius:14px }
+th,td { vertical-align:top; text-align:left; padding:16px; overflow-wrap:anywhere }
+th { background:#dfe8de; position:sticky; top:0 }
+th:first-child { border-radius:14px 0 0 }
+th:last-child { border-radius:0 14px 0 0 }
+td { border-top:1px solid var(--line); white-space:pre-wrap }
+td:first-child { background:#f7f9f3 }
+td strong { display:block; margin:7px 0 }
+td small { margin:0 0 5px }
+.field { margin:5px 0; font-size:15px }
+.field span { font-weight:600; color:var(--green) }
+.flag { display:block; margin:8px 0 0; border-radius:8px; padding:7px 10px }
+footer { color:var(--muted); margin:22px 0; font-size:14px }
+#credit { white-space:pre-line; overflow-wrap:anywhere }
+@media(max-width:860px) { #coverage { grid-template-columns:repeat(2,1fr) } th,td { padding:11px } }
+@media(max-width:680px) {
+  body { width:92%; padding-top:16px }
+  #study { width:100% }
+  nav { gap:8px; padding:14px }
+  button,select { padding:8px 11px }
+  .filters select { flex:1 0 100% }
+  table,tbody,tr,td { display:block; width:100% }
+  table { background:none; border:0 }
+  thead { display:none }
+  tr { margin-bottom:18px; overflow:hidden; border:1px solid var(--line); border-radius:14px; background:#fffefa }
+  td:first-child { border-top:0; background:#e6eee4 }
+  td { padding:14px }
+  article { padding:10px }
+}
+@media print { body { background:white; font-size:10pt } nav,#notice,.filters select { display:none } tr { break-inside:avoid } th { position:static } }
+</style>
+</head>
+<body>
+<header><strong>AscendVox</strong><span>Coordinator only</span></header>
+<main>
+  <noscript>Open this downloaded file in a browser that allows local scripts.</noscript>
+  <h1>Market listening review</h1>
+  <p>Assign A and B to two local Nigerian Pidgin–English listeners and C and D to two local Yoruba–English listeners. Each person takes one set. Open their final answer files here, together or separately.</p>
+  <nav aria-label="Answer files">
+    <span id="study"></span>
+    <input hidden id="files" type="file" multiple accept=".json,application/json">
+    <button id="open">Open answers</button>
+    <button id="export" disabled>Save counts</button>
+    <button id="clear" disabled>Clear</button>
+  </nav>
+  <div id="notice" role="alert"></div>
+  <div id="summary" role="status"></div>
+  <div id="coverage"></div>
+  <details open>
+    <summary>How to interpret a difference</summary>
+    <p>Read the words first, then compare the listener’s meaning with the publisher’s interpretation. Check local shorthand, negation, quantity, unit and price. A total may be calculated in the source even if the speaker gave only a unit price.</p>
+    <p>Keep alternative readings for local review. Missing files, unheard clips, uncertain answers and reports of no amount have different meanings. Different people heard the two versions. These counts establish coverage only.</p>
+  </details>
+  <div class="filters">
+    <select id="language" aria-label="Language">
+      <option value="all">Both language groups</option>
+      <option value="pcm">Nigerian Pidgin / English</option>
+      <option value="yo">Yoruba / English</option>
+    </select>
+    <select id="filter" aria-label="Review filter">
+      <option value="all">All scripts</option>
+      <option value="source">Source cautions</option>
+      <option value="paired">Both versions played</option>
+      <option value="unsure">Uncertain responses</option>
+      <option value="none">No amount reported</option>
+      <option value="unheard">Marked unheard</option>
+      <option value="missing">Awaiting file</option>
+    </select>
+    <strong id="shown"></strong>
+  </div>
+  <table>
+    <thead><tr><th>Text and publisher’s intent</th><th>Synthetic · 24 kHz</th><th>Phone simulation · 8 kHz μ-law</th></tr></thead>
+    <tbody id="body"></tbody>
+  </table>
+  <p id="empty" hidden>No scripts match these filters.</p>
+</main>
+<footer>
+  Research examples only. No real transactions. Files stay in this tab. Save counts exports coverage for the full study without answer text. Keep this page, the key and answers private.
+  <p id="credit"></p>
+</footer>
+<script type="application/json" id="deck">@DECK@</script>
+<script>
+@SHARED@
+const languages={pcm:"Nigerian Pidgin",yo:"Yoruba"};
+const paths=["native","mulaw"];
+const seats=Object.keys(deck.forms);
+const assignments=deck.items.map(()=>[]);
+for(const [form,{trials}] of Object.entries(deck.forms)){
+  trials.forEach((t,j)=>assignments[t.index][Number(t.phone)]={form,j});
+}
+let ballots={},version=0;
+const response=({form,j})=>ballots[form]?.[j];
+const uncertain=a=>a?.status==="played" && (a.unclear || a.unknown || a.money==="unsure");
+const caution=item=>item.id==="slms-case01" || item.source_price_warning || item.intent==="clarify";
+function element(parent,tag,text,cls=""){
+  const node=document.createElement(tag);
+  node.textContent=text; node.className=cls; parent.append(node); return node;
+}
+function field(parent,name,value){
+  const div=element(parent,"div","","field");
+  element(div,"span",name+"  "); div.append(String(value));
+}
+function counts(){
+  const groups=[];
+  for(const language of Object.keys(languages)){
+    const pairs=assignments.filter((_,i)=>deck.items[i].language===language);
+    paths.forEach((path,k)=>{
+      const data=pairs.map(pair=>response(pair[k]));
+      const count=fn=>data.filter(fn).length;
+      groups.push({language,path,assigned:data.length,played:count(a=>a?.status==="played"),
+        missing:count(a=>!a),unheard:count(a=>a?.status==="unheard"),uncertain:count(uncertain),
+        unclear_words:count(a=>a?.unclear),unsure_meaning:count(a=>a?.unknown),
+        unsure_amount:count(a=>a?.money==="unsure"),no_amount:count(a=>a?.money==="none")});
+    });
+  }
+  return {schema:deck.schema+"-coverage",study:deck.study,quality_approved:false,groups,
+    received:seats.filter(s=>ballots[s]),missing:seats.filter(s=>!ballots[s]),
+    both_played:assignments.filter(pair=>pair.every(x=>response(x)?.status==="played")).length};
+}
+function coverage(){
+  const result=counts();
+  $("study").textContent="Study "+deck.study.slice(0,8)+" · "+result.received.length+" of "+seats.length+" files";
+  $("export").disabled=$("clear").disabled=!result.received.length;
+  $("summary").textContent="Received "+(result.received.join(", ")||"none")+" · Awaiting "+(result.missing.join(", ")||"none")+
+    " · Both versions played for "+result.both_played+" of "+deck.items.length+" scripts";
+  $("coverage").replaceChildren();
+  for(const g of result.groups){
+    const card=element($("coverage"),"article","");
+    element(card,"small",languages[g.language]+" · "+(g.path==="native"?"24 kHz":"8 kHz μ-law"));
+    element(card,"strong",g.played+" of "+g.assigned+" played");
+    element(card,"small",g.missing+" pending · "+g.unheard+" unheard");
+    element(card,"small",g.uncertain+" unsure · "+g.no_amount+" no amount");
+  }
+}
+const labels={type:"Type",item:"Item",quantity:"Quantity",unit:"Unit",amount_each:"Per unit",amount:"Amount",
+  currency:"Currency",question_about:"Clarify",query:"Query",period:"Period",field:"Field",new_value:"New value",due:"Due"};
+function script(cell,item){
+  const p=item.expected_parse_json;
+  element(cell,"small",languages[item.language]+" · "+item.id.slice(5)+" · "+(item.field==="transcription"?"Transcript":"Script only"));
+  element(cell,"strong",item.reference);
+  field(cell,"Intent",p.intent.replaceAll("_"," "));
+  for(const [key,value] of Object.entries(p)){
+    if(key==="intent" || value===null)continue;
+    const label=key==="amount" && p.amount_each!==undefined?"Publisher’s total":labels[key] || key;
+    field(cell,label,typeof value==="number"?value.toLocaleString("en-NG"):value.replaceAll("_"," "));
+  }
+  if(item.id==="slms-case01")element(cell,"div","Ambiguous shorthand. The publisher interprets it as "+
+    p.currency+" "+p.amount.toLocaleString("en-NG")+". Keep other local readings for review.","flag");
+  if(item.source_price_warning)element(cell,"div","Use the script only. The publisher reports a different price in the original recording.","flag");
+  if(p.intent==="clarify")element(cell,"div","The publisher calls for clarification. Do not supply missing details.","flag");
+}
+function answer(cell,seat,channel){
+  const a=response(seat);
+  element(cell,"small",(channel?"8 kHz μ-law":"24 kHz")+" · Set "+seat.form+" · Clip "+(seat.j+1));
+  if(!a)return element(cell,"small","Awaiting file");
+  if(a.status==="unheard"){
+    const reason={not_played:"not played",interrupted:"playback interrupted",inaudible:"audio inaudible"};
+    return element(cell,"div","Unheard · "+reason[a.reason],"flag");
+  }
+  element(cell,"strong",a.words || "Words unclear");
+  if(a.unclear && a.words)element(cell,"div","Some words unclear","flag");
+  field(cell,"Meaning",a.intent || "Unsure");
+  if(a.unknown && a.intent)element(cell,"div","Unsure of meaning","flag");
+  if(a.quantity)field(cell,"Quantity / unit",a.quantity);
+  if(a.money==="none")field(cell,"Money","No amount reported");
+  if(a.money==="unsure")element(cell,"div","Unsure of amount","flag");
+  if(a.each)field(cell,"Per unit",a.each);
+  if(a.total)field(cell,"Total",a.total);
+  if(a.other)field(cell,"Other amount",a.other);
+}
+function draw(){
+  const language=$("language").value, filter=$("filter").value;
+  $("body").replaceChildren();
+  deck.items.forEach((item,i)=>{
+    if(language!=="all" && language!==item.language)return;
+    const pair=assignments[i], data=pair.map(response);
+    const tests={all:true,source:caution(item),paired:data.every(a=>a?.status==="played"),
+      unsure:data.some(uncertain),none:data.some(a=>a?.money==="none"),
+      unheard:data.some(a=>a?.status==="unheard"),missing:data.some(a=>!a)};
+    if(!tests[filter])return;
+    const tr=element($("body"),"tr","");
+    script(element(tr,"td",""),item);
+    pair.forEach((seat,k)=>answer(element(tr,"td",""),seat,k));
+  });
+  const n=$("body").children.length;
+  $("shown").textContent=n+(n===1?" script":" scripts"); $("empty").hidden=n>0;
+}
+$("language").onchange=$("filter").onchange=draw;
+$("open").onclick=()=>$("files").click();
+$("files").onchange=async event=>{
+  const selected=[...event.target.files], token=++version, next={...ballots};
+  event.target.value="";
+  if(!selected.length)return;
+  try{
+    if(selected.length>seats.length)throw Error();
+    for(const file of selected){
+      const ballot=await readBallot(file);
+      if(Object.hasOwn(next,ballot.form))throw Error();
+      next[ballot.form]=ballot.rows;
+    }
+    if(token!==version)return;
+    ballots=next; $("notice").textContent=""; coverage(); draw();
+  }catch{
+    if(token===version)$("notice").textContent="Choose one final file per set for this study. Duplicate, draft or invalid files were rejected. Previous files are unchanged.";
+  }
+};
+$("clear").onclick=()=>{version++;ballots={};$("notice").textContent="";coverage();draw();};
+$("export").onclick=()=>download("Market-coverage",counts());
+coverage(); draw();
+</script>
+</body>
+</html>

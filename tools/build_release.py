@@ -14,8 +14,8 @@ import urllib.request
 
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
-IMAGE = TOOLS / "image"
-INVENTORY = "952906987bd143186d5a172d08fde37e54da9f3e28d961728e3de6adfb40ba61"
+IMAGE = ROOT / "deployment" / "image"
+INVENTORY = "131f6e09df8f6169b6b5add74be71b4685aca30d3ed8ddd1154a4fff40fcd240"
 
 
 def check(condition, message):
@@ -37,15 +37,30 @@ def manifest():
         digest, name = line.split("  ", 1)
         check(name not in members, "duplicate runtime path")
         members[name] = digest
-    check(len(members) == 361, "incomplete runtime")
+    check(len(members) == 480, "incomplete runtime")
     return members
+
+
+def source_name(name):
+    """Research tree mapping. A staged build tree already uses the runtime paths."""
+    listing = ROOT / "deployment/layout.json"
+    if listing.is_file():
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        from deployment.profiles import read_layout
+        names = read_layout(listing)
+        if name in names:
+            path = Path(names[name])
+            check(not path.is_absolute() and ".." not in path.parts, "invalid source mapping")
+            return path.as_posix()
+    return "app/" + name
 
 
 def source_file(name):
     # Windows reserves AUX. Two identical metadata trees are stored once in Git.
     if "/aux/" in name:
         return ROOT / "model-assets" / name.split("/aux/", 1)[1]
-    return ROOT / "app" / name
+    return ROOT / source_name(name)
 
 
 def materialize(archive, target):
@@ -119,7 +134,7 @@ def inputs(cache, wheels, download):
         key = layer["digest"].split(":", 1)[1]
         check(valid(cache / key, layer["size"], key), "missing or invalid CANN blob " + key)
     deps = json.loads((IMAGE / "dependencies.json").read_bytes())
-    check(len(deps) == 37, "incomplete wheel lock")
+    check(len(deps) == 38, "incomplete wheel lock")
     for name, spec in deps.items():
         filename = spec["filename"]
         check(filename.endswith(".whl") and Path(filename).name == filename, "invalid wheel name")

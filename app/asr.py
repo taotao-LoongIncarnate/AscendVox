@@ -10,15 +10,39 @@ def main():
     if sys.argv[1:2]==['doctor']:
         from diagnostics import main as doctor_main
         return doctor_main(sys.argv[2:])
+    if sys.argv[1:2]==['merge-adapter']:
+        import av_paths
+        from models.whisper.lora import main as merge
+        return merge(sys.argv[2:])
+    if sys.argv[1:2]==['render']:
+        from render_transcript import main as render
+        return render(sys.argv[2:])
+    if sys.argv[1:2]==['fetch']:
+        import av_paths
+        from models.whisper.sources import main as fetch
+        return fetch(sys.argv[2:])
     if sys.argv[1:2]==['prepare-calibration']:
         from calibration_data import main as prepare_calibration
         return prepare_calibration(sys.argv[2:])
     if sys.argv[1:2]==['verify-model']:
         from verify_model import main as verify_model
         return verify_model(sys.argv[2:])
+    if sys.argv[1:2]==['replay-registered']:
+        from performance_check import main as replay
+        return replay(sys.argv[2:])
+    if sys.argv[1:2]==['compare-registered']:
+        from performance_check import compare
+        return compare(sys.argv[2:])
     if sys.argv[1:2]==['select']:
         from select_backend import main as compare
         return compare(sys.argv[2:])
+    if sys.argv[1:2]==['tune-batch']:
+        import av_paths
+        from offline.selection import main as tune
+        return tune(sys.argv[2:])
+    if sys.argv[1:2]==['online']:
+        from start_service import normalize
+        sys.argv[1:]=normalize(sys.argv[1:])
     if sys.argv[1:2]==['online'] and any(x=='--profile' or x.startswith('--profile=') for x in sys.argv[2:]):
         mode=argparse.ArgumentParser(add_help=False,allow_abbrev=False)
         mode.add_argument('--profile',choices=['short144','general'],required=True)
@@ -33,12 +57,18 @@ def main():
     if sys.argv[1:2]==['transcribe']:
         from transcribe_file import main as audio_main
         return audio_main(sys.argv[2:])
-    if (len(sys.argv)>1 and sys.argv[1] in ('register','inspect','calibrate','help-registered')) or any(
+    if (len(sys.argv)>1 and sys.argv[1] in ('probe','register','inspect','calibrate','prepare-short','help-registered')) or any(
                 a=='--registered' or a.startswith('--registered=') for a in sys.argv[1:]):
         from model_cli import cli
         args=sys.argv[1:]
-        return cli(['--help'] if args==['help-registered'] else args,START)
-    p=argparse.ArgumentParser(description=__doc__,allow_abbrev=False,epilog="See also doctor, online --profile short144 --help, prepare-calibration, register, inspect, verify-model, calibrate, select, transcribe, help-registered and offline --registered DIR --help. Fast batch mode uses the pinned NaijaVox checkpoint.")
+        try:
+            return cli(['--help'] if args==['help-registered'] else args,START)
+        except (ValueError, OSError, KeyError, TypeError) as exc:
+            if args[0] not in ('probe','register','inspect'):
+                raise
+            print(f"Cannot {args[0]} model: {exc}", file=sys.stderr)
+            return 2
+    p=argparse.ArgumentParser(description=__doc__,allow_abbrev=False,epilog="See also doctor, fetch --list, render, merge-adapter, online --profile short144 --help, prepare-calibration, probe, register, inspect, verify-model, calibrate, prepare-short, select, tune-batch, transcribe, help-registered and offline --registered DIR --help. Use --calibration for registered performance profiles.")
     p.add_argument('task',choices=['online','offline'])
     p.add_argument('--weights',type=Path,required=True)
     p.add_argument('--run',type=Path,required=True,help='New run directory')
@@ -66,13 +96,7 @@ def main():
     ports=args.ports or [0,0]
     if any(x<0 or x>65535 for x in ports) or (ports[0] and ports[0]==ports[1]):p.error('invalid listener ports')
     os.environ.update({'ASR_STREAM762': 'off', 'ASR_FIRST769': 'off', 'ASR_REVISE766': 'off'})
-    if model=='naijavox':
-        os.environ.update({'ASR_STREAM762': 'on', 'ASR_FIRST769': 'on', 'ASR_REVISE766': 'on'})
-        os.environ.update(ASR_ENC751='512',ASR_SCOPE751='auto',ASR_STREAM753='mel')
-    cmd=[sys.executable,'-Bu',str(APP/'serve275.py'),'--mode','joint','--profile','ready',
-         '--prime-workers','--model',model,'--weights',str(weight),'--run',str(run),
-         '--ports',*map(str,ports),'--active','5','--startup','slim','--encoder-scratch','reuse',
-         '--prepare-queued','--reserve-next','--encoder-fc1','direct']
-    os.chdir(APP)
-    os.execv(sys.executable,cmd)
+    import av_paths
+    from sdk.whisper import pinned_online
+    return pinned_online(model, weight, run, ports)
 if __name__=='__main__':raise SystemExit(main())

@@ -1,0 +1,23 @@
+{
+  "name": "nemotron",
+  "role": "model",
+  "version": "0.1.0.dev6",
+  "libraries": [
+    "fastconformer",
+    "transducer"
+  ],
+  "inventory": "deployment/nvidia_speech/nemotron.sha256",
+  "inventory_sha256": "02964329ff8815bc9b730484472eda3dfb997e5c3f0d473b69cd922d58380474",
+  "data": [],
+  "layout_sha256": "96e01b658f81352c5bf1ab9fd2c16c4e38c1007625a3c80da53f1983e60f127a",
+  "requirements": [
+    "torch>=2.7.1,<2.10",
+    "numpy==1.26.4",
+    "safetensors==0.7.0",
+    "sentencepiece==0.2.1",
+    "PyYAML==6.0.3"
+  ],
+  "licenses": [
+    "licenses/NVIDIA-Speech-NOTICE.md"
+  ]
+}

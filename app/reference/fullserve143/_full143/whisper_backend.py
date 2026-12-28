@@ -40,9 +40,8 @@ def check_host(card):
     name=acc.get_device_name(0)
     info.update(name=name)
     check_card(card,name)
-    v=torch.ones((32,32),dtype=torch.float16,device=dev)
-    z=v@v
-    if z.device.type!=dev or z[0,0].item()!=32: raise RuntimeError('device FP16 matmul failed')
+    from deployment.field.probe import fp16_matmul
+    if not fp16_matmul(torch,dev): raise RuntimeError('device FP16 matmul failed')
     if hasattr(acc,"mem_get_info"):
         free,total=acc.mem_get_info()
         info.update(total_bytes=int(total),free_bytes=int(free))

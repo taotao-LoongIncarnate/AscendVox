@@ -20,7 +20,7 @@ class Bank:
         self.dll=C.CDLL(str(so))
         launch=self.dll.launch802
         launch.argtypes=[C.c_void_p]*8+[C.c_int]*3;launch.restype=C.c_int
-        assert all(front.key(i) in c.banks793 and c.choice[i] for i in range(6,17))
+        assert all(front.key(i) in c.banks793 and (c.registered or c.choice[i]) for i in range(6,17))
         baseline=c.keep778[front.key(6)]
         self.layout=Layout(baseline.bias[0,0,0].cpu().numpy(),enc.index8.cpu().numpy())
         self.host=t.empty((2,16,S),dtype=t.long).pin_memory('npu')
@@ -81,13 +81,18 @@ class Bank:
         for i,j in enumerate(jobs):
             j.tag802=[self.arm,m,i,-1]
         if not pairs:return None
-        assert c.ask18 and c.request and c.switch793=='W' and c.choice[n] and (3<=m<6 or c.choice[m])
-        assert self.front.key(n) in c.alt18 and (3<=m<6 or self.front.key(m) in c.alt18)
+        assert c.ask18 and c.request and c.switch793=='W'
+        if c.registered:
+            assert m in self.graphs and m in c.choice
+        else:
+            assert c.choice[n] and (3<=m<6 or c.choice[m])
+            assert self.front.key(n) in c.alt18 and (3<=m<6 or self.front.key(m) in c.alt18)
         for p,(a,b) in enumerate(pairs):
             jobs[a].tag802[-1]=2*p
             jobs[b].tag802[-1]=2*p+1
         out=self.pack(z,samples,pairs)
-        c.active=c.ran18=True
+        c.active=c.choice[m] if c.registered else True
+        c.ran18=self.front.key(m) in c.alt18 if c.registered else True
         self.front.enc.meta['calls']+=1
         self.front.enc.meta['replays']+=1
         k=f'{self.arm}_{n}_{m}'

@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="@LANG@">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '@SCRIPT@'; style-src '@STYLE@'; base-uri 'none'; form-action 'none'">
+<title>AscendVox · CosyVoice 2</title>
+<style>
+:root{color-scheme:light;--ink:#132e29;--muted:#52665f;--faint:#6f8178;--paper:#faf9f4;--line:#d9e0d9;--teal:#126954;--tint:#e4f2ec;--dark:#103932;--terra:#ae411e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.51 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}
+main,header{max-width:1170px;margin:auto;padding:0 clamp(16px,4vw,48px)}
+header,.row,.brand,.actions,.ctrl,.pill,.chips{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between}
+header{min-height:78px;border-bottom:1px solid var(--line)}
+.brand{font-size:21px;letter-spacing:-.85px;font-weight:720}
+.brand svg{color:var(--terra)}
+.brand span{color:var(--muted);font-size:13px;letter-spacing:0;font-weight:450;border-left:1px solid var(--line);padding-left:14px;margin-left:6px}
+button,input,select{font:inherit;color:inherit;border-radius:7px;border:1px solid #bac9c0;padding:8px 12px;background:#fff}
+button,select{font-size:14px;font-weight:600;cursor:pointer}
+button:hover,select:hover{border-color:var(--teal);background:var(--tint)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #d15c31;outline-offset:2px}
+button[aria-pressed=true]{color:white;background:var(--dark);border-color:var(--dark)}
+:disabled{opacity:.48;cursor:default}
+.actions button{background:transparent;border-color:transparent}
+.actions button:hover{border-color:var(--line)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(30px,4vw,45px);line-height:1.15;letter-spacing:-1.6px;font-weight:690;margin:6px 0 9px;color:var(--dark)}
+h2{font-size:20px;letter-spacing:-.4px;line-height:1.35}
+h3{font-size:16px;letter-spacing:-.1px;line-height:1.35}
+small,.small,#context,.hint{font-size:13px;color:var(--muted)}
+.mono,.eyebrow{font:12px/1.4 ui-monospace,"Liberation Mono",monospace}
+.eyebrow{color:var(--teal);letter-spacing:1.2px;font-weight:600;text-transform:uppercase}
+.intro{align-items:flex-end;margin:31px 0 22px}
+.intro p{color:var(--muted)}
+#label{font-weight:570;color:var(--teal);overflow-wrap:anywhere;max-width:78ch;font-size:14px}
+#label:not(:empty){margin-bottom:4px}
+#selector{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:0 0 19px}
+#selector label{font-size:13px;color:var(--muted);margin-right:6px;font-weight:600}
+#selector button{min-width:62px}
+#decision{border-left:3px solid currentColor;padding:11px 16px;background:#f8edd5;color:#774613;border-radius:0 6px 6px 0;margin-bottom:20px}
+#decision strong{margin-right:14px;font-size:15px}
+#decision span{font-size:14px}
+#decision[data-status=rejected]{background:#fae6df;color:#92351c}
+#decision[data-status=candidate]{background:var(--tint);color:var(--teal)}
+#summary{background:var(--dark);border-radius:14px;color:white;display:grid;grid-template-columns:repeat(4,1fr);padding:23px 0 25px}
+.metric{padding:0 clamp(12px,2vw,27px);border-left:1px solid #376158}
+.metric:first-child{border-left:none}
+.metric p{color:#d1e4da;font-size:14px}
+.metric b,.calc b{display:block;font-size:clamp(25px,2.8vw,35px);font-weight:620;letter-spacing:-1px;margin:3px 0}
+.metric span{color:#b4cdc4;font-size:13px}
+.metric i,.calc i{font-size:16px;font-weight:420;letter-spacing:0;font-style:normal;margin-left:5px}
+.cards{display:grid;grid-template-columns:minmax(0,1.67fr) minmax(0,1fr);gap:16px;margin:16px 0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.3vw,26px);min-width:0}
+.panel .eyebrow{margin-bottom:6px}
+.row,.chips,.ctrl{flex-wrap:wrap}
+.chips{gap:5px}
+.chips button{padding:5px 9px;font-size:13px}
+.track{display:grid;align-items:center;grid-template-columns:minmax(100px,1.25fr) minmax(55px,2.5fr) minmax(80px,max-content);gap:11px;font-size:14px}
+.track + .track{margin-top:18px}
+.track b{text-align:right;font-weight:620}
+.track svg{width:100%;height:12px;overflow:visible}
+#bars{margin:23px 0}
+#balance{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:15px 20px;margin:18px 0}
+.pair b,.pair span{display:block}
+.pair b{font-size:20px;line-height:1.35;font-weight:620}
+.pair span{font-size:13px;color:var(--muted)}
+#rounds{margin-top:16px}
+#roundline{padding-bottom:18px;border-bottom:1px solid var(--line)}
+#sample{margin-top:8px}
+#sample .pair{grid-template-columns:repeat(4,1fr)}
+.frame{overflow:auto;max-height:360px;margin:16px -4px 12px;padding-bottom:2px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;white-space:nowrap}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);background:#f3f6f3;position:sticky;top:0;font-size:12px;font-weight:600}
+td.warn{font-weight:700;color:var(--terra)}
+#cost{background:#eff5ef;border-color:#d0ded4}
+#cost .ctrl{align-items:flex-end;margin:17px 0;gap:12px}
+#cost label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);flex:1}
+#cost input{width:100%;min-width:75px;font-size:16px;color:var(--ink)}
+.calc b{color:var(--teal);overflow-wrap:anywhere}
+#compare:empty{display:none}
+#compare{margin-top:16px}
+#compare p{margin-top:12px;color:var(--muted)}
+#errors{font-size:13px;color:var(--terra);margin-top:9px}
+details{border-block:1px solid var(--line);padding:16px 2px}
+summary{font-weight:640;cursor:pointer}
+details p{margin-top:9px;color:var(--muted);font-size:14px}
+details code{display:block;overflow-wrap:anywhere;font-size:12px}
+footer{padding:19px 0 36px;color:var(--muted);font-size:13px}
+:lang(zh){letter-spacing:normal}
+@media(max-width:800px){
+.cards{grid-template-columns:1fr}
+#summary{grid-template-columns:repeat(2,1fr);gap:18px 0}
+.metric:nth-child(3){border-left:none}
+#sample .pair{grid-template-columns:repeat(2,1fr)}
+.brand span{display:none}
+}
+@media(max-width:500px){
+header{min-height:60px}.actions{gap:1px}.actions button{padding:6px 8px}
+.brand{font-size:18px;gap:6px}.intro{margin:23px 0 14px}
+.ctrl select{max-width:98%}h2{font-size:18px}
+.track{grid-template-columns:minmax(88px,1.4fr) minmax(34px,1fr) max-content;gap:7px;font-size:13px}
+.metric p,.metric span{font-size:12px}.metric b{font-size:24px}
+.metric i{font-size:14px}#decision strong{display:block}
+}
+@media print{
+@page{size:A4;margin:12mm}
+body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:12px;zoom:.88}
+#decision{padding:8px 10px;margin-bottom:9px}#decision span,#decision strong,.hint,#context,#label,.metric p,.metric span,.pair span,#balance,footer{font-size:11px}
+#selector{padding-bottom:8px}.intro{margin:9px 0!important}h1{margin:3px 0 6px}
+#cost .ctrl{margin:9px 0}#cost input,select,button{padding:5px 8px;font-size:12px}
+#roundline{padding-bottom:8px}.pair{margin:10px 0;gap:7px 15px}
+#balance{padding-top:9px}.frame{margin:7px 0}.calc b{margin:0}
+details{padding:8px 0}details:not([open]){display:none}footer{padding:8px 0}
+#rounds{margin-top:8px}
+main,header{max-width:none;padding:0}
+header{min-height:40px}.actions,button[aria-pressed=false],#cost .hint{display:none}
+.intro{margin:14px 0}h1{font-size:27px}h2{font-size:16px}
+.metric b,.calc b{font-size:23px}.metric{padding:0 10px}
+#summary{grid-template-columns:repeat(4,1fr);padding:13px 0}
+.cards{grid-template-columns:1.5fr 1fr;gap:10px;margin:10px 0}
+.panel{padding:14px;break-inside:avoid}#rounds{break-inside:auto}
+#bars{margin:15px 0}.track + .track{margin-top:10px}.track{font-size:12px}
+#sample .pair{grid-template-columns:repeat(4,1fr)}.pair b{font-size:16px}
+.frame{overflow:visible;max-height:none}
+th,td{font-size:10px;padding:6px 4px;position:static}table{white-space:normal}
+#roundline,tr,.metric,footer{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg width="30" height="28" viewBox="0 0 40 32" aria-hidden="true"><path d="M3 16v3m6-11v16m6-21v26m6-19v12m6-17v22m6-15v8m5-5v2" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>AscendVox<span>CosyVoice 2</span></div>
+<div class="actions"><button id="lang">中文</button><button id="print">Print</button></div>
+</header>
+<main>
+<div class="intro row"><div><div class="eyebrow" id="topic"></div><h1 id="title"></h1><p id="label"></p><p id="context"></p></div><div id="id" class="mono"></div></div>
+<noscript>Enable local JavaScript to review these measurements. 请启用本地 JavaScript 查看数据。</noscript>
+<nav id="selector"></nav>
+<div id="decision" role="status"></div>
+<div id="summary"></div>
+<div class="cards">
+<section class="panel">
+<div class="row"><h2 id="latency"></h2><div id="ranks" class="chips"></div></div>
+<div id="bars"></div><p id="balance"></p>
+</section>
+<section class="panel"><h2 id="service"></h2><div id="delivery" class="pair"></div><p id="signal" class="hint"></p></section>
+</div>
+<section id="rounds" class="panel">
+<div class="row" id="roundline"><h2 id="history"></h2><div class="ctrl"><label for="round" id="pick"></label><select id="round"></select></div></div>
+<div id="sample"></div><div id="errors"></div>
+<div class="frame" tabindex="0"><table id="windows"></table></div>
+<p class="hint" id="windowNote"></p>
+</section>
+<section id="compare"></section>
+<div class="cards">
+<section class="panel" id="cost">
+<h2 id="costTitle"></h2>
+<div class="ctrl"><label><span id="priceLabel"></span><input id="price" type="number" min="0" max="1000000000" step="any" inputmode="decimal" placeholder="—"></label><label><span id="dutyLabel"></span><input id="duty" type="number" min="0.01" max="100" step="any" value="100" inputmode="decimal"></label></div>
+<div class="calc" aria-live="polite"><b id="result"></b><span id="per"></span></div><p class="hint" id="explain"></p>
+</section>
+<section class="panel"><h2 id="limits"></h2><div class="pair" id="bound"></div><p id="rule" class="hint"></p></section>
+</div>
+<details><summary id="auditLabel"></summary><div id="audit"></div></details>
+<footer id="foot"></footer>
+</main>
+<script type="application/json" id="data">@DATA@</script>
+<script>
+
+"use strict";
+const $ = id => document.getElementById(id);
+const report = JSON.parse($("data").textContent);
+const {plan,assessment,samples,limits,comparison}=report;
+const openLoop=assessment.mode==="open_rps";
+let zh=document.documentElement.lang==="zh";
+let level=0, round=0, percentile="p95";
+const pick=(en,cn)=>zh?cn:en;
+const num=(v,precision=2)=>v==null?"—":v.toLocaleString("en-US",{maximumFractionDigits:precision});
+const unit=(v,u,d=2)=>v==null?"—":num(v,d)+" "+u;
+const ms=v=>unit(v,"ms",1);
+const sec=v=>unit(v,"s",2);
+const factor=v=>num(v,2)+"×";
+const pair=(en,cn,value)=>"<div><span>"+pick(en,cn)+"</span><b>"+value+"</b></div>";
+const metric=(en,cn,value,note)=>'<div class="metric"><p>'+pick(en,cn)+"</p><b>"+value+"</b><span>"+note+"</span></div>";
+const set=(id,en,cn)=>$(id).textContent=pick(en,cn);
+const selected=()=>assessment.levels[level];
+const current=()=>samples[selected().passes[round].measurement_index];
+const nameOf=v=>num(v,5)+(openLoop?pick(" req/s"," 请求/秒"):pick(" clients"," 并发"));
+function decision(item){
+  const state={
+    rejected:pick("Outside limits","超出限制"),
+    insufficient:pick("Short test","证据不足"),
+    candidate:pick("Within screening limits","满足筛查条件")
+  };
+  const reasons={
+    request_errors:pick("incomplete requests","请求未完成"),
+    low_energy:pick("no detected signal","未检测到有效信号"),
+    ttfa:pick("playback delay","起播延时"),
+    signal:pick("signal delay","有声起点延时"),
+    stall:pick("playback stalls","播放卡顿"),
+    queue:pick("client queue","客户端排队"),
+    queue_growth:pick("queue growth","队列增长"),
+    drain:pick("long drain","排空过慢"),
+    signal_count:pick("too few audible responses","有声响应数不足"),
+    arrival_span:pick("short arrival span","请求时段过短"),
+    window_coverage:pick("incomplete window coverage","完整窗口不足"),
+    unpaired_rounds:pick("unpaired rounds","轮次未配对"),
+    unreached_concurrency:pick("target concurrency not sustained","未维持目标并发"),
+    below_realtime:pick("trimmed audio below real time","去首尾静音后未达实时")
+  };
+  const why=[...item.failed,...item.insufficient].map(k=>reasons[k]);
+  $("decision").dataset.status=item.status;
+  $("decision").innerHTML="<strong>"+state[item.status]+"</strong><span>"+(why.length?why.join(" · "):
+    pick("The selected load met the measured limits. Check quality and longer runs separately.","所选负载通过本次测量，仍需单独验证质量与长时间稳定性。"))+"</span>";
+}
+function choices(id,items,selectedIndex,action){
+  const el=$(id);
+  el.replaceChildren();
+  for(const [index,label,disabled] of items){
+    const b=document.createElement("button");
+    b.textContent=label;
+    b.setAttribute("aria-pressed",String(index===selectedIndex));
+    b.disabled=!!disabled;
+    b.onclick=()=>{
+      action(index);
+      el.querySelector("button[aria-pressed=true]").focus({preventScroll:true});
+    };
+    el.append(b);
+  }
+}
+function drawBars(){
+  choices("ranks",["p50","p95","p99","p100"].map(q=>[q,q==="p100"?pick("Max","最大"):q.toUpperCase()]),
+    percentile,q=>{percentile=q;drawBars()});
+  const rows=selected().passes.map(x=>samples[x.measurement_index]);
+  const entries=[
+    [pick("Client queue","客户端排队"),"client_queue_ms","#758d7c"],
+    [pick("First PCM","首个采样"),"first_pcm_ms","#739680"],
+    [pick("Playback ready","可起播"),"ttfa_ms","#19735e"],
+    [pick("First signal","首个有声片段"),"first_signal_play_ms","#b04c2b"]
+  ].map(([label,key,color])=>{
+    const values=rows.map(r=>r[key][percentile]).filter(x=>x!=null);
+    return [label,values.length?Math.max(...values):null,color];
+  });
+  const max=Math.max(1,...entries.map(e=>e[1]||0));
+  $("bars").innerHTML=entries.map(([name,value,color])=>
+    '<div class="track"><span>'+name+'</span><svg aria-hidden="true" viewBox="0 0 500 12" preserveAspectRatio="none">'+
+    '<rect width="500" height="12" rx="4" fill="#edf1ed"/><rect width="'+(500*(value||0)/max)+'" height="12" rx="4" fill="'+color+'"/>'+
+    '</svg><b>'+ms(value)+'</b></div>').join("");
+  set("balance","Each bar shows the largest round value for that percentile. All delays start at the scheduled request time. The first signal uses a "+num(plan.signal_dbfs)+" dBFS threshold during simulated playback.",
+    "各项均取各轮该分位数中的最大值，起点为计划发出请求的时间。首个有声片段按模拟播放时 "+num(plan.signal_dbfs)+" dBFS 的门限检测。");
+}
+function showRound(){
+  const row=current();
+  const pass=selected().passes[round];
+  $("sample").innerHTML='<div class="pair">'+
+    pair("Arrival span","请求时段",sec(row.arrival_span_s))+
+    pair("Total time","总耗时",sec(row.wall_s))+
+    pair("Completion P95","完成延时 P95",ms(row.complete_ms.p95))+
+    (openLoop?pair("Drain","排空耗时",sec(row.drain_s)):pair("Mean in flight","平均在途",num(row.mean_in_flight)))+
+    "</div>";
+  $("errors").textContent=Object.entries(row.errors).map(([k,n])=>k+" × "+n).join(" · ");
+  const titles=zh?["起点","完成 / 计划","无信号","起播 P95","有声 P95","排队 P95","最长卡顿¹"]:
+    ["Start","Done / sent","No signal","Playback P95","Signal P95","Queue P95","Max stall¹"];
+  const cell=(v,warn=false)=>'<td'+(warn?' class="warn"':'')+'>'+v+'</td>';
+  $("windows").innerHTML="<thead><tr>"+titles.map(x=>"<th>"+x+"</th>").join("")+"</tr></thead><tbody>"+
+    row.windows.map(w=>"<tr>"+cell(sec(w.start_s))+cell(w.completed+" / "+w.scheduled,w.completed!==w.scheduled)+
+      cell(w.low_energy_streams,!!w.low_energy_streams)+cell(ms(w.ttfa_p95_ms),w.ttfa_p95_ms>limits.max_ttfa_ms)+
+      cell(ms(w.first_signal_play_p95_ms),w.first_signal_play_p95_ms>limits.max_signal_ms)+
+      cell(ms(w.queue_p95_ms),w.queue_p95_ms>limits.max_queue_ms)+cell(ms(w.stall_max_ms),w.stall_max_ms>limits.max_stall_ms)+"</tr>").join("")+
+    "</tbody>";
+  set("windowNote",pass.full_windows+" complete "+plan.window_s+" s "+(pass.full_windows===1?"window.":"windows.")+" Partial windows count for delay checks. ¹ Largest total stall time on one stream.",
+    "完整窗口 "+pass.full_windows+" 个，每个 "+plan.window_s+" 秒。末尾不足一窗的请求也计入延时筛查。¹ 窗口内单条流累计卡顿时间的最大值。");
+}
+function costs(){
+  const item=selected();
+  const price=$("price").valueAsNumber, duty=$("duty").valueAsNumber;
+  const valid=Number.isFinite(price)&&Number.isFinite(duty)&&$("price").checkValidity()&&$("duty").checkValidity();
+  const volume=item.trimmed_audio_s_per_s*duty/100;
+  if(!valid||!volume){
+    $("result").textContent="—";
+    set("per",!item.trimmed_audio_s_per_s?"No measured signal":"Enter a cost and a valid duty cycle.",
+      !item.trimmed_audio_s_per_s?"没有检测到有声片段":"请输入费用和有效的使用比例。");
+  }else{
+    $("result").textContent=(price>0&&price/volume<0.0001?"< 0.0001":num(price/volume,4));
+    set("per","per hour of trimmed audio in your currency","每小时去首尾静音音频的成本，币种与输入一致");
+  }
+}
+function compare(){
+  const el=$("compare");
+  if(!comparison)return;
+  const entry=comparison.levels[level];
+  el.className="panel";
+  let text="<h2>"+pick("Paired baseline","配对基线")+"</h2>";
+  if(!entry.paired){
+    text+="<p>"+pick("Both runs at this load must meet the same screening limits before comparison.",
+      "相同负载下两次测量需均通过同一组筛查条件，才能给出配对结果。")+"</p>";
+  }else{
+    const signed=x=>(x>0?"+":"")+ms(x);
+    text+='<div class="pair">'+
+      pair("Playback P95 Δ","起播 P95 差值",signed(entry.worst_ttfa_p95_ms_delta))+
+      pair("Signal P95 Δ","有声 P95 差值",signed(entry.worst_signal_p95_ms_delta))+
+      pair("Trimmed throughput","去首尾静音吞吐比",factor(entry.trimmed_audio_s_per_s_ratio))+
+      pair("Audio duration","音频总时长比",factor(entry.audio_duration_ratio))+"</div>";
+    text+="<p>"+pick("Delays use the difference between the worst round P95 in each run, current minus baseline. Ratios divide the current run by the baseline. Verify voice and content before preferring either run.",
+    "延时差为当前测量与基线各自最慢一轮 P95 相减。倍率按当前测量除以基线。选择配置前须核对音色和内容。")+"</p>";
+  }
+  el.innerHTML=text;
+}
+
+function render(){
+  document.documentElement.lang=zh?"zh-Hans":"en";
+  document.title="AscendVox · "+pick("Speech delivery","语音服务测量");
+  const item=selected();
+  const count=item.passes.length;
+  set("lang","中文","English");
+  set("print","Print","打印");
+  set("topic","CosyVoice 2  /  "+(openLoop?"Arrival rate":"Concurrency"),"CosyVoice 2  /  "+(openLoop?"固定到达率":"固定并发"));
+  set("title","Speech delivery","语音服务测量");
+  $("label").textContent=report.label;
+  set("context",num(plan.unique_inputs)+" unique inputs · "+(plan.rounds===1?"1 round":count+" of "+plan.rounds+" rounds")+" · "+ms(plan.buffer_ms)+" playback buffer",
+    num(plan.unique_inputs)+" 个不同输入 · 已执行 "+count+" / "+plan.rounds+" 轮 · 起播缓冲 "+ms(plan.buffer_ms));
+  $("id").textContent="SHA-256  "+report.digest.slice(0,12);
+  $("selector").setAttribute("aria-label",pick("Load","负载"));
+  choices("selector",assessment.levels.map((x,i)=>[i,nameOf(x.level),!x.passes.length]),level,i=>{
+    level=i;round=0;render();
+  });
+  decision(item);
+  const span=item.worst_signal_p95_ms;
+  $("summary").innerHTML=
+    metric("Completed","已完成",num(item.completed)+"<i>/ "+num(item.scheduled)+"</i>",
+      unit(item.requests_per_s,pick("responses/s","条/秒")))+
+    metric("Playback P95","起播 P95",item.worst_ttfa_p95_ms==null?"—":num(item.worst_ttfa_p95_ms,1)+"<i>ms</i>",
+      pick("With playback buffer","包含起播缓冲"))+
+    metric("First signal P95","首个有声片段 P95",span==null?"—":num(span,1)+"<i>ms</i>",
+      pick("At simulated playback","按模拟播放时间"))+
+    metric("Stalled streams","卡顿流数",num(item.stalled_streams),pick("Worst total ","最大累计 ")+ms(item.stall_max_ms));
+  set("latency","Time to speech","从请求到发声");
+  drawBars();
+  set("service","Audio throughput","音频吞吐");
+  $("delivery").innerHTML=pair("All audio","全部音频",factor(item.audio_s_per_s))+
+    pair("Edges trimmed","去首尾静音",factor(item.trimmed_audio_s_per_s))+
+    pair("Audio produced","合成时长",sec(item.audio_s))+
+    pair("Elapsed","实际耗时",sec(item.wall_s))+
+    pair("Peak in flight","峰值在途请求",num(item.peak_in_flight))+
+    pair("No signal","无信号流数",num(item.low_energy_streams));
+  set("signal","Audio seconds per elapsed second. Trimming removes the leading and trailing regions below the signal threshold.",
+    "倍率为每秒产生的音频秒数。去首尾静音时只去掉首尾低于门限的部分。");
+  set("history","Delivery by arrival window","分时段表现");
+  set("pick","Round","轮次");
+  $("round").replaceChildren(...item.passes.map((x,i)=>new Option(
+    x.round+" · "+(x.direction==="up"?pick("Ascending","升序"):pick("Descending","降序")),i)));
+  $("round").selectedIndex=round;
+  showRound();
+  compare();
+  set("costTitle","Estimate a running cost","估算运行成本");
+  set("priceLabel","Total cost per server hour","整机每小时总费用");
+  set("dutyLabel","Time at this load (%)","该负载占用时间 (%)");
+  set("explain","Assumes this measured throughput while active, no audio while idle and a constant hourly price. Excludes quality rejections and retries.",
+    "按工作时维持本次吞吐、空闲时不生成音频、每小时固定计费估算。未计入音质不合格及重试成本。");
+  costs();
+  set("limits","Screening criteria","本次筛查条件");
+  $("bound").innerHTML=pair("Playback P95 ≤","起播 P95 ≤",ms(limits.max_ttfa_ms))+
+    pair("Signal P95 ≤","有声起点 P95 ≤",ms(limits.max_signal_ms))+
+    pair("Signals per round ≥","每轮有声响应 ≥",num(limits.min_count))+
+    pair("Arrival span ≥","每轮请求时段 ≥",sec(limits.min_duration_s));
+  set("rule","Use paired rounds, at least "+report.windows+" full windows per round and at least "+report.per_window+" responses with signal per full window.",
+    "升降两轮成对。每轮至少 "+report.windows+" 个完整窗口，每个完整窗口至少 "+report.per_window+" 条有声响应。");
+  set("auditLabel","Measurement details","测量详情");
+  const cand=assessment.highest_contiguous_candidate;
+  $("audit").innerHTML="<p>"+pick("Highest contiguous screening candidate","连续通过筛查的最高负载")+" &nbsp; "+
+    (cand==null?pick("None","无"):nameOf(cand))+"</p><p>"+
+    pick("Warm-up","预热")+" "+num(plan.warmup)+" · "+pick("Inputs","输入")+" "+num(plan.inputs)+" × "+num(plan.repeat)+" · "+
+    pick("Request timeout","请求超时")+" "+sec(plan.timeout)+" · "+pick("Stall limit","累计卡顿上限")+" "+ms(limits.max_stall_ms)+"</p>"+
+    "<p>"+(openLoop?pick("Workers","客户端线程")+" "+num(plan.workers)+" · "+pick("Queue P95 ≤ ","排队 P95 ≤ ")+ms(limits.max_queue_ms)+
+    " · "+pick("Queue growth ≤ ","排队增长 ≤ ")+ms(limits.max_queue_growth_ms)+" · "+pick("Drain ≤ ","排空 ≤ ")+sec(limits.max_drain_s)+
+    pick(" and "," 且 ≤ ")+num(limits.max_drain_ratio*100)+pick("% of arrival span","% 请求时段"):
+    pick("Minimum mean occupancy ","最低平均占用率 ")+num(limits.min_occupancy*100)+"%")+"</p>"+
+    [["SHA-256",report.digest],[pick("Fixture","测试条件"),plan.fixture_sha256],
+     [pick("Workload","输入清单"),plan.workload_sha256],[pick("Baseline","基线"),comparison?.baseline_digest]]
+    .filter(x=>x[1]).map(([name,value])=>"<p>"+name+"<code>"+value+"</code></p>").join("");
+  set("foot","A capacity screen cannot establish speech quality or sustained service limits. Verify the selected configuration on the target device and the intended call path.",
+    "本页仅供容量初筛。音质、可持续负载及电话链路效果需要在目标环境中单独验证。");
+}
+$("lang").onclick=()=>{zh=!zh;render()};
+$("print").onclick=()=>window.print();
+$("round").onchange=e=>{round=e.target.selectedIndex;showRound()};
+$("price").value=report.hourly??"";
+$("price").oninput=$("duty").oninput=costs;
+render();
+</script>
+</body>
+</html>

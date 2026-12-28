@@ -39,6 +39,11 @@ def inspect_sources():
     for prefix in ("tools", "examples"):
         for p in (ROOT / prefix).rglob("*.py"):
             visit(p.name, p.read_bytes())
+    inspect_kernel_plans()
+    print(f"Verified runtime inventory and compiled {compiled} Python modules", flush=True)
+
+
+def inspect_kernel_plans():
     jobs = json.loads(source_file("compile471.json").read_bytes())
     for directory in ("op207", "op249"):
         plan_file = source_file(directory + "/plan.json")
@@ -48,9 +53,8 @@ def inspect_sources():
         plan = json.loads(plan_file.read_bytes())
         check(plan["source"] in plan["inputs"], "missing kernel source")
         for name, pin in plan["inputs"].items():
-            data = (plan_file.parent / name).read_bytes()
+            data = source_file(directory + '/' + name).read_bytes()
             check(hashlib.sha256(data).hexdigest() == pin, "kernel input mismatch: " + name)
-    print(f"Verified runtime inventory and compiled {compiled} Python modules", flush=True)
 
 
 def streaming(doc, online, windows):
@@ -127,9 +131,22 @@ def measurements():
     print("Offline throughput and word-error totals agree with the published tables")
 
 
+def check_cli(runtime):
+    for command in ("up", "register", "inspect", "verify-model", "select", "offline",
+                    "transcribe", "prepare-calibration", "replay-registered", "compare-registered",
+                    "online --profile short144"):
+        help_text = subprocess.run([sys.executable, "-B", "launcher.py", *command.split(), "--help"],
+                                   cwd=runtime, stdout=subprocess.PIPE, check=True, timeout=60)
+        check(b"usage:" in help_text.stdout.lower(), "missing help output for " + command)
+    print("CLI entry points verified")
+
+
 def main():
     if not __debug__ or sys.version_info < (3, 11):
         raise SystemExit("Use Python 3.11+ with assertions enabled")
+    if not (ROOT / "app/addon752.tgz").is_file():
+        raise SystemExit("Source checkout: run tools/check_research.py. "
+                         "For the full release check, first use tools/stage_runtime.py.")
     inspect_sources()
     measurements()
     with tempfile.TemporaryDirectory() as folder:
@@ -139,12 +156,7 @@ def main():
         materialize(archive, runtime)
         for command in (["asr.py", "doctor"], ["checks/tests705.py", "--app", "."]):
             subprocess.run([sys.executable, "-B", *command], cwd=runtime, check=True)
-        for command in ("up", "register", "inspect", "verify-model", "select", "offline",
-                        "transcribe", "prepare-calibration", "online --profile short144"):
-            help_text = subprocess.run([sys.executable, "-B", "launcher.py", *command.split(), "--help"],
-                                       cwd=runtime, stdout=subprocess.PIPE, check=True, timeout=60)
-            check(b"usage:" in help_text.stdout.lower(), "missing help output for " + command)
-        print("CLI entry points verified")
+        check_cli(runtime)
     print("PASS offline checks")
 
 

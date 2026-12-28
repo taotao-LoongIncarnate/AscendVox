@@ -1,0 +1,904 @@
+{
+  "aliases": {
+    "base": "Systran/faster-whisper-base",
+    "base.en": "Systran/faster-whisper-base.en",
+    "distil-large-v2": "Systran/faster-distil-whisper-large-v2",
+    "distil-large-v3": "Systran/faster-distil-whisper-large-v3",
+    "distil-large-v3.5": "distil-whisper/distil-large-v3.5-ct2",
+    "distil-medium.en": "Systran/faster-distil-whisper-medium.en",
+    "distil-small.en": "Systran/faster-distil-whisper-small.en",
+    "large": "Systran/faster-whisper-large-v3",
+    "large-v1": "Systran/faster-whisper-large-v1",
+    "large-v2": "Systran/faster-whisper-large-v2",
+    "large-v3": "Systran/faster-whisper-large-v3",
+    "large-v3-turbo": "mobiuslabsgmbh/faster-whisper-large-v3-turbo",
+    "medium": "Systran/faster-whisper-medium",
+    "medium.en": "Systran/faster-whisper-medium.en",
+    "small": "Systran/faster-whisper-small",
+    "small.en": "Systran/faster-whisper-small.en",
+    "tiny": "Systran/faster-whisper-tiny",
+    "tiny.en": "Systran/faster-whisper-tiny.en",
+    "turbo": "mobiuslabsgmbh/faster-whisper-large-v3-turbo"
+  },
+  "models": {
+    "Axiveri/NaijaVox-2.0": {
+      "files": {
+        "config.json": {
+          "bytes": 1225,
+          "sha256": "c6ecf6d149df20719c225de27ce65288c086eaca241d2c13ff2844ee0ff4d421"
+        },
+        "generation_config.json": {
+          "bytes": 203,
+          "sha256": "af2405dab60b5cd6d567125d836663cf9bc5213b065606afe0f2556ca2b7606b"
+        },
+        "model.safetensors": {
+          "bytes": 3087136096,
+          "sha256": "7d026e7088605bf2cfa35c8e00985ab4284f6a02ef29e80c2d2465556a6309f7"
+        },
+        "preprocessor_config.json": {
+          "bytes": 340,
+          "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711"
+        },
+        "processor_config.json": {
+          "bytes": 410,
+          "sha256": "8efb801da889b24fc64a28d0af16d376852508aefb97d497a4c6d2200b114a33"
+        },
+        "tokenizer.json": {
+          "bytes": 3931010,
+          "sha256": "1c628988b6fa1e7a394a44bc15a0a8587b01e5ae63a15495f71cfb1bb841c6dd"
+        },
+        "tokenizer_config.json": {
+          "bytes": 2069,
+          "sha256": "adc074a2172a54df20de1a486c161f0b6f407a331d6551b47c59357345c0ac25"
+        }
+      },
+      "license": "apache-2.0",
+      "revision": "22b94de94e59419cc9d6e25e6eaeceb1f1c42d00"
+    },
+    "Systran/faster-distil-whisper-large-v2": {
+      "files": {
+        "config.json": {
+          "bytes": 2657,
+          "sha256": "721df87877126490ba0060bbecac3e75d66ea49daceed46c376c59680cdd922f"
+        },
+        "model.bin": {
+          "bytes": 1512556667,
+          "sha256": "b415593cd109c0418d42ecb106c40ae45c8229cb4090e67db12243901e071ab3"
+        },
+        "preprocessor_config.json": {
+          "bytes": 339,
+          "sha256": "a6a76d28c93edb273669eb9e0b0636a2bddbb1272c3261e47b7ca6dfdbac1b8d"
+        },
+        "tokenizer.json": {
+          "bytes": 2481187,
+          "sha256": "56633aee7338579d67d4ee85651f79f690c640d13a652465e5afbe79c437dfa8"
+        },
+        "vocabulary.json": {
+          "bytes": 1068103,
+          "sha256": "5ad28279db5e546349708b9a74736e2c018737ac5a600f1048f1f26c99b85b47"
+        }
+      },
+      "license": "mit",
+      "revision": "fe9b404fc56de3f7c38606ef9ba6fd83526d05e4"
+    },
+    "Systran/faster-distil-whisper-large-v3": {
+      "files": {
+        "config.json": {
+          "bytes": 2690,
+          "sha256": "90c55f775cc4e0bb17293d0bf12f96557a486f20dea886fabd8e6075a3588b21"
+        },
+        "model.bin": {
+          "bytes": 1512927867,
+          "sha256": "b79368e19b6623813609431a6e5ee309a71506701ebc49fd7820e692dec7c5f5"
+        },
+        "preprocessor_config.json": {
+          "bytes": 340,
+          "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711"
+        },
+        "tokenizer.json": {
+          "bytes": 2480617,
+          "sha256": "6d8cbd7cd0d8d5815e478dac67b85a26bbe77c1f5e0c6d76d1ce2abc0e5f21ca"
+        },
+        "vocabulary.json": {
+          "bytes": 1068114,
+          "sha256": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1"
+        }
+      },
+      "license": "mit",
+      "revision": "c3058b475261292e64a0412df1d2681c06260fab"
+    },
+    "Systran/faster-distil-whisper-medium.en": {
+      "files": {
+        "config.json": {
+          "bytes": 2574,
+          "sha256": "8fbd09f4b35e38db19b1cf43ed4d812b8da7c6b791aafbc93b37dc82f198ab70"
+        },
+        "model.bin": {
+          "bytes": 788826555,
+          "sha256": "d4cb75d823dcd2647191064da76f026774c06c036908f38456165368d0e2d66a"
+        },
+        "preprocessor_config.json": {
+          "bytes": 339,
+          "sha256": "a6a76d28c93edb273669eb9e0b0636a2bddbb1272c3261e47b7ca6dfdbac1b8d"
+        },
+        "tokenizer.json": {
+          "bytes": 2405678,
+          "sha256": "79eb6cded9fd5d31cc83def0bc5fc9b3afa4973df1da4c7fbc89c44adfa8fe32"
+        },
+        "vocabulary.json": {
+          "bytes": 825480,
+          "sha256": "4dadfee7c4a871665f65c06037f5f5ec893fb2d7f5eb4cf11063618e31dbe11a"
+        }
+      },
+      "license": "mit",
+      "revision": "80ddfce281f77766d8943d63109199fc8145dfa5"
+    },
+    "Systran/faster-distil-whisper-small.en": {
+      "files": {
+        "config.json": {
+          "bytes": 2812,
+          "sha256": "b571ae8022a34c1df50876a65b5f813a5c22e5ee3b87bc0e4db5662dfc9c2c3d"
+        },
+        "model.bin": {
+          "bytes": 332308257,
+          "sha256": "1187de3982cdcf962a2fb8f797e429fb4651b875b18fe9ce50b58b52fc9072b7"
+        },
+        "preprocessor_config.json": {
+          "bytes": 339,
+          "sha256": "a6a76d28c93edb273669eb9e0b0636a2bddbb1272c3261e47b7ca6dfdbac1b8d"
+        },
+        "tokenizer.json": {
+          "bytes": 2405466,
+          "sha256": "c9c77688528c0509abbd41873edab16384b8f041531b1d3092ab4d1d83a02a50"
+        },
+        "vocabulary.json": {
+          "bytes": 825480,
+          "sha256": "4dadfee7c4a871665f65c06037f5f5ec893fb2d7f5eb4cf11063618e31dbe11a"
+        }
+      },
+      "license": "mit",
+      "revision": "ef77d90526ccd62cde3808ee70626a01e5cf83e4"
+    },
+    "Systran/faster-whisper-base": {
+      "files": {
+        "config.json": {
+          "bytes": 2309,
+          "sha256": "56a6d8110d311f19c8f0471e562832c7527f146b567275bfca59fcf7c184da9a"
+        },
+        "model.bin": {
+          "bytes": 145217532,
+          "sha256": "d01c3014881c9c6f3133c182f3d2887eb6ca1c789a7538c5c007196857a0a6a9"
+        },
+        "tokenizer.json": {
+          "bytes": 2203239,
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        "vocabulary.txt": {
+          "bytes": 459861,
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      },
+      "license": "mit",
+      "revision": "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66"
+    },
+    "Systran/faster-whisper-base.en": {
+      "files": {
+        "config.json": {
+          "bytes": 2227,
+          "sha256": "f3bc3821e9fc76a27bae538e11ae5b677dcdd352b4600429ce7951d398569aeb"
+        },
+        "model.bin": {
+          "bytes": 145216508,
+          "sha256": "2a166925539a16005f14ff328359f9b9adb9dc4fb631bb3b227526862e93e2ef"
+        },
+        "tokenizer.json": {
+          "bytes": 2128466,
+          "sha256": "929c5252409436dce1b38a75d1abbcb5e132d170d8e324e4e04ed915fa2d22df"
+        },
+        "vocabulary.txt": {
+          "bytes": 422309,
+          "sha256": "ff77588746d3a2595d32ab5b69ffd7b95ce2441ac57533cb66fc3eb575a115cf"
+        }
+      },
+      "license": "mit",
+      "revision": "3d3d5dee26484f91867d81cb899cfcf72b96be6c"
+    },
+    "Systran/faster-whisper-large-v1": {
+      "files": {
+        "config.json": {
+          "bytes": 2352,
+          "sha256": "98eb866f6d98c38224aa2f13fc9854f75fa01280714e945f7e803aa8b16e2b4b"
+        },
+        "model.bin": {
+          "bytes": 3086912962,
+          "sha256": "a3cce8081a5414206ab09a80aa410ebf9965feef52adafeead13f4a83398b1d1"
+        },
+        "tokenizer.json": {
+          "bytes": 2203239,
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        "vocabulary.txt": {
+          "bytes": 459861,
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      },
+      "license": "mit",
+      "revision": "b07c8d4be0be90092aa01a29c975077acb8d15c9"
+    },
+    "Systran/faster-whisper-large-v2": {
+      "files": {
+        "config.json": {
+          "bytes": 2796,
+          "sha256": "d86b7a7664a12559d644aa210a32ce9a7e03913e794b7ea4fb7182de69e273a7"
+        },
+        "model.bin": {
+          "bytes": 3086912962,
+          "sha256": "bf2a9746382e1aa7ffff6b3a0d137ed9edbd9670c3b87e5d35f5e85e70d0333a"
+        },
+        "tokenizer.json": {
+          "bytes": 2203239,
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        "vocabulary.txt": {
+          "bytes": 459861,
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      },
+      "license": "mit",
+      "revision": "f0fe81560cb8b68660e564f55dd99207059c092e"
+    },
+    "Systran/faster-whisper-large-v3": {
+      "files": {
+        "config.json": {
+          "bytes": 2394,
+          "sha256": "a9306624f5ec14270a014b647e5c316b6e03a662c369758d1b90697a7b0655b9"
+        },
+        "model.bin": {
+          "bytes": 3087284237,
+          "sha256": "69f74147e3334731bc3a76048724833325d2ec74642fb52620eda87352e3d4f1"
+        },
+        "preprocessor_config.json": {
+          "bytes": 340,
+          "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711"
+        },
+        "tokenizer.json": {
+          "bytes": 2480617,
+          "sha256": "6d8cbd7cd0d8d5815e478dac67b85a26bbe77c1f5e0c6d76d1ce2abc0e5f21ca"
+        },
+        "vocabulary.json": {
+          "bytes": 1068114,
+          "sha256": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1"
+        }
+      },
+      "license": "mit",
+      "revision": "edaa852ec7e145841d8ffdb056a99866b5f0a478"
+    },
+    "Systran/faster-whisper-medium": {
+      "files": {
+        "config.json": {
+          "bytes": 2257,
+          "sha256": "3622a2ddc41ec0e0fd4e68c13c6830f03b90c38d89aaad184de02c8c642cf807"
+        },
+        "model.bin": {
+          "bytes": 1527906378,
+          "sha256": "9b45e1009dcc4ab601eff815b61d80e60ce3fd8c74c1a14f4a282258286b51ae"
+        },
+        "tokenizer.json": {
+          "bytes": 2203239,
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        "vocabulary.txt": {
+          "bytes": 459861,
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      },
+      "license": "mit",
+      "revision": "08e178d48790749d25932bbc082711ddcfdfbc4f"
+    },
+    "Systran/faster-whisper-medium.en": {
+      "files": {
+        "config.json": {
+          "bytes": 2643,
+          "sha256": "4a1848ebabe7938d9797c15a2e8e4ce1d36e6fd4a43d096ae5955257c67c7962"
+        },
+        "model.bin": {
+          "bytes": 1527904330,
+          "sha256": "11b220779aea4c6f3ce9d2549c8a95ea869ed84066864b999531ef53e594fe5b"
+        },
+        "tokenizer.json": {
+          "bytes": 2128466,
+          "sha256": "929c5252409436dce1b38a75d1abbcb5e132d170d8e324e4e04ed915fa2d22df"
+        },
+        "vocabulary.txt": {
+          "bytes": 422309,
+          "sha256": "ff77588746d3a2595d32ab5b69ffd7b95ce2441ac57533cb66fc3eb575a115cf"
+        }
+      },
+      "license": "mit",
+      "revision": "a29b04bd15381511a9af671baec01072039215e3"
+    },
+    "Systran/faster-whisper-small": {
+      "files": {
+        "config.json": {
+          "bytes": 2370,
+          "sha256": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828"
+        },
+        "model.bin": {
+          "bytes": 483546902,
+          "sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671"
+        },
+        "tokenizer.json": {
+          "bytes": 2203239,
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        "vocabulary.txt": {
+          "bytes": 459861,
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      },
+      "license": "mit",
+      "revision": "536b0662742c02347bc0e980a01041f333bce120"
+    },
+    "Systran/faster-whisper-small.en": {
+      "files": {
+        "config.json": {
+          "bytes": 2657,
+          "sha256": "666a9605530ac1f61fa8177f3702b4dacec9966749e42610839fcc32661d5fae"
+        },
+        "model.bin": {
+          "bytes": 483545366,
+          "sha256": "62b2a45b05ee59acb4a5341b33ee35e041395d378d418a18acfe4c9e768ee37a"
+        },
+        "tokenizer.json": {
+          "bytes": 2128466,
+          "sha256": "929c5252409436dce1b38a75d1abbcb5e132d170d8e324e4e04ed915fa2d22df"
+        },
+        "vocabulary.txt": {
+          "bytes": 422309,
+          "sha256": "ff77588746d3a2595d32ab5b69ffd7b95ce2441ac57533cb66fc3eb575a115cf"
+        }
+      },
+      "license": "mit",
+      "revision": "d1d751a5f8271d482d14ca55d9e2deeebbae577f"
+    },
+    "Systran/faster-whisper-tiny": {
+      "files": {
+        "config.json": {
+          "bytes": 2249,
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+        },
+        "model.bin": {
+          "bytes": 75538270,
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+        },
+        "tokenizer.json": {
+          "bytes": 2203239,
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+        },
+        "vocabulary.txt": {
+          "bytes": 459861,
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+        }
+      },
+      "license": "mit",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356"
+    },
+    "Systran/faster-whisper-tiny.en": {
+      "files": {
+        "config.json": {
+          "bytes": 2317,
+          "sha256": "14b1b421a90349bc551b881461426b561a874049cb9e4c4864f2ca384f6a7cc5"
+        },
+        "model.bin": {
+          "bytes": 75537502,
+          "sha256": "1a5afae06a4db91c975c9a9d78be5cc110ee4ea022ad57d55492e4550e936b2a"
+        },
+        "tokenizer.json": {
+          "bytes": 2128466,
+          "sha256": "929c5252409436dce1b38a75d1abbcb5e132d170d8e324e4e04ed915fa2d22df"
+        },
+        "vocabulary.txt": {
+          "bytes": 422309,
+          "sha256": "ff77588746d3a2595d32ab5b69ffd7b95ce2441ac57533cb66fc3eb575a115cf"
+        }
+      },
+      "license": "mit",
+      "revision": "0d3d19a32d3338f10357c0889762bd8d64bbdeba"
+    },
+    "distil-whisper/distil-large-v2": {
+      "files": {
+        "config.json": {
+          "bytes": 2397,
+          "sha256": "44ccbf6012fa6d874ee9beeb858d26a793b344de650ea0c8980642fdaeaad73d"
+        },
+        "generation_config.json": {
+          "bytes": 3622,
+          "sha256": "7bb671b5ab6da1ee66b7d5e8a7b93c4df33f1f2ecbe14d15ad1de3f0de7a27b6"
+        },
+        "model.safetensors": {
+          "bytes": 1512503272,
+          "sha256": "e963218f6d56998131faff25ab65be4a60a0d395be3e2b12f978d21735d18036"
+        },
+        "preprocessor_config.json": {
+          "bytes": 339,
+          "sha256": "a6a76d28c93edb273669eb9e0b0636a2bddbb1272c3261e47b7ca6dfdbac1b8d"
+        },
+        "tokenizer.json": {
+          "bytes": 2481187,
+          "sha256": "56633aee7338579d67d4ee85651f79f690c640d13a652465e5afbe79c437dfa8"
+        }
+      },
+      "license": "mit",
+      "revision": "d40498c230e09709e98baad30dc0a6de44c67400"
+    },
+    "distil-whisper/distil-large-v3": {
+      "files": {
+        "config.json": {
+          "bytes": 1372,
+          "sha256": "ef5ee106790d92c963ffba0f80c2986fb2ce7bd24593cb93d851b72c037e4ad0"
+        },
+        "generation_config.json": {
+          "bytes": 4247,
+          "sha256": "8350daa60c321d1f5a7996a3189a37d88d6fbc1bd69a3c3fe172361afa6086b5"
+        },
+        "model.safetensors": {
+          "bytes": 1512874472,
+          "sha256": "065e3775409aa2fb0e6893a91f7210d3f4c930536ab79acaa56dafbf7be3a475"
+        },
+        "preprocessor_config.json": {
+          "bytes": 340,
+          "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711"
+        },
+        "tokenizer.json": {
+          "bytes": 2480617,
+          "sha256": "6d8cbd7cd0d8d5815e478dac67b85a26bbe77c1f5e0c6d76d1ce2abc0e5f21ca"
+        }
+      },
+      "license": "mit",
+      "revision": "8d451f7dd78e428d06b6b2f4ee2b2b43f24932f5"
+    },
+    "distil-whisper/distil-large-v3.5": {
+      "files": {
+        "config.json": {
+          "bytes": 1249,
+          "sha256": "515a10a9979258d3fc71cf79b2cd055c189f07d78879a15bd9bc282673308b85"
+        },
+        "generation_config.json": {
+          "bytes": 4249,
+          "sha256": "b521c66612bd95be36c154f2d3904f6e4ea3be481a18a48f293d66791f60cf98"
+        },
+        "model.safetensors": {
+          "bytes": 3025686376,
+          "sha256": "76ec9f754fc4b4810845dc36b71d1897c1342e702810c179e1569690084cfb0c"
+        },
+        "preprocessor_config.json": {
+          "bytes": 340,
+          "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711"
+        },
+        "tokenizer.json": {
+          "bytes": 2480645,
+          "sha256": "b3c8202bbf06d8ee4232c5984baa563784ac4737e2e7fdc42fa180200d3cfcdb"
+        }
+      },
+      "license": "mit",
+      "revision": "728a7691f3ff1d3d971528d3203a6e9559165d41"
+    },
+    "distil-whisper/distil-large-v3.5-ct2": {
+      "files": {
+        "config.json": {
+          "bytes": 2690,
+          "sha256": "90c55f775cc4e0bb17293d0bf12f96557a486f20dea886fabd8e6075a3588b21"
+        },
+        "model.bin": {
+          "bytes": 1512927867,
+          "sha256": "c58b88b8585ffcd2135fddaaf421ce72cb223b32edea70d156aed1dea319a119"
+        },
+        "preprocessor_config.json": {
+          "bytes": 340,
+          "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711"
+        },
+        "tokenizer.json": {
+          "bytes": 2480645,
+          "sha256": "b3c8202bbf06d8ee4232c5984baa563784ac4737e2e7fdc42fa180200d3cfcdb"
+        },
+        "vocabulary.json": {
+          "bytes": 1068114,
+          "sha256": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1"
+        }
+      },
+      "license": "mit",
+      "revision": "9793ccc07920e0f830e1dba0343efcdf0ef8c903"
+    },
+    "distil-whisper/distil-medium.en": {
+      "files": {
+        "config.json": {
+          "bytes": 2264,
+          "sha256": "cb33648304b0ecc2d627a49e56759da8f2f73b9ab6b2071854ec81c1eeea705c"
+        },
+        "generation_config.json": {
+          "bytes": 1311,
+          "sha256": "265c561805358b68a863e0a07b19b81d2d5673d6ae9f5ad0c542729d7d84c6e7"
+        },
+        "model.safetensors": {
+          "bytes": 788798920,
+          "sha256": "1ba7295420ad3e1ce2fe5f7e150b72f2adfd1f9f05925d806481a7391a8708ee"
+        },
+        "preprocessor_config.json": {
+          "bytes": 339,
+          "sha256": "a6a76d28c93edb273669eb9e0b0636a2bddbb1272c3261e47b7ca6dfdbac1b8d"
+        },
+        "tokenizer.json": {
+          "bytes": 2405678,
+          "sha256": "79eb6cded9fd5d31cc83def0bc5fc9b3afa4973df1da4c7fbc89c44adfa8fe32"
+        }
+      },
+      "license": "mit",
+      "revision": "6e61418885eaf4d5cc9f64e508e80ac5b4c052b7"
+    },
+    "distil-whisper/distil-small.en": {
+      "files": {
+        "config.json": {
+          "bytes": 2262,
+          "sha256": "077f053cb2c0f7163dd04048546a3588d55c2abce3055d5d119f5b2e2ef7bd73"
+        },
+        "generation_config.json": {
+          "bytes": 1918,
+          "sha256": "dbb04007611af5ae0a7557f4392e8d9c37f149e33685f457765f6a522249f3db"
+        },
+        "model.safetensors": {
+          "bytes": 332297344,
+          "sha256": "b1312c5e27c750ea877235ae51b47b9b42d1298d17d387bec4b58a00fe644f50"
+        },
+        "preprocessor_config.json": {
+          "bytes": 339,
+          "sha256": "a6a76d28c93edb273669eb9e0b0636a2bddbb1272c3261e47b7ca6dfdbac1b8d"
+        },
+        "tokenizer.json": {
+          "bytes": 2405466,
+          "sha256": "c9c77688528c0509abbd41873edab16384b8f041531b1d3092ab4d1d83a02a50"
+        }
+      },
+      "license": "mit",
+      "revision": "9e4a67ca4569c30be43a3fe7fba1621e504f0093"
+    },
+    "mobiuslabsgmbh/faster-whisper-large-v3-turbo": {
+      "files": {
+        "config.json": {
+          "bytes": 2263,
+          "sha256": "b0253ea6c0d3bea6b1e19e91a02acfd3b53f4467362efcb5a3e6b16c9b3a9b7e"
+        },
+        "model.bin": {
+          "bytes": 1617884929,
+          "sha256": "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da"
+        },
+        "preprocessor_config.json": {
+          "bytes": 340,
+          "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711"
+        },
+        "tokenizer.json": {
+          "bytes": 2710337,
+          "sha256": "297b13372ac43916285644fb9687add3cc62ee2a1adb60da3dc25cc94c1871fd"
+        },
+        "vocabulary.json": {
+          "bytes": 1068114,
+          "sha256": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1"
+        }
+      },
+      "license": "mit",
+      "revision": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf"
+    },
+    "openai/whisper-base": {
+      "files": {
+        "config.json": {
+          "bytes": 1983,
+          "sha256": "a153c53883a6799b6f056b4a8d1a515c9926d03994682ba88a7616618d7da0c1"
+        },
+        "generation_config.json": {
+          "bytes": 3807,
+          "sha256": "444b3f636d2fff89dd9ecf549e2a085b61f7ff0fa0246d4628bac6a3b8cc9ba4"
+        },
+        "model.safetensors": {
+          "bytes": 290403936,
+          "sha256": "07cadb9f25677c8d50df603e66a98fbd842cce45047139baeb16e6219a1e807b"
+        },
+        "preprocessor_config.json": {
+          "bytes": 184990,
+          "sha256": "9b5cd03a36fbb8a627c64d98a5b5b126ead95a77720723944487311f0110b666"
+        },
+        "tokenizer.json": {
+          "bytes": 2480466,
+          "sha256": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566"
+        }
+      },
+      "license": "apache-2.0",
+      "revision": "e37978b90ca9030d5170a5c07aadb050351a65bb"
+    },
+    "openai/whisper-base.en": {
+      "files": {
+        "config.json": {
+          "bytes": 1937,
+          "sha256": "160c1df40a60d4ef5a6014d536fd845c33aabfd1f318458ac7f87cfe91ebbe76"
+        },
+        "generation_config.json": {
+          "bytes": 1531,
+          "sha256": "c5750f05d94777579e00ce26ef65e5d87c108439f90e3ac519df2587b9d5d41f"
+        },
+        "model.safetensors": {
+          "bytes": 290401888,
+          "sha256": "d4dd5542fd6a1d35639e21384238f3bfe6c557c849d392b5905d33ee29e71db5"
+        },
+        "preprocessor_config.json": {
+          "bytes": 184990,
+          "sha256": "9b5cd03a36fbb8a627c64d98a5b5b126ead95a77720723944487311f0110b666"
+        },
+        "tokenizer.json": {
+          "bytes": 2405679,
+          "sha256": "5eb60cec1e77aeeb6869a2bb5a8e01a84c3fe5d072d75369343021fe6f5310d0"
+        }
+      },
+      "license": "apache-2.0",
+      "revision": "911407f4214e0e1d82085af863093ec0b66f9cd6"
+    },
+    "openai/whisper-large": {
+      "files": {
+        "config.json": {
+          "bytes": 1990,
+          "sha256": "7ba51d4053353de552297946df1692c1179a1fffd2ebf40c8a1f608fd2b9e97a"
+        },
+        "generation_config.json": {
+          "bytes": 3850,
+          "sha256": "98d27db1dd795a89554115cd2ce9df84076b2df04e463d9ae387a9c12b5e4555"
+        },
+        "model.safetensors": {
+          "bytes": 6173370152,
+          "sha256": "27d753181b54178da228555dbc57fe639f6624ca470d83d35e500b22df0ab7e6"
+        },
+        "preprocessor_config.json": {
+          "bytes": 184990,
+          "sha256": "9b5cd03a36fbb8a627c64d98a5b5b126ead95a77720723944487311f0110b666"
+        },
+        "tokenizer.json": {
+          "bytes": 2480466,
+          "sha256": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566"
+        }
+      },
+      "license": "apache-2.0",
+      "revision": "4ef9b41f0d4fe232daafdb5f76bb1dd8b23e01d7"
+    },
+    "openai/whisper-large-v2": {
+      "files": {
+        "config.json": {
+          "bytes": 1993,
+          "sha256": "5f1573015838f8d679678b09354b537061561c55fd22eecd129ef4cf8588a470"
+        },
+        "generation_config.json": {
+          "bytes": 4294,
+          "sha256": "031721643aab5be7250eb668c6b9b5c67d2549420522ac1291bfd346bfff6297"
+        },
+        "model.safetensors": {
+          "bytes": 6173370152,
+          "sha256": "57a1ba2a82c093cabff2541409ae778c97145378b9ddfa722763cb1cb8f9020b"
+        },
+        "preprocessor_config.json": {
+          "bytes": 184990,
+          "sha256": "9b5cd03a36fbb8a627c64d98a5b5b126ead95a77720723944487311f0110b666"
+        },
+        "tokenizer.json": {
+          "bytes": 2480466,
+          "sha256": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566"
+        }
+      },
+      "license": "apache-2.0",
+      "revision": "ae4642769ce2ad8fc292556ccea8e901f1530655"
+    },
+    "openai/whisper-large-v3": {
+      "files": {
+        "config.json": {
+          "bytes": 1272,
+          "sha256": "ad0e8d1e46f4d01f7861a21509e5d0f977d6cc1f367a370603c92541d819807b"
+        },
+        "generation_config.json": {
+          "bytes": 3903,
+          "sha256": "fbdfa70135de9b1d31553393f14e80aaeb1936ea36576b2ba864055943c09d23"
+        },
+        "model.safetensors": {
+          "bytes": 3087130976,
+          "sha256": "a8e94b85976e5864ba3e9525c7e6c83b2a1eca42d4b797a0c7c24d778e40fd95"
+        },
+        "preprocessor_config.json": {
+          "bytes": 340,
+          "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711"
+        },
+        "tokenizer.json": {
+          "bytes": 2480617,
+          "sha256": "6d8cbd7cd0d8d5815e478dac67b85a26bbe77c1f5e0c6d76d1ce2abc0e5f21ca"
+        }
+      },
+      "license": "apache-2.0",
+      "revision": "06f233fe06e710322aca913c1bc4249a0d71fce1"
+    },
+    "openai/whisper-large-v3-turbo": {
+      "files": {
+        "config.json": {
+          "bytes": 1256,
+          "sha256": "c5b526b3e3cd64cd8940dabb45e8ba726629e22d8ed389c29b552f9140daf04a"
+        },
+        "generation_config.json": {
+          "bytes": 3772,
+          "sha256": "cce11bfe3aaa6ae9e072ea2637caaec8795e68d9b67e655a5af16ee509681a4c"
+        },
+        "model.safetensors": {
+          "bytes": 1617824864,
+          "sha256": "542566a422ae4f3fd23f1ba11add198fca01bbf82e66e6a2857b3f608b1eb9d1"
+        },
+        "preprocessor_config.json": {
+          "bytes": 340,
+          "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711"
+        },
+        "tokenizer.json": {
+          "bytes": 2710337,
+          "sha256": "297b13372ac43916285644fb9687add3cc62ee2a1adb60da3dc25cc94c1871fd"
+        }
+      },
+      "license": "mit",
+      "revision": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9"
+    },
+    "openai/whisper-medium": {
+      "files": {
+        "config.json": {
+          "bytes": 1991,
+          "sha256": "18706810eb740d1dc54d1db181358d5f8578600d0f449e51dfd4798c0223a1f5"
+        },
+        "generation_config.json": {
+          "bytes": 3755,
+          "sha256": "503290bc2da3923915d96a96ab96ddaa76e7ea18fbd4c5c1822a2947c82c86db"
+        },
+        "model.safetensors": {
+          "bytes": 3055544304,
+          "sha256": "62f73550fa6db24b0c6f6c5962bd0dae80fa644e93cde9cd9c3792971b47fd28"
+        },
+        "preprocessor_config.json": {
+          "bytes": 184990,
+          "sha256": "9b5cd03a36fbb8a627c64d98a5b5b126ead95a77720723944487311f0110b666"
+        },
+        "tokenizer.json": {
+          "bytes": 2480466,
+          "sha256": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566"
+        }
+      },
+      "license": "apache-2.0",
+      "revision": "abdf7c39ab9d0397620ccaea8974cc764cd0953e"
+    },
+    "openai/whisper-medium.en": {
+      "files": {
+        "config.json": {
+          "bytes": 1945,
+          "sha256": "4601bc6340054a7573f10765e785177bab1545d9c83c4f238f7d72fc08b07add"
+        },
+        "generation_config.json": {
+          "bytes": 1947,
+          "sha256": "6f73a0ac0b2388ebe86bc4430db58a6292cbe835fc50009d5d74e8bb096ef5dc"
+        },
+        "model.safetensors": {
+          "bytes": 3055540208,
+          "sha256": "8f731340f569588236c21f794c33e83b7cc5a297511d2bdc30117ea969004311"
+        },
+        "preprocessor_config.json": {
+          "bytes": 184990,
+          "sha256": "9b5cd03a36fbb8a627c64d98a5b5b126ead95a77720723944487311f0110b666"
+        },
+        "tokenizer.json": {
+          "bytes": 2405679,
+          "sha256": "5eb60cec1e77aeeb6869a2bb5a8e01a84c3fe5d072d75369343021fe6f5310d0"
+        }
+      },
+      "license": "apache-2.0",
+      "revision": "2e98eb6279edf5095af0c8dedb36bdec0acd172b"
+    },
+    "openai/whisper-small": {
+      "files": {
+        "config.json": {
+          "bytes": 1967,
+          "sha256": "e6a2b489da1b5aed65a8eb8d1e7466fa867ad5643a8bc138ba708bd56b2875c4"
+        },
+        "generation_config.json": {
+          "bytes": 3868,
+          "sha256": "71565b8ef50d0bf7a1193ed4bbed195b94e70c18894d81bba2f1233dcec3ab53"
+        },
+        "model.safetensors": {
+          "bytes": 966995080,
+          "sha256": "1d7734884874f1a1513ed9aa760a4f8e97aaa02fd6d93a3a85d27b2ae9ca596b"
+        },
+        "preprocessor_config.json": {
+          "bytes": 184990,
+          "sha256": "9b5cd03a36fbb8a627c64d98a5b5b126ead95a77720723944487311f0110b666"
+        },
+        "tokenizer.json": {
+          "bytes": 2480466,
+          "sha256": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566"
+        }
+      },
+      "license": "apache-2.0",
+      "revision": "973afd24965f72e36ca33b3055d56a652f456b4d"
+    },
+    "openai/whisper-small.en": {
+      "files": {
+        "config.json": {
+          "bytes": 1943,
+          "sha256": "3441094addfb2a31ef62ea117e95bd6e437bbad8e93d3697fe420a4a6d3603a5"
+        },
+        "generation_config.json": {
+          "bytes": 1931,
+          "sha256": "aad4e18c0fb1d063c5b38b4080cec3c4c8cdfff95e1de4797013470654a5a72a"
+        },
+        "model.safetensors": {
+          "bytes": 966992008,
+          "sha256": "6014ac49b506df900f66f4aca6b0801eed7245594ace97bcaf73e0ae5b863066"
+        },
+        "preprocessor_config.json": {
+          "bytes": 184990,
+          "sha256": "9b5cd03a36fbb8a627c64d98a5b5b126ead95a77720723944487311f0110b666"
+        },
+        "tokenizer.json": {
+          "bytes": 2405679,
+          "sha256": "5eb60cec1e77aeeb6869a2bb5a8e01a84c3fe5d072d75369343021fe6f5310d0"
+        }
+      },
+      "license": "apache-2.0",
+      "revision": "e8727524f962ee844a7319d92be39ac1bd25655a"
+    },
+    "openai/whisper-tiny": {
+      "files": {
+        "config.json": {
+          "bytes": 1983,
+          "sha256": "ffdccec4f3211f4c63310f2b7098f309fe70f3952cedc5e4d11e43f5b2379b98"
+        },
+        "generation_config.json": {
+          "bytes": 3747,
+          "sha256": "a5d5325911f16e74001a72fa13d6e208eee51548f994646de1f4b4cc8b35b512"
+        },
+        "model.safetensors": {
+          "bytes": 151061672,
+          "sha256": "7ebd0e69e78190ffe1438491fa05cc1f5c1aa3a4c4db3bc1723adbb551ea2395"
+        },
+        "preprocessor_config.json": {
+          "bytes": 184990,
+          "sha256": "9b5cd03a36fbb8a627c64d98a5b5b126ead95a77720723944487311f0110b666"
+        },
+        "tokenizer.json": {
+          "bytes": 2480466,
+          "sha256": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566"
+        }
+      },
+      "license": "apache-2.0",
+      "revision": "169d4a4341b33bc18d8881c4b69c2e104e1cc0af"
+    },
+    "openai/whisper-tiny.en": {
+      "files": {
+        "config.json": {
+          "bytes": 1937,
+          "sha256": "b5366317df280f79e6cc366f259f379674f81a8721d458acf2e00680ccb10b1d"
+        },
+        "generation_config.json": {
+          "bytes": 1621,
+          "sha256": "38744c19d5cede6ff4dab5079c6d6ddc02ca726960bbef208fb602ad5a030eab"
+        },
+        "model.safetensors": {
+          "bytes": 151060136,
+          "sha256": "db59695928ded6043adaef491a53ef4e12da9611184d77c53baa691a60b958ad"
+        },
+        "preprocessor_config.json": {
+          "bytes": 184990,
+          "sha256": "9b5cd03a36fbb8a627c64d98a5b5b126ead95a77720723944487311f0110b666"
+        },
+        "tokenizer.json": {
+          "bytes": 2405679,
+          "sha256": "5eb60cec1e77aeeb6869a2bb5a8e01a84c3fe5d072d75369343021fe6f5310d0"
+        }
+      },
+      "license": "apache-2.0",
+      "revision": "87c7102498dcde7456f24cfd30239ca606ed9063"
+    }
+  },
+  "schema": 1
+}

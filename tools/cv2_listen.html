@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="@lang@">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; media-src data:; script-src '@SCRIPT@'; style-src '@STYLE@'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>@title@</title>
+<style>
+:root { color-scheme: light; font: 16px/1.55 system-ui, sans-serif; color: #15293a; background: #f4f6f8; --brand: #195e57; --muted: #4b6070; --line: #d6e0e6 }
+* { box-sizing: border-box }
+body { margin: 0 }
+main { max-width: 1090px; margin: auto; padding: 20px 28px 44px }
+header, nav, .line, .choice, .scale, footer { display: flex; align-items: center; flex-wrap: wrap; gap: 9px }
+header, .line, footer { justify-content: space-between }
+h1, h2, p { margin: 0 }
+h1 { font-size: 1.35rem; letter-spacing: .04em }
+h2 { font-size: 1.1rem }
+header { padding-bottom: 16px }
+svg { color: var(--brand); vertical-align: middle; margin-right: 11px }
+small, .note, summary, footer { font-size: .875rem; color: var(--muted) }
+button, .file, .scale label, .choice label, .tags label { display: inline-flex; align-items: center; justify-content: center; background: #fff; border: 1px solid #bdccd5; color: inherit; border-radius: 8px; font: inherit; min-height: 38px; padding: 6px 13px; cursor: pointer }
+button:hover:not(:disabled), .file:hover, label:has(input:enabled):hover { border-color: var(--brand); background: #ebf6f3; color: #103b35 }
+button:disabled, fieldset:disabled, .choice label:has(:disabled) { cursor: default; opacity: .55 }
+button:focus-visible, label:focus-within, audio:focus-visible, summary:focus-visible { outline: 3px solid #dc7935; outline-offset: 2px }
+button.strong, label:has(input:checked) { background: var(--brand); color: white; border-color: var(--brand) }
+button.strong:hover:not(:disabled), label:has(input:enabled:checked):hover { color: white; background: #10443d }
+label { position: relative }
+label input { position: absolute; opacity: 0; width: 1px; height: 1px }
+#progress { width: 100%; accent-color: var(--brand); height: 10px; display: block; margin: 7px 0 15px }
+.panel { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 18px 21px; box-shadow: 0 2px 2px #20333005 }
+section + section, details, footer { margin-top: 14px }
+#reference { margin: 7px 0; font-size: 1.2rem; line-height: 1.65; overflow-wrap: anywhere; max-height: 11rem; overflow: auto; white-space: pre-wrap }
+#instruction { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--brand); margin: 7px 0 }
+#panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px }
+#panels .panel { min-width: 0 }
+audio { display: block; width: 100%; height: 38px; margin: 11px 0 7px }
+#sample { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 12px }
+#sample audio { max-width: 620px; margin: 0; flex: 1 1 240px }
+.played { font-weight: 650; color: var(--brand); font-size: .86rem }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0 }
+.rating { display: grid; align-items: center; grid-template-columns: minmax(6.8em, 1fr) minmax(0, 1.8fr); gap: 8px; margin: 7px 0 }
+html:lang(en) .rating { grid-template-columns: minmax(8em, 1fr) minmax(0, 1.6fr) }
+.scale { gap: 5px }
+.scale label { flex: 1; font-size: .92rem; padding: 3px 5px; min-height: 34px; font-variant-numeric: tabular-nums }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px }
+.tags label { font-size: .84rem; padding: 4px 9px; min-height: 31px; border-radius: 30px }
+hr { border: none; border-bottom: 1px solid var(--line); margin: 14px 0 }
+summary { cursor: pointer }
+details p { padding: 5px 0 0; font-size: .925rem }
+footer { border-top: 1px solid var(--line); margin-top: 25px; padding-top: 14px }
+footer nav { gap: 6px }
+#message { font-weight: 600; color: #784009; min-height: 1.5em; margin-top: 10px }
+#position { color: var(--brand); font-weight: 700 }
+#skip[aria-pressed="true"] { color: #813e0e; background: #ffedd8; border-color: #cc8545 }
+[hidden] { display: none !important }
+@media(max-width: 810px) { main { padding: 15px } #panels { grid-template-columns: 1fr } .panel { padding: 16px } }
+@media(max-width: 405px) { .rating, html:lang(en) .rating { grid-template-columns: 1fr; gap: 5px } .scale label { min-height: 40px } }
+</style>
+<main>
+<header>
+<h1><svg width="32" height="34" viewBox="0 0 32 34" aria-hidden="true"><path stroke="currentColor" stroke-width="3.4" stroke-linecap="round" d="M3 13v8M9.5 6v22M16 3v28M22.5 10v14M29 14v6"/></svg>@heading@</h1>
+<nav aria-label="@navigation@"><button id="back">@previous@</button><button id="next">@next@</button><button id="find">@find@</button></nav>
+</header>
+<div class="line"><span id="position"></span><small id="counts"></small></div>
+<progress id="progress" value="0" max="1"></progress>
+<section class="panel">
+<div class="line"><small>@target@</small><small id="language"></small></div>
+<p id="reference" dir="auto"></p>
+<p id="instruction" dir="auto"></p>
+<div id="sample" hidden><div class="line"><b>@reference@</b><audio id="prompt" controls preload="metadata" aria-label="@reference@"></audio><span class="played" id="heard-prompt"></span></div></div>
+<details>
+<summary>@guide@</summary>
+<p>@listen@</p>
+<p>@rate@</p>
+<p>@finish@</p>
+</details>
+</section>
+<section id="panels" aria-label="@comparison@"></section>
+<section class="panel">
+<div class="line"><h2>@preference@</h2><div class="choice" id="preference" role="radiogroup" aria-label="@preference@"></div></div>
+<p id="message" role="status" aria-live="polite"></p>
+<div class="line"><button id="skip" aria-pressed="false">@skip@</button><button class="strong" id="proceed">@proceed@</button></div>
+</section>
+<footer>
+<div>@privacy@<br><small id="form-number"></small></div>
+<nav aria-label="@files@">
+<button id="draft">@draft@</button>
+<label class="file">@restore@<input id="restore" type="file" accept=".json,application/json"></label>
+<button id="finish" class="strong" disabled>@ballot@</button>
+</nav>
+</footer>
+</main>
+<noscript>@noscript@</noscript>
+<script type="application/json" id="deck">@DECK@</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const deck = JSON.parse($("deck").textContent);
+$("deck").remove();
+const sides = ["A", "B"];
+const clips = ["prompt", ...sides];
+const ui = deck.labels;
+const {choices, grades} = ui;
+const legend = grades.map((grade, i) => String(i+1) + " " + grade).join("　");
+const fields = t => Object.keys(deck.metrics).filter(k => k !== "voice" || t.prompt);
+const make = (tag, text = "", name = "") => {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (name) node.className = name;
+  return node;
+};
+const enabled = (a, id) => a.played[id] && a.played.prompt && !a.skip;
+const ready = (a, t) => a.skip || (a.preference && sides.every(s =>
+  enabled(a, s) && fields(t).every(k => Number.isInteger(a[s].ratings[k]))));
+let index = 0;
+let answers = deck.trials.map(t => ({
+  ticket: t.ticket, skip: false, preference: null, played: {A:false, B:false, prompt: !t.prompt},
+  A: {ratings:{}, issues:[]}, B: {ratings:{}, issues:[]}
+}));
+let dirty = false;
+function option(text, name, value, checked, update, multi = false) {
+  const label = make("label", text);
+  const input = make("input");
+  input.type = multi ? "checkbox" : "radio";
+  input.name = name;
+  input.checked = checked;
+  input.value = String(value);
+  input.onchange = () => {
+    dirty = true;
+    update(input.checked);
+    refresh();
+  };
+  label.append(input);
+  return label;
+}
+function refresh(message = "") {
+  const a = answers[index];
+  const complete = answers.filter((v, i) => ready(v, deck.trials[i])).length;
+  const skipped = answers.filter(v => v.skip).length;
+  const total = answers.length;
+  $("counts").textContent = ui.counts.replace("{rated}", complete-skipped)
+    .replace("{skipped}", skipped).replace("{left}", total-complete);
+  $("progress").max = total;
+  $("progress").value = complete;
+  $("position").textContent = ui.position.replace("{item}", index+1).replace("{total}", total);
+  $("back").disabled = index === 0;
+  $("next").disabled = index === total-1;
+  $("find").disabled = complete === total;
+  $("finish").disabled = complete !== total;
+  $("proceed").disabled = !ready(a, deck.trials[index]);
+  $("proceed").textContent = complete === total ? ui.ballot : ui.find;
+  $("skip").setAttribute("aria-pressed", String(a.skip));
+  $("skip").textContent = a.skip ? ui.resume : ui.skip;
+  for (const id of clips) {
+    $("heard-" + id).textContent = a.played[id] ? ui.heard : ui.pending;
+  }
+  for (const s of sides) $("rate-" + s).disabled = !enabled(a, s);
+  for (const input of $("preference").querySelectorAll("input"))
+    input.disabled = !sides.every(s => enabled(a,s));
+  const next = !clips.every(c => a.played[c]) ? ui.play : !ready(a, deck.trials[index]) ? ui.missing : ui.done;
+  $("message").textContent = message || (a.skip ? ui.skipped : next);
+}
+function stop(except = "") {
+  for (const id of clips) if (id !== except && $(id)) $(id).pause();
+}
+function attach(id, src) {
+  const player = $(id);
+  const a = answers[index];
+  player.onplay = () => stop(id);
+  player.onended = () => {
+    let through = 0;
+    const history = player.played;
+    for (let i = 0; i < history.length && history.start(i) <= through + 0.02; ++i)
+      through = Math.max(through, history.end(i));
+    if (through > 0 && through + 0.02 >= player.duration) {
+      a.played[id] = true;
+      dirty = true;
+      refresh();
+    } else refresh(ui.partial);
+  };
+  player.onerror = () => refresh(ui.error);
+  player.src = src;
+}
+function card(side, t, a) {
+  const card = make("article", "", "panel");
+  const line = make("div", "", "line");
+  const label = make("span", "", "played");
+  label.id = "heard-" + side;
+  line.append(make("h2", ui.sample + " " + side), label);
+  const player = make("audio");
+  player.id = side;
+  player.controls = true;
+  player.preload = "metadata";
+  player.setAttribute("aria-label", ui.sample + " " + side);
+  const rating = make("fieldset");
+  rating.id = "rate-" + side;
+  rating.setAttribute("aria-label", ui.rating + " " + side);
+  for (const k of fields(t)) {
+    const row = make("div", "", "rating");
+    const scale = make("div", "", "scale");
+    scale.setAttribute("role", "radiogroup");
+    scale.setAttribute("aria-label", side + " " + deck.metrics[k]);
+    grades.forEach((grade, i) => {
+      const label = option(String(i+1), side+"-"+k, i+1, a[side].ratings[k] === i+1,
+                           () => { a[side].ratings[k] = i+1; });
+      label.title = grade;
+      scale.append(label);
+    });
+    row.append(make("span", deck.metrics[k]), scale);
+    rating.append(row);
+  }
+  const tags = make("div", "", "tags");
+  for (const [k, text] of Object.entries(deck.issues)) {
+    const current = a[side].issues;
+    tags.append(option(text, side+"-tag", k, current.includes(k), checked => {
+      if (checked) current.push(k);
+      else current.splice(current.indexOf(k), 1);
+    }, true));
+  }
+  rating.append(make("hr"), make("small", ui.tags), tags);
+  card.append(line, player, make("small", legend), rating);
+  return card;
+}
+function show(i) {
+  stop();
+  index = i;
+  const t = deck.trials[i];
+  const a = answers[i];
+  $("reference").textContent = t.reference;
+  $("instruction").textContent = t.instruction;
+  $("instruction").hidden = !t.instruction;
+  $("language").textContent = t.language;
+  $("panels").replaceChildren(...sides.map(s => card(s, t, a)));
+  $("sample").hidden = !t.prompt;
+  if (t.prompt) attach("prompt", t.prompt);
+  else $("prompt").removeAttribute("src");
+  for (const s of sides) attach(s, t[s]);
+  $("preference").replaceChildren(...Object.entries(choices).map(([k, text]) =>
+    option(text, "preference", k, a.preference === k, () => { a.preference = k; })));
+  refresh();
+  window.scrollTo(0, 0);
+}
+function findNext() {
+  for (let step = 1; step <= answers.length; ++step) {
+    const i = (index+step) % answers.length;
+    if (!ready(answers[i], deck.trials[i])) return show(i);
+  }
+}
+function save(draft) {
+  if (!draft && !answers.every((a,i) => ready(a, deck.trials[i]))) return;
+  const format = draft ? deck.version + "-draft" : deck.version;
+  const rows = draft ? answers : answers.map(({ticket,skip,preference,A,B}) =>
+    skip ? {ticket,skip:true} : {ticket,preference,A,B});
+  const blob = new Blob([JSON.stringify({format,study:deck.study,form:deck.form,rows})],
+                        {type:"application/json"});
+  const link = make("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = (draft ? "draft-" : "ballot-") + deck.form + ".json";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+  dirty = false;
+  refresh(draft ? ui.draft_saved : ui.ballot_saved);
+}
+const shape = (obj, keys) => obj && typeof obj === "object" && !Array.isArray(obj) &&
+  Object.keys(obj).length === keys.length && keys.every(k => Object.hasOwn(obj, k));
+function valid(a, t) {
+  return shape(a, ["ticket","played","skip","preference","A","B"]) && a.ticket === t.ticket &&
+    typeof a.skip === "boolean" && (a.preference === null ||
+      (typeof a.preference === "string" && Object.hasOwn(choices, a.preference))) &&
+    shape(a.played, clips) && clips.every(k => typeof a.played[k] === "boolean") &&
+    (t.prompt || a.played.prompt) && sides.every(s => {
+      const side = a[s];
+      return shape(side, ["issues","ratings"]) && Array.isArray(side.issues) &&
+        new Set(side.issues).size === side.issues.length &&
+        side.issues.every(k => typeof k === "string" && Object.hasOwn(deck.issues,k)) &&
+        shape(side.ratings, Object.keys(side.ratings)) && Object.entries(side.ratings).every(([k,n]) =>
+          fields(t).includes(k) && Number.isInteger(n) && n >= 1 && n <= 5);
+    });
+}
+$("restore").onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  try {
+    if (file.size > 1048576) throw Error();
+    const obj = JSON.parse(await file.text());
+    if (!shape(obj, ["format","form","study","rows"]) ||
+        obj.format !== deck.version+"-draft" || obj.form !== deck.form || obj.study !== deck.study ||
+        !Array.isArray(obj.rows) || obj.rows.length !== answers.length ||
+        !obj.rows.every((a,i) => valid(a,deck.trials[i]))) throw Error();
+    if (dirty && !confirm(ui.replace)) return;
+    answers = obj.rows;
+    dirty = false;
+    show(0);
+    findNext();
+    refresh(ui.restored);
+  } catch {
+    refresh(ui.invalid);
+  }
+};
+$("back").onclick = () => show(index-1);
+$("next").onclick = () => show(index+1);
+$("find").onclick = findNext;
+$("proceed").onclick = () => $("finish").disabled ? findNext() : save(false);
+$("skip").onclick = () => {
+  stop();
+  answers[index].skip = !answers[index].skip;
+  dirty = true;
+  refresh();
+};
+$("finish").onclick = () => save(false);
+$("draft").onclick = () => save(true);
+$("form-number").textContent = ui.private + " · " + deck.form.slice(0,8);
+window.addEventListener("beforeunload", event => {
+  if (dirty) { event.preventDefault(); event.returnValue = ""; }
+});
+show(0);
+</script>
+</html>

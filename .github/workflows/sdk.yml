@@ -1,0 +1,114 @@
+name: SDK tests
+
+on:
+  push:
+    branches: [main, 'release/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    name: Source contracts and CPU loopback
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: python -B -S tools/check_research.py
+      - run: python -m pip install numpy==1.26.4
+      - run: python -B tests/test_cpu.py
+      - run: python -B examples/stream_nemotron.py --help
+
+  packages:
+    name: Build and verify distributions (Python ${{ matrix.python }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install build==1.2.2.post1 hatchling==1.27.0 packaging==24.2
+      - name: Exercise independent, combined and component installs
+        run: |
+          python -IB tools/check_sdk_builds.py --matrix --output "$RUNNER_TEMP/verified"
+          mkdir "$RUNNER_TEMP/wheels"
+          for family in whisper cosyvoice2 parakeet nemotron canary; do
+            cp "$RUNNER_TEMP/verified/$family/"*.whl "$RUNNER_TEMP/wheels/"
+          done
+          cd "$RUNNER_TEMP/wheels"
+          sha256sum *.whl
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: standalone-${{ matrix.python }}
+          path: ${{ runner.temp }}/wheels/*.whl
+          if-no-files-found: error
+          retention-days: 3
+
+  installed:
+    name: Installed ${{ matrix.family }} on Linux CPU
+    runs-on: ubuntu-24.04
+    needs: packages
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [whisper, cosyvoice2, parakeet, nemotron, canary]
+    env:
+      FAMILY: ${{ matrix.family }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: standalone-3.12
+          path: ${{ runner.temp }}/wheels
+      - name: Install one wheel with its own dependencies
+        run: |
+          python -m venv "$RUNNER_TEMP/app"
+          . "$RUNNER_TEMP/app/bin/activate"
+          if [ "$FAMILY" = cosyvoice2 ]; then
+            python -m pip install --index-url https://download.pytorch.org/whl/cpu \
+              'torch==2.7.1+cpu' 'torchaudio==2.7.1+cpu'
+          else
+            python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.9.0+cpu'
+          fi
+          set -- "$RUNNER_TEMP/wheels/"*"$FAMILY"*.whl
+          test "$#" -eq 1
+          python -m pip install "$1[$FAMILY]"
+          python -m pip check
+          cd "$RUNNER_TEMP"
+          ascendvox models
+          ascendvox doctor "$FAMILY" --files
+          if [ "$FAMILY" = cosyvoice2 ]; then
+            ascendvox preview --text-language en-NG --text 'Send ₦2.50 today.' | grep -F 'two naira and fifty kobo'
+          fi
+      - name: Run outside the source tree with isolated fixtures
+        run: |
+          APP_PY="$RUNNER_TEMP/app/bin/python"
+          TESTS="$(mktemp -d)"
+          python -B -S tools/check_models.py "$FAMILY" --installed --inputs > "$TESTS/paths"
+          tar -cf - -T "$TESTS/paths" | tar -xf - -C "$TESTS"
+          cd "$TESTS"
+          "$APP_PY" -IB tools/check_models.py "$FAMILY" --installed

@@ -1,0 +1,28 @@
+{
+  "name": "cosyvoice2",
+  "version": "0.1.0.dev3",
+  "inventory": "deployment/cosyvoice2/sources.sha256",
+  "authority": "deployment/cosyvoice2/package.py",
+  "constant": "SOURCES_SHA256",
+  "data": [
+    "tools/cv2_studio.html"
+  ],
+  "layout_sha256": "d86f6ec87acf4a51faa0f30d29e5751861d8ef12f38942ddb9c0e175ae80dc7e",
+  "requirements": [
+    "torch==2.7.1",
+    "torchaudio==2.7.1",
+    "numpy==1.26.4",
+    "safetensors==0.7.0",
+    "tokenizers>=0.21.4,<0.23",
+    "PyYAML==6.0.3",
+    "onnxruntime==1.22.1",
+    "soundfile==0.13.1",
+    "inflect==7.3.1"
+  ],
+  "licenses": [
+    "licenses/Matcha-MIT.txt",
+    "licenses/CosyVoice-NOTICE.md"
+  ],
+  "role": "model",
+  "libraries": []
+}
