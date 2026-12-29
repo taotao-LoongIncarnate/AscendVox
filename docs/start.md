@@ -42,9 +42,9 @@ Install multiple providers into a fresh environment from the SDK archive. The ex
 export CACHE="$(mktemp -d)"
 python3.12 -IBS tools/get_release.py --tag v0.1.0.dev2 sdk --directory "$CACHE"
 tar -C "$CACHE" -xzf "$CACHE/AscendVox-sdk-0.1.0.dev2.tar.gz"
-export REL="$CACHE/sdk" LEDGER=90db448d1a4b972293fcf9a0239f2b586ebfdcd71685744aabb4ae9318af9a18
+export REL="$CACHE/sdk" LEDGER=c21f4d1d99268013e86a15170b4696d2fe7e34493cafcf8f8877afd0f11a57eb
 python3.12 -m venv "$CACHE/env"
-"$CACHE/env/bin/python" -m pip install --no-index --find-links "$REL/components" ascendvox-whisper ascendvox-parakeet
+"$CACHE/env/bin/python" -m pip install --no-index --find-links "$REL/components" -c "$REL/constraints.txt" ascendvox-whisper ascendvox-parakeet
 (cd "$CACHE" && env/bin/ascendvox models)
 ```
 

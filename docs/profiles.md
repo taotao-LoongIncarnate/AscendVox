@@ -84,9 +84,31 @@ One 910B3, English, two paced replays per checkpoint, 155 short test-other clips
 
 `naija` is NaijaVox-2.0, `large` is OpenAI Large-v3, `turbo` is Large-v3 Turbo, `distil` is Distil-small.en and `base` and `tiny` are English-only exports. The two native Large-v3 paths use a pipelined scheduler. Other paths use fitted or graded short windows. Medium uses a 256-frame fitted window, one worker, a queue of 64 and no batch delay. Its latencies are measured under load. Two minutes per run gives limited evidence of endurance.
 
+### Single stream
+
+One paced pass of the same 155 clips, 525 requests. Latencies start at audio availability, with no mobile network or endpoint detector. Service readiness is timed separately. The first second of recording precedes the first text latency.
+
+| Key | Ready (s) | First text P95 (ms) | Final P95 (ms) | WER |
+| --- | ---: | ---: | ---: | ---: |
+| tiny | 47.49 | 6.63 | 9.59 | 15.36% |
+| base | 45.67 | 10.14 | 15.11 | 13.55% |
+| distil | 45.04 | 10.79 | 14.76 | 10.62% |
+| small | 48.70 | 16.10 | 25.93 | 9.49% |
+| medium | 49.30 | 31.40 | 51.36 | 8.73% |
+| turbo | 46.68 | 20.46 | 26.49 | 6.17% |
+| large | 314.52 | 25.40 | 41.75 | 5.72% |
+| naija | 289.82 | 24.10 | 40.02 | 11.60% |
+
+
+### Precision and quality
+
+The checkpoint ID verifies the original weights. Execution can use shorter acoustic windows, calibrated projections, early termination and compressed attention caches. The 192-stream Medium profile mixes FP16 and INT8 projections. Its 50,748 requests included 17 late first replies and four late finals. The next load at 200 streams missed the per-stream target. For a different language or channel, validate locally with transcribed samples. A quality failure during local Medium tuning can trigger an FP16 retry.
+
+Large-v3 and NaijaVox use mixed-precision incremental decoding online. Their resident batch path uses an internal width of 200, W8A8 encoder projections, INT8 key/value projections and reduced cross-attention rank in eight layers. The other batch profiles use duration buckets. PCM16 describes input encoding. Use word errors alongside throughput when comparing these paths with full-context inference.
+
 ### Offline results
 
-A single resident process receives three 1,200-clip orders, each with 10,034.53 s of speech and 27,970 reference words. The pool excludes the 200 tuning clips. Warm throughput divides 30,103.59 s by summed delivery time, including input checks, feature extraction, inference, writing and client readback. The first 200-clip delivery includes service startup. Registration, compilation and tuning are separate. WER uses the first measured order. The two Large-v3 workers choose batches internally.
+A single resident process receives three 1,200-clip orders, each with 10,034.53 s of speech and 27,970 reference words. The pool excludes the 200 tuning clips. Warm throughput divides 30,103.59 s by summed delivery time, including input checks, feature extraction, inference, writing and client readback. The first 200-clip delivery includes service startup. Registration, compilation and tuning are separate. WER uses the first measured order. The two Large-v3 profiles use a separate single-row fallback.
 
 | Key | Batch | Ready (s) | First delivery (s) | Three warm orders (s) | Warm × real time | WER |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -96,8 +118,8 @@ A single resident process receives three 1,200-clip orders, each with 10,034.53 
 | small | 50 | 33.30 | 45.50 | 18.45 | 1631.37 | 7.33% |
 | medium | 50 | 35.45 | 53.21 | 40.27 | 747.61 | 5.47% |
 | turbo | 25 | 34.75 | 50.77 | 31.21 | 964.70 | 3.90% |
-| large | auto | 63.25 | 73.01 | 46.47 | 647.85 | 3.49% |
-| naija | auto | 67.31 | 78.68 | 47.23 | 637.34 | 8.43% |
+| large | 200 | 63.25 | 73.01 | 46.47 | 647.85 | 3.49% |
+| naija | 200 | 67.31 | 78.68 | 47.23 | 637.34 | 8.43% |
 
 ## CosyVoice 2
 
@@ -145,7 +167,7 @@ export KERNEL_ID
 python profile.py parakeet "$MODEL" "$WAV_DIR"/*.wav
 ```
 
-TDT 0.6B v3, FP16 graph, DFT, eight-frame buckets, 12 graph slots, batch 48, `head_pipeline` with a 64 MiB buffer. Two measured processes, each 16 passes of 366 clips (3,757.445 s per pass). Load took 13.23 / 13.12 s. First pass with graph capture reached 807.59× pooled, the following 15 passes 5,294.13×, and the full processes 1,756.01×. WER was 823/6,978. Text and tokens matched NeMo on 361/366 clips. Use `--order pipeline` to preserve the earlier timing behavior. Six recordings shifted an emission by one frame and seven changed duration predictions. The newer tail limit stays disabled.
+TDT 0.6B v3, FP16 graph, DFT, eight-frame buckets, 12 graph slots, batch 48, `head_pipeline` with a 64 MiB buffer. Two measured processes, each 16 passes of 366 clips (3,757.445 s per pass). Load took 13.23 / 13.12 s. First pass with graph capture reached 807.59× pooled, the following 15 passes 5,294.13×, and the full processes 1,756.01×. WER was 823/6,978. Text and tokens matched NeMo on 361/366 clips. Use `--order pipeline` to preserve the earlier timing behavior. Six recordings shifted an emission by one frame and seven changed duration predictions. The newer tail limit stays disabled. The measured 77-file source inventory starts with `31f018a1f947`. The shipped revision (`dadea42d7043`) adds opt-in tail controls and includes the same schedule.
 
 ## Nemotron Speech
 

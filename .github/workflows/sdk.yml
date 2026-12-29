@@ -139,7 +139,7 @@ jobs:
           python -IB tools/inference_stack.py cpu "$FAMILY" --download "$RUNNER_TEMP/deps"
           args=()
           if [[ "$BASELINE" == true ]]; then
-            python -IBS tools/get_release.py "$FAMILY" --directory "$RUNNER_TEMP/previous"
+            python -IBS tools/get_release.py --tag v0.1.0.dev1 "$FAMILY" --directory "$RUNNER_TEMP/previous"
             args+=(--previous "$RUNNER_TEMP/previous")
           fi
           python -IB tools/check_sdk_lifecycle.py "$RUNNER_TEMP/sdk" --models "$FAMILY" \

@@ -2,6 +2,8 @@
 
 [English](installation.md) · [组件矩阵](components.zh-CN.md) · [CPU 首跑](start.zh-CN.md)
 
+[下载 SDK 并设置 REL 和 LEDGER](start.zh-CN.md#安装组件)。
+
 ## ARM64 直装
 
 目标为 Linux aarch64、910B3、匹配驱动、CANN 8.5.1、CPython 3.11、venv 和 pip。使用同一候选的源码和已核验 SDK。`REL` 和 `LEDGER` 的来源见[清单校验](components.zh-CN.md#校验和增删)。x86 CPU 的依赖不可复用于昇腾。

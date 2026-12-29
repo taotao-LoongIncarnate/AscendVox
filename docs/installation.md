@@ -2,6 +2,8 @@
 
 [中文](installation.zh-CN.md) · [Compatibility and package forms](components.md) · [First CPU request](start.md)
 
+[Download the SDK and set REL and LEDGER](start.md#install-components) before preparing an ARM64 environment.
+
 ## Direct ARM64 installation
 
 Use a Linux aarch64 910B3 host with a compatible driver, CANN 8.5.1, CPython 3.11, venv and pip. These instructions assume a verified staged SDK, the source checkout that produced it and a matched target stack. `REL` and `LEDGER` are defined in [Check the directory](components.md#check-the-directory). The x86 CPU wheelhouse cannot be reused on ARM64.

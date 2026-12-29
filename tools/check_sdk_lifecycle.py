@@ -123,7 +123,7 @@ def check_conflicts(work, root, data, houses):
 
 def transitions(work, root, data, family, legacy):
     env = Install(work)
-    path = fetch(release(), family, legacy, offline=True)
+    path = fetch(release("v0.1.0.dev1"), family, legacy, offline=True)
     previous = path.name.split("-")[1]
     key, = [k for k, item in data["distributions"].items() if item["models"] == [family]]
     current = data["distributions"][key]

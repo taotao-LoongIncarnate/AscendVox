@@ -58,7 +58,9 @@ class SDKRelease(unittest.TestCase):
         self.assertTrue(core["urls"]["Source"].startswith("https://github.com/"))
 
     def test_public_download_verification_never_overwrites_or_follows_links(self):
-        self.assertEqual(set(release()["assets"]), {"whisper", "cosyvoice2", "parakeet", "nemotron", "canary", "source"})
+        self.assertEqual(set(release("v0.1.0.dev1")["assets"]), {"whisper", "cosyvoice2", "parakeet", "nemotron", "canary", "source"})
+        self.assertEqual(set(release()["assets"]), {"whisper", "cosyvoice2", "parakeet", "nemotron", "canary",
+                                                    "sdk", "direct", "voice", "nvidia-speech"})
         with self.assertRaises(ValueError):
             release("../version")
         item = dict(name="example.whl", bytes=3, sha256=sha256(b"abc").hexdigest())

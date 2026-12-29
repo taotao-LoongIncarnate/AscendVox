@@ -29,7 +29,7 @@ export BUILD="$OUT/builder/bin/python"
 "$BUILD" -IB tools/check_sdk_builds.py --all-combinations --previous "$PREVIOUS" --output "$OUT/builds"
 "$BUILD" -IBS tools/release_sdk.py --builds "$OUT/builds" --previous "$PREVIOUS" --output "$OUT/sdk"
 "$BUILD" -IBS tools/release_sdk.py --previous "$PREVIOUS" --verify "$OUT/sdk"
-"$BUILD" -IBS tools/get_release.py whisper cosyvoice2 parakeet nemotron canary --directory "$OUT/prior"
+"$BUILD" -IBS tools/get_release.py --tag v0.1.0.dev1 whisper cosyvoice2 parakeet nemotron canary --directory "$OUT/prior"
 "$BUILD" -IB tools/check_sdk_lifecycle.py "$OUT/sdk" --previous "$OUT/prior"
 (cd "$OUT/sdk" && sha256sum --strict --check --quiet SHA256SUMS)
 sha256sum "$OUT/sdk/SHA256SUMS"
@@ -52,4 +52,4 @@ Stage an upgrade beside the running version. Keep the old venv or digest-pinned 
 
 On an integrity, behavior, readiness or latency failure, stop admission to the candidate, drain or cancel per service policy, restore the previous routing target and verify its `doctor` output and a real request. Confirm no stale worker owns a device before removing any temporary files. When using a single card, drain and release before starting the replacement. With incompatible registries keep versioned copies and avoid in-place rewrites.
 
-For a fresh reconstruction of the public baseline, use [the dev1 download path](start.md#start-from-the-public-release) with a new `WORK`. For a previous split release use **that release's** verified ledger, constraints and dependency locks, never a partial downgrade of an exact-pinned dependency. Preserve failed evidence in restricted storage. Issue a new revision for corrections without rewriting published history.
+For a fresh reconstruction of the public baseline, use [the current download path](start.md#start-from-the-public-release) with a new `WORK`. For a previous split release use **that release's** verified ledger, constraints and dependency locks, never a partial downgrade of an exact-pinned dependency. Preserve failed evidence in restricted storage. Issue a new revision for corrections without rewriting published history.

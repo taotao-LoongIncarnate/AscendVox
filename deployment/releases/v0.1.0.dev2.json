@@ -3,22 +3,22 @@
     "canary": {
       "bytes": 177222,
       "name": "ascendvox-0.1.0.dev2+canary.0.1.0.dev8.fastconformer.0.1.0.dev8-py3-none-any.whl",
-      "sha256": "ae6fe774950fdf03a3b2882d5c1fdd1953bf932e4b64e0a742decde409a66c38"
+      "sha256": "f691ec02ea3bcda0aa15c0c581e7fb96c0fa4b4cfa466485f4851be5a940c5d8"
     },
     "cosyvoice2": {
       "bytes": 339547,
       "name": "ascendvox-0.1.0.dev2+cosyvoice2.0.1.0.dev4-py3-none-any.whl",
-      "sha256": "9f8d5a86a982e129552006c564955f06e4cf443db3044580cfb9cfadf2465c68"
+      "sha256": "b929aa536f064145c0817c29e432852b32dfe0f2762fa02133de96207d5e054e"
     },
     "direct": {
-      "bytes": 41826247,
+      "bytes": 42661615,
       "name": "AscendVox-whisper-0.1.0.dev2.tar.gz",
-      "sha256": "d363dda163e8c855af7e041effc92ecfd5a85a0527d9528f311690ff6497907a"
+      "sha256": "2398252c8e78c473401789d8400b3e4b6507f9297d20953017aef0a9af2e59d8"
     },
     "nemotron": {
       "bytes": 179536,
       "name": "ascendvox-0.1.0.dev2+fastconformer.0.1.0.dev8.nemotron.0.1.0.dev8.transducer.0.1.0.dev4-py3-none-any.whl",
-      "sha256": "a1d4d795d036f2f55b5070c19a0905058f4b194e37d46b2ebf8f948b8a455e15"
+      "sha256": "fe489f470fe2f475cfc7dd398cb1535f3ba3a671f793158f1ba3f4f6326ff4dd"
     },
     "nvidia-speech": {
       "bytes": 249746,
@@ -28,12 +28,12 @@
     "parakeet": {
       "bytes": 177331,
       "name": "ascendvox-0.1.0.dev2+fastconformer.0.1.0.dev8.parakeet.0.1.0.dev8.transducer.0.1.0.dev4-py3-none-any.whl",
-      "sha256": "f1ec8a3b9552c3b7b3556cbce530d74dffa96753f13f47ec0f4eebe84bb1b715"
+      "sha256": "283523f798a948a14334915c64aade75af2da0d1813f633e0c8da03a070948f0"
     },
     "sdk": {
-      "bytes": 8628712,
+      "bytes": 8628681,
       "name": "AscendVox-sdk-0.1.0.dev2.tar.gz",
-      "sha256": "e801b5a9dd487f919720c87c60015f5a300325f962457b53cbf2e38095707b39"
+      "sha256": "8f0178324b7caefb33e4155a86293707a44381bf770a811957a2088bbf727c35"
     },
     "voice": {
       "bytes": 299867,
@@ -43,9 +43,9 @@
     "whisper": {
       "bytes": 867123,
       "name": "ascendvox-0.1.0.dev2+whisper.0.1.0.dev3-py3-none-any.whl",
-      "sha256": "8cd15998a00ebc936aaf4a437a64f6b8aeba455c451f5641ce1f31a8b71eb307"
+      "sha256": "dcbe4d8fe663679d75fb901aa40ccaba626fe66211a375a59bd9ef6b505cb322"
     }
   },
-  "ledger": "90db448d1a4b972293fcf9a0239f2b586ebfdcd71685744aabb4ae9318af9a18",
+  "ledger": "c21f4d1d99268013e86a15170b4696d2fe7e34493cafcf8f8877afd0f11a57eb",
   "tag": "v0.1.0.dev2"
 }

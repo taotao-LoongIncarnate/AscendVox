@@ -10,7 +10,7 @@ from urllib.request import HTTPRedirectHandler, build_opener
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://github.com/taotao-LoongIncarnate/AscendVox/releases/download"
-VERSION = "v0.1.0.dev1"
+VERSION = "v0.1.0.dev2"
 PYTHON_BASE = "https://github.com/astral-sh/python-build-standalone/releases/download"
 
 

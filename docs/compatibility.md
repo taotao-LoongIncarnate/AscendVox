@@ -7,7 +7,7 @@ and its preprocessing files identify what will actually run. Use a new owner
 when changing any of them. Start with a local CPU result, then test the
 target accelerator with the same inputs.
 
-| Family and input | Preflight and import | Local execution | Ascend execution | Evidence in this candidate |
+| Family and input | Preflight and import | Local execution | Ascend execution | SDK coverage |
 | --- | --- | --- | --- | --- |
 | Whisper, pinned Tiny.en CT2 | Validate CT2, tokenizer and canonical registration | Eager, file and Python API | Select using verified geometry and runtime | One English synthetic recording on CPU |
 | Whisper, Hugging Face multilingual Tiny | Safetensors export with local metadata | Eager FP32 on CPU | Requires a new device check | English input, switch between two resident checkpoints, reject crossed IDs |

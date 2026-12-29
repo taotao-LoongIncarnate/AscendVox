@@ -19,7 +19,7 @@ def jobs(target):
         raise ValueError("choose all or an admitted model or component")
     return dict(models=[name for name in models if target in ("all", name)],
                 shared=[name for name in shared if target in ("all", name)],
-                baseline=sorted(release()["assets"].keys() & set(models)))
+                baseline=sorted(release("v0.1.0.dev1")["assets"].keys() & set(models)))
 
 
 if __name__ == "__main__":
