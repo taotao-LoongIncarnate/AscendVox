@@ -1,5 +1,7 @@
 # What has been tested
 
+Historical results below are specific to the recorded artifacts. Use [the release validation guide](validation.md) to check a new version. A release screen, a production workload and an upstream comparison answer different questions.
+
 A checkpoint inspection establishes format or file integrity. An inference
 test additionally exercises the numerical path. Acceleration needs a matched
 control and proof of the operations actually used. Capacity needs a sustained

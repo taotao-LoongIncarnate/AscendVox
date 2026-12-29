@@ -1,5 +1,7 @@
 # Contributing
 
+For an isolated model change, follow the [component workflow](docs/maintenance.md#independent-changes). Include a handoff revision, compatibility impact, package hashes and exact tests. Review the [release and rollback checklist](docs/maintenance.md#release-checklist) for public-facing changes. To edit the offline site, see [the site build](docs/site/README.md).
+
 Start with a minimal example of the task and its expected result.
 For model integrations, follow the [adapter walkthrough](docs/adapters.md).
 Keep the shared runtime independent of model dimensions, vocabulary,

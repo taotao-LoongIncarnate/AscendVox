@@ -1,88 +1,79 @@
 # AscendVox
 
-[![SDK tests](https://github.com/taotao-LoongIncarnate/AscendVox/actions/workflows/sdk.yml/badge.svg?branch=main)](https://github.com/taotao-LoongIncarnate/AscendVox/actions/workflows/sdk.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-2463eb.svg)](LICENSE)
-[简体中文](README.zh-CN.md) · [Quickstart](docs/quickstart.md) · [Python API](docs/sdk.md) · [910B3 results](docs/ascend-910b3.md) · [Releases](https://github.com/taotao-LoongIncarnate/AscendVox/releases)
+[简体中文](README.zh-CN.md) · [First inference](docs/start.md) · [Listen & stream](docs/demo.md) · [SDK](docs/sdk.md) · [Install on Ascend](docs/installation.md) · [Releases](https://github.com/taotao-LoongIncarnate/AscendVox/releases) · [910B3 benchmarks](docs/profiles.md)
 
-**Run speech recognition, streaming transcription, speech translation and voice synthesis on Huawei Ascend.**
-Use one Python API or CLI, install only the models you need, and keep checkpoints and audio on your own machine. A CPU path is available for development.
+Run speech recognition, streaming transcription, translation and voice synthesis on Huawei Ascend. Use local weights, one Python API and one `ascendvox` command. Develop on CPU and select an NPU explicitly when the host is ready.
 
-> **Development preview · 0.1.0.dev1**
-> All five families have run on Ascend 910B3 with the checkpoints below.
-> For Canary, use the [single-model package](docs/quickstart.md#canary) while we investigate a [timing regression in the combined package](docs/ascend-910b3.md#canary).
+[Download 0.1.0.dev2 preview](https://github.com/taotao-LoongIncarnate/AscendVox/releases/tag/v0.1.0.dev2) · [Install multiple models](docs/start.md#install-components) · [FAQ](docs/profiles.md#faq)
 
-## Choose a model
+## Choose a task
 
-| Task | Model | Checkpoint tested on 910B3 | Get started |
-| --- | --- | --- | --- |
-| Transcribe recordings, get word times, translate into English | **Whisper** | Tiny.en and Large-v3 Turbo | [First transcript](docs/first-transcript.md) · [Import weights](docs/whisper-import.md) |
-| Synthesize speech from an authorized reference | **CosyVoice 2** | 0.5B | [First WAV](docs/first-speech.md) · [Duplex streaming](docs/cosyvoice2-duplex.md) |
-| Batch multilingual recordings | **Parakeet** | TDT 0.6B v3 | [Transcribe files](docs/quickstart.md#parakeet) |
-| Transcribe incremental English PCM | **Nemotron Speech** | Streaming EN 0.6B | [Stream a WAV](docs/quickstart.md#nemotron-speech) |
-| Recognize speech or translate between supported languages | **Canary** | 180M Flash | [Translate speech](docs/quickstart.md#canary) |
+| Task | Model and checkpoint | Example |
+| --- | --- | --- |
+| Transcribe a file with word times | Whisper Tiny.en · CT2 | [Transcript and windowed segments](docs/start.md#whisper)  · [910B3](docs/profiles.md#whisper) |
+| Generate audio from a permitted voice | CosyVoice 2 · 0.5B | [One WAV and streamed PCM](docs/start.md#cosyvoice-2)  · [910B3](docs/profiles.md#cosyvoice-2) |
+| Transcribe multilingual recordings in batches | Parakeet TDT · 0.6B v3 | [Batch of two](docs/start.md#parakeet)  · [910B3](docs/profiles.md#parakeet) |
+| Process incoming English PCM | Nemotron Speech Streaming EN · 0.6B | [Native stream](docs/start.md#nemotron-speech)  · [910B3](docs/profiles.md#nemotron-speech) |
+| Transcribe or translate between supported languages | Canary · 180M Flash | [English to Spanish](docs/start.md#canary)  · [910B3](docs/profiles.md#canary) |
 
-See [checkpoint compatibility](docs/compatibility.md) for formats, custom weights and deployment requirements. Install each model's dependencies in its own environment when they differ.
+## Run one model
 
-## Try it without a model download
-
-Use Linux, Python 3.11 or 3.12 and a recent pip. This example installs the SDK with one provider, then checks how an amount will be read aloud. No accelerator, PyTorch or voice reference is required.
+On Linux x86-64, use CPython 3.12 with pip, venv and FFmpeg with Flite. The checkpoint helper displays model terms and download size. Review the model card and run the final command only if you accept the terms. A new environment, synthetic audio and model files go outside the source tree.
 
 ```bash
-git clone https://github.com/taotao-LoongIncarnate/AscendVox.git
+git clone --depth 1 --branch v0.1.0.dev2 https://github.com/taotao-LoongIncarnate/AscendVox.git
 cd AscendVox
-export WORK="$(mktemp -d)"
-python3.12 -m venv "$WORK/venv"
-. "$WORK/venv/bin/activate"
-python -m pip install -Cmodels=cosyvoice2 .
-cd "$WORK"
-ascendvox models
-ascendvox preview --text-language en-NG --text 'Send ₦2.50 today.'
+export ROOT="$PWD" WORK="$(mktemp -d)/trial" FAMILY=whisper
+python3.12 -IBS examples/checkpoint.py whisper
+python3.12 -IBS examples/first_run.py whisper --work "$WORK" --accept-model-terms
 ```
 
-The `reading` field should contain **Send two naira and fifty kobo today.**
-For actual speech output, install the [inference dependencies](docs/first-speech.md) and supply a checkpoint.
+The public Tiny.en example should return “Please open the window and turn on the light.” with word timings. [Use another model or an offline cache](docs/start.md). For custom checkpoints see [formats and import](docs/compatibility.md).
 
-## Transcribe in Python
+## Use Python
 
-Follow [the Whisper setup](docs/first-transcript.md) in a fresh environment. Keep the working directory set in that guide. Set `MODEL` to a trusted local export and `AUDIO` to an English recording. The [five-model quickstart](docs/quickstart.md) includes complete installation commands and examples for the other providers.
+After the [first run](docs/start.md), use its activated environment and absolute paths. The SDK returns the execution identity alongside the transcript.
+
+```bash
+. "$WORK/venv/bin/activate"
+export MODEL="$(python -IBS "$ROOT/examples/checkpoint.py" whisper --verify "$WORK/model")"
+export AUDIO="$WORK/samples/speech.wav"
+cd "$WORK"
+```
 
 ```python
 import os
 import ascendvox as av
 
 result = av.transcribe(
-    os.environ["MODEL"],
-    os.environ["AUDIO"],
-    device="cpu",
+    os.environ["MODEL"], os.environ["AUDIO"], device="cpu",
     model_options={"registry": os.path.join(os.environ["WORK"], "registry")},
-    language="en",
-    beam_size=1,
-    word_timestamps=True,
+    language="en", beam_size=1, word_timestamps=True,
 )
-print(result.text)
-print(result.execution.model_id)
+print(result.text, result.execution.model_id)
 ```
 
-On an equipped host, [prepare the Ascend runtime](docs/deployment.md) before selecting `npu:0`.
-For repeated requests, [keep a model open](docs/sdk.md#reuse-a-loaded-model) and check the execution report.
+[Reuse a loaded model](docs/sdk.md#reuse-a-loaded-model) · [Streaming examples](examples/README.md) · [Online service](docs/deployment.md) · [Offline and batch](docs/field.md)
 
-## Install and deploy
+## Single-card performance
 
-- **Choose the build.** `-Cmodels=whisper` selects source files. `.[whisper]` requests runtime dependencies. Omitting the build selection includes Whisper and CosyVoice 2. [Build bundles or independent components](docs/python-builds.md).
-- **Serve requests.** [Whisper streaming](docs/whisper-stream.md) and [batch orders](docs/whisper-orders.md) · [CosyVoice 2 service](deployment/cosyvoice2/README.md) and [HTTP client](docs/cosyvoice2-client.md) · [NVIDIA speech services](docs/nvidia-speech.md#local-http).
-- **Deploy offline.** [CPU container builds](deployment/cpu/README.md) · [Ascend deployment](docs/deployment.md) · [Rebuild and verify](docs/rebuild.md).
-- **Upgrade an existing installation.** [Whisper-only migration](docs/quickstart.md#upgrade-from-the-whisper-only-repository) · [faster-whisper compatibility](docs/python-whisper.md) · [Changes](CHANGELOG.md).
+The [910B3 guide](docs/profiles.md) includes all eight Whisper checkpoints, synthesis quality trade-offs and NeMo model settings. Each row uses a separate deployment. The [SDK defaults](docs/compatibility.md) use different settings.
 
-## What was measured
+| Model | Workload | Result |
+| --- | --- | --- |
+| Whisper Medium | 192 streams, 2 × 120 s | First text P95 98.4 ms overall, 110.7 ms worst stream or window |
+| CosyVoice 2 | 2 × 2,048 utterances, warm | 132.36× real time, predicted UTMOS22 4.223 |
+| Parakeet v3 | 366 clips, batch 48 | 5,294× warm, 1,756× including process startup |
 
-On the same 910B3, each standalone SDK passed the warm performance screen against its own reference implementation. The five-family bundle passed 9 of 12 paths. The three Canary paths need follow-up. The speech recognition comparison covered **173 recordings across 25 languages in total**, with a different subset per model.
+## Package and deploy
 
-[Device measurements and limits](docs/ascend-910b3.md) · [CPU and packaging checks](docs/evidence.md) · [ASR acceptance](docs/acceptance.md) · [TTS evaluation](docs/cosyvoice2-accept.md)
+- [Component matrix](docs/components.md) covers the core, five providers and two shared libraries. Use separate virtual environments for incompatible inference stacks. A standalone wheel and a bundle both own `ascendvox`.
+- [Build a selected wheel](docs/python-builds.md) with `-Cmodels=whisper`. The default source build includes Whisper and CosyVoice 2. Each model retains its own execution path.
+- [Install on ARM64, use Docker or build native kits](docs/installation.md). Verify files with `ascendvox doctor FAMILY --files --probe`. Use `--npu` only on an allocated device.
+- [Validation](docs/validation.md) distinguishes functional checks from performance evidence. [Historical device notes](docs/ascend-910b3.md) apply to their recorded versions.
 
-The earlier [144-stream and 725.59× offline measurements](docs/benchmarks.md) used a specific NaijaVox checkpoint and separate workloads. They do not establish capacity for this preview or for a different checkpoint.
+## Develop and maintain
 
-## Contribute
+[Contribute](CONTRIBUTING.md) · [CI](.github/workflows/sdk.yml) · [Build the offline docs](docs/site/README.md) · [Release and rollback](docs/maintenance.md) · [Security](SECURITY.md) · [Earlier Whisper work](README.upstream.md)
 
-[Add a provider](docs/adapters.md) · [Development and tests](CONTRIBUTING.md) · [Report a bug](https://github.com/taotao-LoongIncarnate/AscendVox/issues/new/choose) · [Security](SECURITY.md)
-
-AscendVox-authored code is available under the [MIT License](LICENSE). [Third-party terms](NOTICE.md) apply to their respective materials. Weights are obtained separately. Use only recordings, voices and checkpoints you are authorized to process.
+The project code uses the [MIT license](LICENSE). [Third-party notices](NOTICE.md) and the terms of individual checkpoints still apply. We distribute no model weights or user recordings. Use authorized recordings and obtain consent before synthesizing a voice.

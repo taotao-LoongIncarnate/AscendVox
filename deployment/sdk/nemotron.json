@@ -1,7 +1,7 @@
 {
   "name": "nemotron",
   "role": "model",
-  "version": "0.1.0.dev6",
+  "version": "0.1.0.dev8",
   "libraries": [
     "fastconformer",
     "transducer"
@@ -19,5 +19,14 @@
   ],
   "licenses": [
     "licenses/NVIDIA-Speech-NOTICE.md"
-  ]
+  ],
+  "profiles": {
+    "cpu": [
+      "torch==2.7.1"
+    ],
+    "ascend": [
+      "torch==2.9.0",
+      "torch-npu==2.9.0"
+    ]
+  }
 }

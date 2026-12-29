@@ -1,0 +1,51 @@
+{
+  "assets": {
+    "canary": {
+      "bytes": 177222,
+      "name": "ascendvox-0.1.0.dev2+canary.0.1.0.dev8.fastconformer.0.1.0.dev8-py3-none-any.whl",
+      "sha256": "ae6fe774950fdf03a3b2882d5c1fdd1953bf932e4b64e0a742decde409a66c38"
+    },
+    "cosyvoice2": {
+      "bytes": 339547,
+      "name": "ascendvox-0.1.0.dev2+cosyvoice2.0.1.0.dev4-py3-none-any.whl",
+      "sha256": "9f8d5a86a982e129552006c564955f06e4cf443db3044580cfb9cfadf2465c68"
+    },
+    "direct": {
+      "bytes": 41826247,
+      "name": "AscendVox-whisper-0.1.0.dev2.tar.gz",
+      "sha256": "d363dda163e8c855af7e041effc92ecfd5a85a0527d9528f311690ff6497907a"
+    },
+    "nemotron": {
+      "bytes": 179536,
+      "name": "ascendvox-0.1.0.dev2+fastconformer.0.1.0.dev8.nemotron.0.1.0.dev8.transducer.0.1.0.dev4-py3-none-any.whl",
+      "sha256": "a1d4d795d036f2f55b5070c19a0905058f4b194e37d46b2ebf8f948b8a455e15"
+    },
+    "nvidia-speech": {
+      "bytes": 249746,
+      "name": "AscendVox-nvidia-speech-0.1.0.dev2.tar.gz",
+      "sha256": "39fc0389af5d2ddc7a6ac6e76dfcb1be92033f6e5af3782d99d9f1b36229be01"
+    },
+    "parakeet": {
+      "bytes": 177331,
+      "name": "ascendvox-0.1.0.dev2+fastconformer.0.1.0.dev8.parakeet.0.1.0.dev8.transducer.0.1.0.dev4-py3-none-any.whl",
+      "sha256": "f1ec8a3b9552c3b7b3556cbce530d74dffa96753f13f47ec0f4eebe84bb1b715"
+    },
+    "sdk": {
+      "bytes": 8628712,
+      "name": "AscendVox-sdk-0.1.0.dev2.tar.gz",
+      "sha256": "e801b5a9dd487f919720c87c60015f5a300325f962457b53cbf2e38095707b39"
+    },
+    "voice": {
+      "bytes": 299867,
+      "name": "AscendVox-cosyvoice2-0.1.0.dev2.tar.gz",
+      "sha256": "fb4d2b9064f4220b904029a3bff08ff92cf497705bde7cd993eecaffe3e5697a"
+    },
+    "whisper": {
+      "bytes": 867123,
+      "name": "ascendvox-0.1.0.dev2+whisper.0.1.0.dev3-py3-none-any.whl",
+      "sha256": "8cd15998a00ebc936aaf4a437a64f6b8aeba455c451f5641ce1f31a8b71eb307"
+    }
+  },
+  "ledger": "90db448d1a4b972293fcf9a0239f2b586ebfdcd71685744aabb4ae9318af9a18",
+  "tag": "v0.1.0.dev2"
+}

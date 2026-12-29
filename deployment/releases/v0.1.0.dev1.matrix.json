@@ -1,0 +1,114 @@
+{
+  "bundle": {
+    "ascendvox-0.1.0.dev1+bundle.hc3fad9764ed4f77a0047add4e2db75d57129142afa904db03f9ff89122a5c377-py3-none-any.whl": {
+      "sha256": "e3d90be2289da5e04980bfe4086985f14faba548143f99f0111e2ba8313ef1e6"
+    },
+    "ascendvox-0.1.0.dev1+bundle.hc3fad9764ed4f77a0047add4e2db75d57129142afa904db03f9ff89122a5c377.tar.gz": {
+      "sha256": "5434a9d33b01fa7749ad334400729f621501f792cc733221f2c799f7d4eb3f50"
+    }
+  },
+  "canary": {
+    "ascendvox-0.1.0.dev1+canary.0.1.0.dev6.fastconformer.0.1.0.dev6-py3-none-any.whl": {
+      "sha256": "a7ed9cc077ca7d64f9587f75f9c48e5bc10c217f53e1dd7e550e6f76f8957cf9"
+    },
+    "ascendvox-0.1.0.dev1+canary.0.1.0.dev6.fastconformer.0.1.0.dev6.tar.gz": {
+      "sha256": "4b276aae14449f89c274470c2d9dedec3c281ebe513a5e59296acb1d7271d936"
+    }
+  },
+  "core": {
+    "ascendvox-0.1.0.dev1-py3-none-any.whl": {
+      "sha256": "47866b4492d9044a7ebf1749e12ff94d9d70ccba35c65dcd544c9b99f2bd47fc"
+    },
+    "ascendvox-0.1.0.dev1.tar.gz": {
+      "sha256": "619e8323b31133516d9875fef40eb572a2e7814c9f3115c0f82742c1b616e232"
+    }
+  },
+  "cosyvoice2": {
+    "ascendvox-0.1.0.dev1+cosyvoice2.0.1.0.dev3-py3-none-any.whl": {
+      "sha256": "a28eb031ba9938007c2044518a50ab5ea5e590146d353c1ab03068588b9d58e1"
+    },
+    "ascendvox-0.1.0.dev1+cosyvoice2.0.1.0.dev3.tar.gz": {
+      "sha256": "a47d83f690d8b08b444de60afa991faba5664aa3a5b844ac12c6f3a2c6ebc40f"
+    }
+  },
+  "library-fastconformer": {
+    "ascendvox_fastconformer-0.1.0.dev6-py3-none-any.whl": {
+      "sha256": "c2819e80b2a5d6ec55d0c4e71e3701afb76141d2de178d405a6b41c6c42da448"
+    },
+    "ascendvox_fastconformer-0.1.0.dev6.tar.gz": {
+      "sha256": "2b3174884548d0d6eb69301c947ad518d649f03a34cc9d6de21bd4971558dba7"
+    }
+  },
+  "library-transducer": {
+    "ascendvox_transducer-0.1.0.dev3-py3-none-any.whl": {
+      "sha256": "ac713531c5cfe8db48873011d93c325bcf187396c6a852f5a3f2b551d73d2f39"
+    },
+    "ascendvox_transducer-0.1.0.dev3.tar.gz": {
+      "sha256": "eed895fc51ea00d49453e23e5b97e371337d606064742e7a8611c8ac4c51d7f1"
+    }
+  },
+  "nemotron": {
+    "ascendvox-0.1.0.dev1+fastconformer.0.1.0.dev6.nemotron.0.1.0.dev6.transducer.0.1.0.dev3-py3-none-any.whl": {
+      "sha256": "f2671f440c2ed4eb71d826fdb23be464003a96a21bd6e7671d3cadde2733ffbc"
+    },
+    "ascendvox-0.1.0.dev1+fastconformer.0.1.0.dev6.nemotron.0.1.0.dev6.transducer.0.1.0.dev3.tar.gz": {
+      "sha256": "645aec66bcd0667d7827e3d6806c403428adaefe718e2d9f753e8cd48bb2574b"
+    }
+  },
+  "parakeet": {
+    "ascendvox-0.1.0.dev1+fastconformer.0.1.0.dev6.parakeet.0.1.0.dev6.transducer.0.1.0.dev3-py3-none-any.whl": {
+      "sha256": "060af573693acb47db0c38194e8207980988d263c91c36d8ca995c0b62be1f43"
+    },
+    "ascendvox-0.1.0.dev1+fastconformer.0.1.0.dev6.parakeet.0.1.0.dev6.transducer.0.1.0.dev3.tar.gz": {
+      "sha256": "3c6a242f109057b4b1dd719d8a1064ae601efd5e5dba988842dbdc6215c19590"
+    }
+  },
+  "provider-canary": {
+    "ascendvox_canary-0.1.0.dev6-py3-none-any.whl": {
+      "sha256": "bec40428724e79e0901ad31a21342196dcc1455af75759034e00912f6deaea1a"
+    },
+    "ascendvox_canary-0.1.0.dev6.tar.gz": {
+      "sha256": "a445b87927fb538e05a18ff6a55c3afebfc85d666df949e771e76485d24a0014"
+    }
+  },
+  "provider-cosyvoice2": {
+    "ascendvox_cosyvoice2-0.1.0.dev3-py3-none-any.whl": {
+      "sha256": "4549d0f4d313803b841c525e88398d7847686dfdd66726bf1956a466ccf60351"
+    },
+    "ascendvox_cosyvoice2-0.1.0.dev3.tar.gz": {
+      "sha256": "e8a01558df0d05db11e45b65195674acff9dfbcfa46a98d1875e5c848f4912bd"
+    }
+  },
+  "provider-nemotron": {
+    "ascendvox_nemotron-0.1.0.dev6-py3-none-any.whl": {
+      "sha256": "6a3e54962efe3b24f1ac5e99de7a4e6d16b5017c1c79c01a71f46ad6f6f0e503"
+    },
+    "ascendvox_nemotron-0.1.0.dev6.tar.gz": {
+      "sha256": "9fea2ba440fe02c4a7a220a4b144213387217d8e34676e93e1b260ed1a0578c6"
+    }
+  },
+  "provider-parakeet": {
+    "ascendvox_parakeet-0.1.0.dev6-py3-none-any.whl": {
+      "sha256": "3849fe652f77ba414b8576572f23681153ac047190cdee9f228e0309788642fa"
+    },
+    "ascendvox_parakeet-0.1.0.dev6.tar.gz": {
+      "sha256": "9e5e905ab77f17174e80151f062956842a8d6c5362756611acc67fc88322e864"
+    }
+  },
+  "provider-whisper": {
+    "ascendvox_whisper-0.1.0.dev2-py3-none-any.whl": {
+      "sha256": "04c4c5395e8db1c7bba767c4349f056fd9f35e9fd4a4be33082398ef79589d81"
+    },
+    "ascendvox_whisper-0.1.0.dev2.tar.gz": {
+      "sha256": "7494bda112c16f8685bb5f14113ad14b12e1929e76f98174260fd0fde8040ae6"
+    }
+  },
+  "whisper": {
+    "ascendvox-0.1.0.dev1+whisper.0.1.0.dev2-py3-none-any.whl": {
+      "sha256": "7bbf06cc00327a5bdf963a6e37602bf30c2c950893be65390b19ad04950307fa"
+    },
+    "ascendvox-0.1.0.dev1+whisper.0.1.0.dev2.tar.gz": {
+      "sha256": "48f5a2140a721653b30b90dbb9bb31bbb9337fb060523c13d4fae2efdf4f2ede"
+    }
+  }
+}

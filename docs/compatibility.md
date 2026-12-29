@@ -1,5 +1,7 @@
 # Checkpoint and execution support
 
+For exact wheel versions, dependencies and supported stack combinations see the [package matrix](components.md). For a reviewed checkpoint and full inference example use [first inference](start.md).
+
 The family name selects an implementation. A checkpoint, its configuration
 and its preprocessing files identify what will actually run. Use a new owner
 when changing any of them. Start with a local CPU result, then test the

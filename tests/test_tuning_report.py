@@ -85,6 +85,13 @@ class Decision(unittest.TestCase):
         diag["repeats_identical"]=False
         self.assertNotIn("distinct inputs",self.render(recovery=diag,trials=trials,english=True))
 
+    def assert_private_fields_absent(self, report):
+        # A parent of TMPDIR can legitimately contain "private". Check the
+        # exact, quoted reuse command separately from the redacted report.
+        *lines, command = report.splitlines()
+        self.assertEqual(shlex.split(command), ["bash", "start.sh", "api", str(self.root)])
+        self.assertNotIn("private", "\n".join(lines))
+
     def test_batch_speed_and_worst_quality_slices_use_recorded_word_counts(self):
         self.header.update(route="batch",selection=dict(route="dhi"))
         def arm(name, warm, x, y, z, eligible=True):
@@ -102,11 +109,11 @@ class Decision(unittest.TestCase):
                      "语种最高 WER 10.40%", "分组最高 WER 10.50%", "未设置。需要时指定 --max-wer"):
             self.assertIn(text,out)
         self.assertIn("Absolute WER limit per group and language 18.00%",self.render(**args,max_wer=18,english=True))
-        self.assertNotIn("private",out)
+        self.assert_private_fields_absent(out)
         en = self.render(english=True,**args)
         self.assertIn("Worst language change +0.800 pp",en)
         self.assertIn("vs ordinary 8.00×",en)
-        self.assertNotIn("private",en)
+        self.assert_private_fields_absent(en)
         args["objective"] = "cold"
         b["groups"]["other"]["words"] = 0
         del b["languages"]["x"]
@@ -181,7 +188,7 @@ class Decision(unittest.TestCase):
         self.assertIn("Shared service",out)
         self.assertIn("Transcribed duration / file processing time 80.00×",out)
         self.assertIn("Subtitle files 4",out)
-        self.assertNotIn("private",out)
+        self.assert_private_fields_absent(out)
         for wrong in [dict(route="ordinary"),dict(model_id="another")]:
             receipt.write_text(json.dumps(self.transcription(**wrong)))
             with self.assertRaisesRegex(ValueError,"different transcription"):

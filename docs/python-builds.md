@@ -1,5 +1,7 @@
 # Select the Python models to ship
 
+[Install prebuilt components](components.md) · [Stage a distribution](maintenance.md#build-a-candidate) · [Target-specific dependency locks](installation.md)
+
 [简体中文](python-builds.zh-CN.md)
 
 Choose the method that fits your update process. Both expose `import ascendvox`,

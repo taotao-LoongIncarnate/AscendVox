@@ -1,5 +1,22 @@
 # Changes
 
+## 0.1.0.dev2 · Ascend deployment profiles
+
+* Download [per-model deployments](docs/profiles.md) for eight Whisper checkpoints, CosyVoice 2, Parakeet, Nemotron Speech and Canary. Use a separate environment for each runtime.
+
+* Finalize Canary text at the end of a single-recording transcription or translation.
+  Strings and hypotheses now match NeMo's single-recording boundary handling.
+  Raw tokenizer pieces, internal spacing, multi-recording batches and streaming
+  updates keep their original semantics. FastConformer and its three providers
+  advance together to component revision 0.1.0.dev8.
+
+
+* Keep the five independent model wheels. Add a directly installable release directory with a versioned core, five providers, FastConformer and transducer. [Package compatibility](docs/components.md) describes the resolver constraints, combined builds and hash-locked CPU and Ascend profiles.
+* Separate JSON output from native diagnostics in the installed CLI and `python -m ascendvox`. CosyVoice synthesis stdout can be passed directly to `json.loads`. Retain Python API behavior.
+* Compare the full stored Whisper CPU system to an independent double-precision QR reference and check its symmetry. The existing output tolerances and inference kernels are unchanged.
+* Add the [five real examples](docs/start.md), [offline documentation](docs/site/README.md), [stream replay](docs/demo.md), and [ARM64 installation checks](docs/installation.md). Verify public assets and prepare both pinned CPython inputs for the native voice kit.
+* Gate releases with scoped and complete build matrices, installed-package tests and rollback checks. Recheck [Canary placement](docs/validation.md#canary) separately from functional acceptance. No upstream speed or quality comparison is implied.
+
 ## 0.1.0.dev1 · five-model development preview
 
 * Choose Whisper, CosyVoice 2, Parakeet, Nemotron Speech or Canary

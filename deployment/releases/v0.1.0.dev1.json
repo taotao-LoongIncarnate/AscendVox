@@ -1,0 +1,36 @@
+{
+  "assets": {
+    "canary": {
+      "bytes": 176481,
+      "name": "ascendvox-0.1.0.dev1+canary.0.1.0.dev6.fastconformer.0.1.0.dev6-py3-none-any.whl",
+      "sha256": "a7ed9cc077ca7d64f9587f75f9c48e5bc10c217f53e1dd7e550e6f76f8957cf9"
+    },
+    "cosyvoice2": {
+      "bytes": 338898,
+      "name": "ascendvox-0.1.0.dev1+cosyvoice2.0.1.0.dev3-py3-none-any.whl",
+      "sha256": "a28eb031ba9938007c2044518a50ab5ea5e590146d353c1ab03068588b9d58e1"
+    },
+    "nemotron": {
+      "bytes": 178795,
+      "name": "ascendvox-0.1.0.dev1+fastconformer.0.1.0.dev6.nemotron.0.1.0.dev6.transducer.0.1.0.dev3-py3-none-any.whl",
+      "sha256": "f2671f440c2ed4eb71d826fdb23be464003a96a21bd6e7671d3cadde2733ffbc"
+    },
+    "parakeet": {
+      "bytes": 176593,
+      "name": "ascendvox-0.1.0.dev1+fastconformer.0.1.0.dev6.parakeet.0.1.0.dev6.transducer.0.1.0.dev3-py3-none-any.whl",
+      "sha256": "060af573693acb47db0c38194e8207980988d263c91c36d8ca995c0b62be1f43"
+    },
+    "source": {
+      "bytes": 4045756,
+      "name": "AscendVox-0.1.0.dev1-source.tar.gz",
+      "sha256": "88057b84e0baf87a09df0b10b014f35c4d43b75658f0c9dff64f20403ab78a9e"
+    },
+    "whisper": {
+      "bytes": 866493,
+      "name": "ascendvox-0.1.0.dev1+whisper.0.1.0.dev2-py3-none-any.whl",
+      "sha256": "7bbf06cc00327a5bdf963a6e37602bf30c2c950893be65390b19ad04950307fa"
+    }
+  },
+  "commit": "33a047bd7bbcd46dd0cfc4b2cbcd7f4d5c826ee9",
+  "tag": "v0.1.0.dev1"
+}

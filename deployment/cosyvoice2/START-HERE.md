@@ -105,7 +105,7 @@ For frequently repeated telephone menus, [review and export prompts](OPERATIONS.
 
 ## Call from Python
 
-See [the client guide](client/README.md) for HTTP, incremental text and telephone integration. Import [openapi.json](client/openapi.json) when generating a non-Python client.
+See [the client guide](CLIENT.md) for HTTP, incremental text and telephone integration. Import [openapi.json](api.py) when generating a non-Python client.
 
 For SDK development, use a separate Python 3.11 virtual environment with pip. In a second terminal on the same host, activate it beside `run.py`. The example uses the default port, state directory and voice.
 

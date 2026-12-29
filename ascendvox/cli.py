@@ -2,6 +2,7 @@
 import argparse
 from importlib.util import find_spec
 import json
+import os
 from pathlib import Path
 import platform
 import sys
@@ -96,12 +97,23 @@ def _parser(available, catalog, argv):
     return parser
 
 
-def _print(value):
-    print(json.dumps(value, ensure_ascii=False, allow_nan=False, indent=2))
-
-
 def main(argv=None):
-    argv = list(sys.argv[1:] if argv is None else argv)
+    """In-process API. Never change the caller's file descriptors."""
+    return _dispatch(sys.argv[1:] if argv is None else argv, console=False)
+
+
+def console():
+    """Entry point for both the executable and python -m ascendvox."""
+    return _dispatch(sys.argv[1:], console=True)
+
+
+def _dispatch(argv, *, console):
+    argv = list(argv)
+    output = None
+
+    def emit(value):
+        print(json.dumps(value, ensure_ascii=False, allow_nan=False, indent=2), file=output, flush=True)
+
     try:
         installation = verify_installation() if argv[:1] == ["doctor"] and "--files" in argv else None
         available = registry()
@@ -115,8 +127,15 @@ def main(argv=None):
             return available.dispatch(argv[1], argv[0], argv[2:])
         parser = _parser(available, catalog, argv)
         args = parser.parse_args(argv)
+        if console:
+            # Reserve a non-inheritable channel for the single JSON document.
+            # Engines, their subprocesses and C stdio (even buffered writes at
+            # exit) retain fd 1 on stderr until the console process terminates.
+            # Native pass-through, workers and argparse help return above.
+            output = os.fdopen(os.dup(1), "w", encoding="utf-8", newline="\n")
+            os.dup2(2, 1)
         if args.action == "models":
-            _print(list(catalog.values()))
+            emit(list(catalog.values()))
         elif args.action == "doctor":
             items = [available.get(args.family).describe()] if args.family else list(catalog.values())
             ready = bool(items) and not any(m["missing_packages"] for m in items)
@@ -135,7 +154,7 @@ def main(argv=None):
                 count = evidence.get("device_count")
                 report["device_verified"] = (evidence.get("status") == "pass" and type(count) is int and count == 1
                                              and evidence.get("fp16_matmul") is True)
-            _print(report)
+            emit(report)
             return int(not ready or (args.probe and any(m["cpu_probe"]["status"] != "ok" for m in items))
                        or (args.npu and not report["device_verified"]))
         elif args.action == "inspect":
@@ -150,16 +169,19 @@ def main(argv=None):
                 if args.family != "whisper":
                     parser.error("--metadata-root expects Whisper weights")
                 options["metadata_root"] = args.metadata_root
-            _print(inspect_model(args.family, args.source, **options))
+            emit(inspect_model(args.family, args.source, **options))
         elif args.action == "prepare":
             options = {key: value for key, value in vars(args).items() if key not in {"action", "family", "source"}}
-            _print(available.prepare(args.family, args.source, **options))
+            emit(available.prepare(args.family, args.source, **options))
         elif args.action in TASKS:
-            _print(available.get(args.family).commands[args.action].run(args, available))
+            emit(available.get(args.family).commands[args.action].run(args, available))
         elif args.action == "preview":
             reading = preview_text(args.text, family=args.family, text_language=args.text_language, catalog=available)
-            _print(dict(family=args.family, text_language=args.text_language, reading=reading))
+            emit(dict(family=args.family, text_language=args.text_language, reading=reading))
         return 0
     except (ImportError, OSError, ValueError, RuntimeError) as exc:
         print(f"ascendvox: {exc}", file=sys.stderr)
         return 2
+    finally:
+        if output is not None:
+            output.close()

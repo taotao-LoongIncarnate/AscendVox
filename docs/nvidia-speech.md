@@ -1,5 +1,7 @@
 # Run NVIDIA speech models on Ascend
 
+Use [the short path](start.md) for a verified public wheel, a consented checkpoint, generated input and expected output. For target-specific dependencies follow the [package matrix](components.md). This page also covers manual and custom inputs.
+
 This is a development release. Start with a local model you trust and a mono PCM16
 WAV at its configured rate, normally 16 kHz. Keep your original export unchanged.
 The inference process reads local files and never requests a hub login.

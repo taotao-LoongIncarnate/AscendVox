@@ -100,6 +100,80 @@ class Routing(unittest.TestCase):
         session.finish.assert_not_called()
 
 
+@unittest.skipUnless(all(find_spec(pkg) for pkg in ("torch", "numpy", "yaml", "sentencepiece")),
+                     "install the selected speech runtime for the native engine")
+class RecordingBoundary(unittest.TestCase):
+    """Check the public call boundary without opening any checkpoint or device."""
+
+    @classmethod
+    def setUpClass(cls):
+        from ascendvox.registry import _activate
+        _activate()
+
+    @staticmethod
+    def engine(family, text):
+        from sdk.nvidia_speech import Engine, Hypothesis
+
+        row = Hypothesis(text, (9, 3), (0, 5), (1, 2), object(), "eos", 2, (6, 7))
+        owner = object.__new__(Engine)
+        owner.ref = SimpleNamespace(family=family)
+        owner.closed, owner.profile = False, "eager"
+        owner.default_batch = owner.max_batch = 2
+        owner.default_order = "fifo"
+        owner.sample_rate, owner.frame_seconds = 16000, .08
+        owner.client = MagicMock()
+        owner.client.run_task.side_effect = lambda ref, task, data, **kw: [row] * len(data.audio)
+        return owner, row
+
+    @unittest.skipUnless("canary" in FAMILIES, "Canary only")
+    def test_whole_recording_finalizes_text_without_changing_raw_pieces_or_ids(self):
+        from dataclasses import replace
+        from models.canary.aggregate import Aggregate
+
+        pieces = ("▁blue", "▁", "▁sky", "▁")
+        processor = SimpleNamespace(get_piece_size=lambda: len(pieces), id_to_piece=pieces.__getitem__)
+        codec = Aggregate({"en": processor}, "fixture")
+        self.assertEqual(codec.decode_ids([2]), " sky")
+        text = codec.decode_ids(range(len(pieces)))
+        self.assertEqual(text, " blue  sky ")
+        engine, row = self.engine("canary", text)
+        for target in ("en", "de"):
+            options = dict(source_lang="en", target_lang=target)
+            for source in ("test.wav", [Path("test.wav")]):
+                with self.subTest(target=target, source=source):
+                    self.assertEqual(engine.transcribe(source, **options), ["blue  sky"])
+                    answer, = engine.transcribe(source, return_hypotheses=True, **options)
+                    self.assertEqual(answer, replace(row, text="blue  sky"))
+                    self.assertEqual(row.text, text)
+        with patch.object(av, "open_model", return_value=nullcontext(engine)):
+            value = av.translate("local", "test.wav", family="canary", language="en", target_language="de")
+            self.assertEqual(value.text, "blue  sky")
+            self.assertEqual(value.segments[0], replace(row, text=value.text))
+
+    @unittest.skipUnless("canary" in FAMILIES, "Canary only")
+    def test_single_recording_edges_and_batch_tail(self):
+        for value in ("", "\t  ", "\nbonjour\u00a0", "mañana"):
+            engine, row = self.engine("canary", value)
+            self.assertEqual(engine.transcribe(["test.wav"]), [value.strip()])
+            # A last physical group of one is still part of a multi-recording request.
+            for width in (1, 2):
+                engine.client.run_task.reset_mock()
+                rows = engine.transcribe(["a", "b", "c"], batch_size=width, return_hypotheses=True)
+                self.assertEqual(rows, [row, row, row])
+                self.assertEqual(engine.client.run_task.call_args.kwargs["width"], 1)
+                self.assertTrue(all(call.kwargs["mode"] == "batch"
+                                    for call in engine.client.run_task.call_args_list))
+
+    @unittest.skipUnless(set(FAMILIES) - {"canary"}, "transducer families only")
+    def test_other_families_retain_their_own_decoding(self):
+        for family in FAMILIES:
+            if family != "canary":
+                with self.subTest(family=family):
+                    engine, row = self.engine(family, " part ")
+                    self.assertEqual(engine.transcribe(["sample.wav"]), [row.text])
+                    self.assertIs(engine.transcribe("sample.wav", return_hypotheses=True)[0], row)
+
+
 def fixture(name):
     # Never let a helper from the checkout prepend checkout code in a staged test.
     flags = ["--stage", str(ROOT)] if name == "canary" else ["--installed"]

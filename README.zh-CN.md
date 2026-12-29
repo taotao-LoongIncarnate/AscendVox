@@ -1,85 +1,79 @@
 # AscendVox
 
-[![SDK 测试](https://github.com/taotao-LoongIncarnate/AscendVox/actions/workflows/sdk.yml/badge.svg?branch=main)](https://github.com/taotao-LoongIncarnate/AscendVox/actions/workflows/sdk.yml)
-[![MIT 许可](https://img.shields.io/badge/License-MIT-2463eb.svg)](LICENSE)
-[English](README.md) · [快速上手](docs/quickstart.md) · [Python API](docs/sdk.md) · [910B3 实测](docs/ascend-910b3.md) · [下载](https://github.com/taotao-LoongIncarnate/AscendVox/releases)
+[English](README.md) · [首次推理](docs/start.zh-CN.md) · [试听与流式演示](docs/demo.zh-CN.md) · [Python SDK](docs/sdk.md) · [昇腾直装](docs/installation.zh-CN.md) · [公开下载](https://github.com/taotao-LoongIncarnate/AscendVox/releases) · [910B3 性能与部署](docs/profiles.md)
 
-**用同一套 Python 接口和命令行，在华为昇腾上做语音识别、流式转写、语音翻译和语音合成。** 按需安装模型，在本地保存权重和音频，也可先用 CPU 调试。
+AscendVox 在昇腾上运行语音识别、流式转写、翻译与语音合成。模型权重和音频保留在本机。所有模型共用 Python SDK 和 `ascendvox` 命令，各自选择推理后端、算子和精度。
 
-> **开发预览版 0.1.0.dev1**
-> 下表五个系列的指定权重均已在昇腾 910B3 上实测。使用 Canary 时，建议先装[独立包](docs/quickstart.md#canary)。五模型联合包中 Canary 的[性能波动](docs/ascend-910b3.md#canary)仍在排查。
+[下载 0.1.0.dev2 开发预览版](https://github.com/taotao-LoongIncarnate/AscendVox/releases/tag/v0.1.0.dev2) · [安装多个模型](docs/start.zh-CN.md#安装组件) · [常见问题](docs/profiles.md#faq)
 
-## 选一个模型
+## 按任务选择模型
 
-| 目标 | 模型 | 本轮真机权重 | 入口 |
-| --- | --- | --- | --- |
-| 录音转文字、词时间戳、语音译成英文 | **Whisper** | Tiny.en、Large-v3 Turbo | [第一段转写](docs/first-transcript.md) · [导入自有权重](docs/whisper-import.md) |
-| 使用已获授权的参考音色合成语音 | **CosyVoice 2** | 0.5B | [第一个 WAV](docs/first-speech.md) · [流式合成](docs/cosyvoice2-duplex.md) |
-| 多语种录音批量识别 | **Parakeet** | TDT 0.6B v3 | [文件转写](docs/quickstart.md#parakeet) |
-| 连续输入英文音频并获取增量结果 | **Nemotron Speech** | Streaming EN 0.6B | [流式示例](docs/quickstart.md#nemotron-speech) |
-| 语音识别和指定方向的翻译 | **Canary** | 180M Flash | [语音翻译](docs/quickstart.md#canary) |
+| 目标 | 模型与示例权重 | 入口 |
+| --- | --- | --- |
+| 识别录音并取得词级时间戳 | Whisper Tiny.en · CT2 | [转写与窗口分段](docs/start.zh-CN.md#whisper)  · [单卡部署](docs/profiles.md#whisper) |
+| 使用已获授权的参考音合成 | CosyVoice 2 · 0.5B | [整句 WAV 与分块 PCM](docs/start.zh-CN.md#cosyvoice-2)  · [单卡部署](docs/profiles.md#cosyvoice-2) |
+| 批量转写多语种录音 | Parakeet TDT · 0.6B v3 | [双样本批处理](docs/start.zh-CN.md#parakeet)  · [单卡部署](docs/profiles.md#parakeet) |
+| 增量输入英文语音 | Nemotron Speech Streaming EN · 0.6B | [原生流式](docs/start.zh-CN.md#nemotron-speech)  · [单卡部署](docs/profiles.md#nemotron-speech) |
+| 转写或在支持的语种之间翻译 | Canary · 180M Flash | [英译西](docs/start.zh-CN.md#canary)  · [单卡部署](docs/profiles.md#canary) |
 
-模型支持的功能随权重变化。例如 Whisper 的英语专用权重只识别英语。请先核对[格式和执行条件](docs/compatibility.md)，按模型分别准备依赖环境。
+## 跑通第一个模型
 
-## 无需下载模型即可试用
-
-在 Linux 上用 Python 3.11 或 3.12 和较新的 pip，试试 CosyVoice 2 的金额读法预览。这一步无需加速卡、PyTorch 和参考音频。
+使用 Linux x86-64。需要 CPython 3.12、pip、venv 和带 Flite 滤镜的 FFmpeg。checkpoint.py 显示模型卡、许可和权重大小。阅读并接受对应条件后再运行最后一行。脚本会在源码目录外建立新环境、下载校验文件并生成合成样例。
 
 ```bash
-git clone https://github.com/taotao-LoongIncarnate/AscendVox.git
+git clone --depth 1 --branch v0.1.0.dev2 https://github.com/taotao-LoongIncarnate/AscendVox.git
 cd AscendVox
-export WORK="$(mktemp -d)"
-python3.12 -m venv "$WORK/venv"
-. "$WORK/venv/bin/activate"
-python -m pip install -Cmodels=cosyvoice2 .
-cd "$WORK"
-ascendvox models
-ascendvox preview --text-language en-NG --text 'Send ₦2.50 today.'
+export ROOT="$PWD" WORK="$(mktemp -d)/trial" FAMILY=whisper
+python3.12 -IBS examples/checkpoint.py whisper
+python3.12 -IBS examples/first_run.py whisper --work "$WORK" --accept-model-terms
 ```
 
-返回的 `reading` 字段应为 **Send two naira and fifty kobo today.**
-这一步只输出文字。要合成声音，请按[合成指南](docs/first-speech.md)安装推理依赖并准备权重。
+Tiny.en 的示例文本是 “Please open the window and turn on the light.”，结果包含词级时间信息。可以[改用其他模型或离线缓存](docs/start.zh-CN.md)，也可以[导入自己的权重](docs/compatibility.md)。
 
-## 用 Python 转写
+## 使用 Python
 
-先在独立环境按 [Whisper 入门](docs/first-transcript.md) 设置 `WORK`、`MODEL` 和 `AUDIO`。下面的示例使用英文录音。
+按[首次推理](docs/start.zh-CN.md)激活虚拟环境并设置绝对路径。识别结果同时给出实际运行的模型标识。
+
+```bash
+. "$WORK/venv/bin/activate"
+export MODEL="$(python -IBS "$ROOT/examples/checkpoint.py" whisper --verify "$WORK/model")"
+export AUDIO="$WORK/samples/speech.wav"
+cd "$WORK"
+```
 
 ```python
 import os
 import ascendvox as av
 
 result = av.transcribe(
-    os.environ["MODEL"],
-    os.environ["AUDIO"],
-    device="cpu",
+    os.environ["MODEL"], os.environ["AUDIO"], device="cpu",
     model_options={"registry": os.path.join(os.environ["WORK"], "registry")},
-    language="en",
-    beam_size=1,
-    word_timestamps=True,
+    language="en", beam_size=1, word_timestamps=True,
 )
-print(result.text)
-print(result.execution.model_id)
+print(result.text, result.execution.model_id)
 ```
 
-连续处理多条录音时可[复用常驻模型](docs/sdk.md#reuse-a-loaded-model)。切到 `npu:0` 前请先核对[昇腾运行环境](docs/deployment.md)。
+[复用已加载模型](docs/sdk.md#reuse-a-loaded-model) · [流式样例](examples/README.md) · [在线服务](docs/deployment.md) · [离线与批处理](docs/field.md)
+
+## 单卡性能
+
+[选择 910B3 配置](docs/profiles.md)可查看 Whisper 八套权重的在线与离线结果、语音合成质量取舍和三种 NeMo 模型的运行参数。下表来自独立部署，均为单卡、分开运行。通用 SDK 的默认配置另见[兼容性](docs/compatibility.md)。
+
+| 模型 | 负载 | 结果 |
+| --- | --- | --- |
+| Whisper Medium | 192 路，2 × 120 秒 | 首次非空 P95 98.4 ms，最慢连接或窗口 110.7 ms |
+| CosyVoice 2 | 2 × 2,048 条，常驻 | 132.36× 实时，UTMOS22 预测 4.223 |
+| Parakeet v3 | 366 条，批宽 48 | 热态 5,294×，含进程启动 1,756× |
 
 ## 安装与部署
 
-- [按模型构建](docs/python-builds.zh-CN.md)　`-Cmodels=whisper` 选择打包源码，`.[whisper]` 选择运行依赖。默认构建包含 Whisper 和 CosyVoice 2。多个独立包安装在不同环境中，也可以一次构建所需的联合包。
-- [Whisper 流式识别](docs/whisper-stream.md) · [批量文件](docs/whisper-orders.md) · [CosyVoice 2 服务](deployment/cosyvoice2/README.md) · [三种 NVIDIA 语音模型服务](docs/nvidia-speech.md#local-http)
-- [CPU 离线镜像](deployment/cpu/README.md) · [昇腾部署](docs/deployment.md) · [从源码复建](docs/rebuild.md)
-- [从原 Whisper 单模型版升级](docs/quickstart.md#upgrade-from-the-whisper-only-repository) · [faster-whisper 兼容接口](docs/python-whisper.md) · [版本变更](CHANGELOG.md)
+- [组件与兼容矩阵](docs/components.zh-CN.md)覆盖核心、五个模型和两个共享库。依赖冲突时分开建环境。整包和联合包都使用 `ascendvox` 发行名。
+- [独立与联合构建](docs/python-builds.zh-CN.md)支持 `-Cmodels=whisper` 等选择。源码默认带 Whisper 和 CosyVoice 2。
+- [ARM64 直装、Docker 与原生套件](docs/installation.zh-CN.md)提供具体命令。先用 `ascendvox doctor FAMILY --files --probe` 核验，再在已分配的设备上执行 `--npu`。
+- [验证说明](docs/validation.md)列出功能与性能的验收口径。[历史真机记录](docs/ascend-910b3.md)仅适用于各自记录的版本。
 
-## 真机结果怎么看
+## 参与和维护
 
-在 910B3 上，逐项与各自的模型实现同卡对照，独立包的 12 条常驻推理路径全部通过短测。联合包通过 9 条，其余 3 条均为 Canary。识别质量对照共使用 173 条公开录音，合计 25 种语言，各模型使用的子集不同。
+[贡献指南](CONTRIBUTING.md) · [自动化测试](.github/workflows/sdk.yml) · [离线构建文档](docs/site/README.md) · [发布与回滚](docs/maintenance.md) · [安全](SECURITY.md) · [Whisper 早期工作](README.upstream.md)
 
-[910B3 测量条件与结果](docs/ascend-910b3.md) · [CPU 与安装验证](docs/evidence.md) · [识别验收](docs/acceptance.md) · [合成验收](docs/cosyvoice2-accept.md)
-
-[早期 144 路在线和 725.59 倍离线实测](docs/benchmarks.md)使用特定 NaijaVox 权重和两套负载。估算卡数前，请在实际环境用目标权重、通信协议和业务音频重测。
-
-## 参与项目
-
-[接入新模型](docs/adapters.md) · [贡献与测试](CONTRIBUTING.md) · [提交问题](https://github.com/taotao-LoongIncarnate/AscendVox/issues/new/choose) · [安全指南](SECURITY.md)
-
-AscendVox 自研代码采用 [MIT 许可](LICENSE)。[第三方材料](NOTICE.md)沿用各自条款。权重单独获取，请确认个人音频、音色及生成内容的使用授权。
+项目代码采用 [MIT 许可](LICENSE)。[第三方声明](NOTICE.md)及各权重自己的条款仍然适用。发行物不含模型权重和用户录音。使用音频须有授权，合成可识别的声音前请取得本人同意。

@@ -50,9 +50,10 @@ docker run --rm --read-only --network=none --tmpfs /tmp "$IMAGE" doctor "$FAMILY
 ```
 
 The build checks all hashes, runs `pip check` and exercises the CPU libraries
-with `doctor --probe`. The dependency wheels and the SDK use separate build
-layers. When only the SDK changes, BuildKit can reuse the PyTorch layer.
-The wheel contains both sets of Python entry points. Only the selected model's
+with `doctor --probe`. BuildKit mounts the two verified wheel directories read-only.
+One resolver transaction installs the SDK and its stack into a single layer
+so a VFS builder need not copy a second installed PyTorch tree. The wheel
+provides the same Python and CLI entry points. Only the selected model's
 dependencies are installed. The base layers and Python dependencies have their
 own licenses. Review them before redistribution.
 

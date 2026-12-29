@@ -10,7 +10,7 @@ import tarfile
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from deployment.cosyvoice2 import api, client, evaluate, host_python, package
+from deployment.cosyvoice2 import api, client, evaluate, guides, host_python, package
 from tools.cv2_naija import LOCK as NAIJA_LOCK
 from deployment.cosyvoice2.verify import ARCHIVE, digest, listing, require, verify
 from sdk._files import _new_file
@@ -35,7 +35,7 @@ def extras(folder, release, work, image, image_id):
              "wheels.cdx.json": inventory(folder)}
     for name in ("run.py", "arm_wheels.py", "evaluate.py", "diagnose.py", "start.sh", "START.html", "VOICE.html", "ORDER.html",
                  "START-HERE.md", "OPERATIONS.md"):
-        items[name] = package.read(package.HERE / name)
+        items[name] = guides.render(name) if name.endswith(".md") else package.read(package.HERE / name)
     for market, sentence in (("ng", "Adé, your refund is ₦20.05."), ("gh", "Ama, your refund is GH₵35.50.")):
         request = dict(voice="demo", text=sentence, mode="cross_lingual", text_language="en", seed=1111, stream=True)
         items[f"examples/{market}.json"] = (json.dumps(request, ensure_ascii=False) + "\n").encode("utf-8")
@@ -82,7 +82,7 @@ def extras(folder, release, work, image, image_id):
     items["client/" + client.FILENAME] = wheel
     items["client/say.py"] = package.read(package.HERE / "say.py")
     items["client/openapi.json"] = api.render(client.VERSION)
-    items["client/README.md"] = package.read(package.HERE / "CLIENT.md")
+    items["client/README.md"] = guides.render("CLIENT.md")
     require(bool(image) == bool(image_id), "supply both image directory and trusted image digest")
     if image:
         verify(image, image_id, image_id=True)
@@ -119,7 +119,7 @@ def build(folder, output, *, expected, image=None, image_id=None, python_archive
         if online:
             items["airgap.py"] = package.read(package.HERE / "airgap.py")
             items["wheelhouse.py"] = package.read(package.HERE / "wheelhouse.py")
-            items["START-HERE.md"] = package.read(package.HERE / "ONLINE.md")
+            items["START-HERE.md"] = guides.render("ONLINE.md")
             items["START.html"] = items["START.html"].replace(b'data-edition="full"', b'data-edition="online"')
         if python_archives:
             items.update(host_python.files(python_archives))

@@ -1,0 +1,203 @@
+{
+  "chunks": [
+    30720,
+    53760
+  ],
+  "events": [
+    {
+      "final": false,
+      "samples": 1280,
+      "text": ""
+    },
+    {
+      "final": false,
+      "samples": 2560,
+      "text": ""
+    },
+    {
+      "final": false,
+      "samples": 3840,
+      "text": ""
+    },
+    {
+      "final": false,
+      "samples": 5120,
+      "text": ""
+    },
+    {
+      "final": false,
+      "samples": 6400,
+      "text": ""
+    },
+    {
+      "final": false,
+      "samples": 7680,
+      "text": ""
+    },
+    {
+      "final": false,
+      "samples": 8960,
+      "text": ""
+    },
+    {
+      "final": false,
+      "samples": 10240,
+      "text": ""
+    },
+    {
+      "final": false,
+      "samples": 11520,
+      "text": ""
+    },
+    {
+      "final": false,
+      "samples": 12800,
+      "text": ""
+    },
+    {
+      "final": false,
+      "samples": 14080,
+      "text": ""
+    },
+    {
+      "final": false,
+      "samples": 15360,
+      "text": ""
+    },
+    {
+      "final": false,
+      "samples": 16640,
+      "text": ""
+    },
+    {
+      "final": false,
+      "samples": 17920,
+      "text": "Please open the"
+    },
+    {
+      "final": false,
+      "samples": 19200,
+      "text": "Please open the"
+    },
+    {
+      "final": false,
+      "samples": 20480,
+      "text": "Please open the"
+    },
+    {
+      "final": false,
+      "samples": 21760,
+      "text": "Please open the"
+    },
+    {
+      "final": false,
+      "samples": 23040,
+      "text": "Please open the"
+    },
+    {
+      "final": false,
+      "samples": 24320,
+      "text": "Please open the"
+    },
+    {
+      "final": false,
+      "samples": 25600,
+      "text": "Please open the"
+    },
+    {
+      "final": false,
+      "samples": 26880,
+      "text": "Please open the"
+    },
+    {
+      "final": false,
+      "samples": 28160,
+      "text": "Please open the"
+    },
+    {
+      "final": false,
+      "samples": 29440,
+      "text": "Please open the"
+    },
+    {
+      "final": false,
+      "samples": 30720,
+      "text": "Please open the"
+    },
+    {
+      "final": false,
+      "samples": 32000,
+      "text": "Please open the"
+    },
+    {
+      "final": false,
+      "samples": 33280,
+      "text": "Please open the"
+    },
+    {
+      "final": false,
+      "samples": 34560,
+      "text": "Please open the"
+    },
+    {
+      "final": false,
+      "samples": 35840,
+      "text": "Please open the window and turn on the"
+    },
+    {
+      "final": false,
+      "samples": 37120,
+      "text": "Please open the window and turn on the"
+    },
+    {
+      "final": false,
+      "samples": 38400,
+      "text": "Please open the window and turn on the"
+    },
+    {
+      "final": false,
+      "samples": 39680,
+      "text": "Please open the window and turn on the"
+    },
+    {
+      "final": false,
+      "samples": 40640,
+      "text": "Please open the window and turn on the"
+    },
+    {
+      "final": true,
+      "samples": 40640,
+      "text": "Please open the window and turn on the light."
+    }
+  ],
+  "files": {
+    "chunks.wav": {
+      "frames": 84480,
+      "pcm": "5fb01ac91bacbe0d7818c275bdc6d568c6f43fd8d6f8180ad626fbd078440eab",
+      "rate": 24000,
+      "sha256": "337bca6a37c8fb100d34a070877095c77f1400aca48539e4f550049e7fe10316"
+    },
+    "input.wav": {
+      "frames": 40640,
+      "pcm": "ac8fdf3f965cd73cedbc31df1aaa8822f806754afb6342677a7c03b5c642174b",
+      "rate": 16000,
+      "sha256": "477b7804e85687f61bae2776ca9dd333f0dcb310195afe0c09a085c28dd861ab"
+    },
+    "reference.wav": {
+      "frames": 72960,
+      "pcm": "3dcfaeebfa73a3fae1cc7763edb56441c0a367bb180e54e7e262f3abf5568d74",
+      "rate": 16000,
+      "sha256": "be95cb370a4a80415094373b7631ab3b6047adf5cbdd56054d1a028ed0cd135a"
+    },
+    "reply.wav": {
+      "frames": 84480,
+      "pcm": "c055de3fdd1f9b34bd394b0b284bb269df4d7c8ac82515e1ec6ce3cfc5a0bd52",
+      "rate": 24000,
+      "sha256": "a238968d859123eca18305af5ab3c757418cd7eec0529794295bb2b133a5cee2"
+    }
+  },
+  "models": {
+    "cosyvoice2": "cv2-69953e5dfbdd4a2f7057bfc5ecf6e45ebc3647c93c1068b99a9d98823b0cec5c",
+    "nemotron": "1cac84550ab9b6d82dcf786e06100e9b7cece6f138fd2b1d1c5eafedfde378e9"
+  }
+}

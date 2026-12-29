@@ -27,7 +27,7 @@ STAGED = {
     "cosyvoice2": """
         service_clients cv2 cv2_client cv2_dequant cv2_duplex cv2_encoder cv2_fetch cv2_frames cv2_gguf cv2_http
         cv2_import cv2_lifecycle cv2_mlx cv2_offline cv2_onset cv2_optimization cv2_optimize cv2_prepare
-        cv2_quant cv2_streams cv2_telephony cv2_tuning cv2_voices tts_metrics
+        cv2_quant cv2_streams cv2_telephony cv2_tuning cv2_voices json_console tts_metrics
     """.split(),
     "parakeet": [*SPEECH_COMMON, "parakeet_decoding", "parakeet_hf", "parakeet_longform"],
     "nemotron": [*SPEECH_COMMON, "parakeet_hf"],

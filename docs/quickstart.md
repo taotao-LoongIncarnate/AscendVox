@@ -1,5 +1,7 @@
 # Run your first request
 
+Use [the short path](start.md) for a verified public wheel, a consented checkpoint, generated input and expected output. For target-specific dependencies follow the [package matrix](components.md). This page also covers manual and custom inputs.
+
 [Home](../README.md) · [Installation choices](python-builds.md) · [Python API](sdk.md) · [Known limits](ascend-910b3.md)
 
 Choose one family and start with an isolated environment. The examples use
@@ -22,9 +24,12 @@ python -m pip install --upgrade pip
 if [ "$FAMILY" = cosyvoice2 ]; then
   python -m pip install --index-url https://download.pytorch.org/whl/cpu \
     'torch==2.7.1+cpu' 'torchaudio==2.7.1+cpu'
-else
+elif [ "$FAMILY" = whisper ]; then
   python -m pip install --index-url https://download.pytorch.org/whl/cpu \
     'torch==2.9.0+cpu'
+else
+  python -m pip install --index-url https://download.pytorch.org/whl/cpu \
+    'torch==2.7.1+cpu'
 fi
 python -m pip install -Cmodels="$FAMILY" ".[$FAMILY]"
 cd "$WORK"

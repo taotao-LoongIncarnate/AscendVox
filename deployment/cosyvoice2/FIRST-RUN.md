@@ -4,7 +4,7 @@
 
 This folder includes the runtime, CPython, offline packages and the official model. Use Linux ARM64 with a matching Ascend driver, CANN and one free device. Allow 6 GiB of free disk space before unpacking, in addition to the download. Run as a normal service account.
 
-1. Place a clear 3–10 second recording of one consenting speaker at `$HOME/approved.wav`. Use 16 kHz or higher. [Prepare a recording offline](AscendVox-CosyVoice2/VOICE.html).
+1. Place a clear 3–10 second recording of one consenting speaker at `$HOME/approved.wav`. Use 16 kHz or higher. [Prepare a recording offline](VOICE.html).
 2. Open a terminal in the folder containing this guide. Set the logical card number for your environment.
 
 ```bash
@@ -52,7 +52,7 @@ bash launch.sh --card 0 --reference "$HOME/approved.wav" \
 printf '%s\n' "$work/results/index.html"
 ```
 
-Create your own order in [the offline setup page](AscendVox-CosyVoice2/START.html). Choose **Offline batch** and **Paste text**. Use one `--batch FILE` per order with the same model and voice registry. To measure settings on a sample of your own rows, replace `--preset throughput` with `--tune-for order`. Allow extra time on the first run and use a new output directory.
+Create your own order in [the offline setup page](START.html). Choose **Offline batch** and **Paste text**. Use one `--batch FILE` per order with the same model and voice registry. To measure settings on a sample of your own rows, replace `--preset throughput` with `--tune-for order`. Allow extra time on the first run and use a new output directory.
 
 When switching between speakers in a phone menu, select **Also prepare a phone menu with matched loudness** in the offline batch section. For an existing order, the command below creates playback copies and 8 kHz telephone files. Open `phone-menu/index.html` in the results folder. The original audio is preserved.
 
@@ -64,7 +64,7 @@ bash launch.sh --evaluate levels "$work/results/audio" --output "$work/results/p
 
 本目录已包含 Python、离线依赖和官方模型。适用 Linux ARM64、已安装兼容驱动和 CANN 的昇腾环境。除下载文件以外，解包前建议保留 6 GiB 空间。使用普通服务账户，确认逻辑卡号和空闲状态。
 
-将已获授权的单人清晰录音放到 `$HOME/approved.wav`，建议 3 到 10 秒、采样率至少 16 kHz。可用[离线录音工具](AscendVox-CosyVoice2/VOICE.html)准备录音。在本文件的目录运行上方命令。出现 **First reply** 后播放提示的 WAV。保持终端运行，在同一台主机打开 [Studio](http://127.0.0.1:8787/studio)，从私有文件复制服务令牌后连接，选择 **demo** 和跨语言合成。按 Ctrl+C 停服，原命令可重启。
+将已获授权的单人清晰录音放到 `$HOME/approved.wav`，建议 3 到 10 秒、采样率至少 16 kHz。可用[离线录音工具](VOICE.html)准备录音。在本文件的目录运行上方命令。出现 **First reply** 后播放提示的 WAV。保持终端运行，在同一台主机打开 [Studio](http://127.0.0.1:8787/studio)，从私有文件复制服务令牌后连接，选择 **demo** 和跨语言合成。按 Ctrl+C 停服，原命令可重启。
 
 多路同时提交完整句子、边合成边播放时，可在启动服务的命令中追加 `--preset playback`。句子足够长时，首段多提供 240 毫秒音频，起播等待可能增加。文字逐段到达时用 `--preset duplex`。批量离线合成仍用 `--preset throughput`。
 
@@ -74,13 +74,13 @@ bash launch.sh --evaluate levels "$work/results/audio" --output "$work/results/p
 
 在本目录执行上方 `--preview-order` 示例，可先离线查看加纳、尼日利亚八条英文业务文本的金额、日期和编号读法，无需设备。要生成音频，请先停止同卡服务，再在同一终端执行上方 `--batch` 示例。程序退出后打开提示的 `index.html` 逐条试听。每次运行用新的输出目录。
 
-在[离线配置页](AscendVox-CosyVoice2/START.html)选择离线批量，粘贴多行文本生成自己的订单。相同模型和音色库可多次传入 `--batch 文件` 共用一次启动。把 `--preset throughput` 换成 `--tune-for order` 会先从本次订单抽样实测，首次耗时更长。
+在[离线配置页](START.html)选择离线批量，粘贴多行文本生成自己的订单。相同模型和音色库可多次传入 `--batch 文件` 共用一次启动。把 `--preset throughput` 换成 `--tune-for order` 会先从本次订单抽样实测，首次耗时更长。
 
 在离线批量配置里勾选“同时生成响度统一的电话菜单”，即可在音频生成后制作统一响度的副本。已有 WAV 时可单独运行上面的 `--evaluate levels` 指令。请在结果目录打开 `phone-menu/index.html` 试听。电话文件为 8 kHz 单声道裸音频，接入前核对运营商要求的编码。
 
 ## Reference · 相关文档
 
-- [Python and HTTP client · 客户端](AscendVox-CosyVoice2/client/README.md)
-- [Service operation and IVR · 服务和电话菜单](AscendVox-CosyVoice2/OPERATIONS.md)
-- [Model card and license · 模型来源与许可](CosyVoice2-0.5B/START-HERE.md)
-- [Other installation options · 其他安装方式](AscendVox-CosyVoice2/START-HERE.md)
+- [Python and HTTP client · 客户端](CLIENT.md)
+- [Service operation and IVR · 服务和电话菜单](OPERATIONS.md)
+- [Model card and license · 模型来源与许可](snapshot.py)
+- [Other installation options · 其他安装方式](START-HERE.md)

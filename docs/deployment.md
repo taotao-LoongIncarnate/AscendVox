@@ -1,5 +1,7 @@
 # Deploy AscendVox
 
+This guide describes the native Whisper service. For packaged Python inference across all five families, use [ARM64 and Docker installation](installation.md) and the [component matrix](components.md).
+
 [Build the bundle](../tools/README.md) · [Short speech](#live-previews-for-short-utterances) · [Batch transcription](#batch-transcription) · [Python API](#long-recordings-and-the-python-api)
 
 ## Host and inputs

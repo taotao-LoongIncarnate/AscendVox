@@ -6,10 +6,12 @@
 
 已有 CANN 的 ARM64 主机可直接使用[在线版快速指南](ONLINE.md)。运行时与离线包共用代码、模型摘要和依赖锁。用户解压后在套件目录执行 `bash start.sh --source modelscope --reference "$HOME/approved.wav"`，默认走原生昇腾。音色须获授权。下载和安装均在服务账号的私有工作目录内完成，首次安装可通过 `--prepare-only` 单独进行。该版本不含 Docker 部署入口。
 
-维护者先用不带依赖目录的 `package.py` 构建纯代码包，记录其输出摘要。将 `host_python.py` 指定的两份已锁定归档放入单独的目录。以下命令均在仓库根目录执行，输出指向仓库外新路径。
+维护者先用不带依赖目录的 `package.py` 构建纯代码包，记录其输出摘要。使用[下载工具](../../tools/kit_python.py)取得两份固定 SHA256 的 ARM64 Python 归档。构建机需要 zstd，已有这两份归档时可使用 `--offline` 只做校验。以下命令均在仓库根目录执行，输出指向仓库外新路径。
 
 ```bash
-python3 -B -S deployment/cosyvoice2/package.py --output /srv/out/cv2-code
+CODE_SHA256="$(python3 -B -S deployment/cosyvoice2/package.py --output /srv/out/cv2-code)"
+printf '%s\n' "$CODE_SHA256"
+python3 -IBS tools/kit_python.py /srv/out/arm64-python
 python3 -B -S deployment/cosyvoice2/kit.py --online \
   --package /srv/out/cv2-code --expect "$CODE_SHA256" \
   --python-archives /srv/out/arm64-python --output /srv/out/cv2-online.tar.xz
@@ -37,7 +39,8 @@ bash deploy.sh up /srv/tts/model /srv/tts/voices /srv/tts/secrets/token 0 8000
 从仓库根目录执行以下任一命令。输出须为新目录，建议使用专用构建账户。默认只装配代码和锁文件，适合自备 Python 环境的用户。打包过程不加载模型，也不安装目标架构的轮子。
 
 ```bash
-python3 -B -S deployment/cosyvoice2/package.py --output /srv/out/cv2-code
+CODE_SHA256="$(python3 -B -S deployment/cosyvoice2/package.py --output /srv/out/cv2-code)"
+printf '%s\n' "$CODE_SHA256"
 python3 -B -S deployment/cosyvoice2/package.py --output /srv/out/cv2 --wheelhouse /srv/arm64-cp311
 python3 -B -S deployment/cosyvoice2/package.py --output /srv/out/cv2-online --download
 ```

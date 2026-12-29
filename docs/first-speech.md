@@ -1,5 +1,7 @@
 # Synthesize a WAV
 
+Use [the short path](start.md) for a verified public wheel, a consented checkpoint, generated input and expected output. For target-specific dependencies follow the [package matrix](components.md). This page also covers manual and custom inputs.
+
 Use an authorized voice and the text actually spoken in its reference clip.
 This guide uses local inference. No unrelated speech recognition installation
 is required. For 910B3 deployment, use the

@@ -1,5 +1,36 @@
 # Run speech tasks with the Python SDK
 
+[Run an installed example](start.md) · [Pick an installation form](components.md) · [Hardware checks](installation.md) · [Streaming player](demo.md)
+
+All installation forms expose the same public imports. Use a fresh interpreter after adding or removing a component. The default registry is process-local. A provider can be registered when its optional inference dependencies are absent. Verify the package and environment before serving requests.
+
+```python
+import ascendvox as av
+from ascendvox.registry import verify_installation
+
+print(av.__version__)
+print(verify_installation())
+print(av.list_models())
+```
+
+Run `ascendvox doctor FAMILY --files --probe` to import the CPU libraries in an isolated process. Use `--npu` on an allocated Ascend worker. The execution identity belongs to each result. Check that identity before comparing outputs.
+
+### Invoke the CLI from Python
+
+Call the installed executable with an argument list and check the exit status. From the candidate onward, a successful JSON command writes exactly one document to stdout. Help text and nonzero exits are separate cases. Preserve stderr for restricted diagnostic use, without mixing it into the JSON stream.
+
+```python
+import json, subprocess, sys
+from pathlib import Path
+
+cli = Path(sys.executable).parent / "ascendvox"
+proc = subprocess.run([cli, "models"], check=True, capture_output=True)
+catalog = json.loads(proc.stdout.decode("utf-8"))
+print(catalog)
+```
+
+For complete per-family CLI examples with checkpoints and expected output, see [repeat a request](start.md#repeat-with-the-installed-cli-or-sdk).
+
 Install the selected [model extra](quickstart.md#install-one-family) in a clean
 environment. Set the example paths to local files you are authorized to
 process. The SDK never has to guess a family from a file extension.

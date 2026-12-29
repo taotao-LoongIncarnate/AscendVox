@@ -77,8 +77,14 @@ class Acoustic(unittest.TestCase):
         selected = pos[206:-6] - 206
         g = p.gram.double()
         g = g / g.diag().mean() + .5 + .005*t.eye(1288, dtype=t.double)
-        factor = t.linalg.cholesky(g[selected][:, selected])
-        raw = t.cholesky_solve(g[selected].sum(1, keepdim=True), factor).flatten()
+        # FP32 accumulation can leave the two triangles a few ulps apart.
+        # Cholesky uses only one triangle. Check near-symmetry separately,
+        # then use QR as an independent reference for the full stored system.
+        block = g[selected][:, selected]
+        t.testing.assert_close(block, block.T, rtol=1e-6, atol=1e-6)
+        q, r = t.linalg.qr(block)
+        rhs = g[selected].sum(1, keepdim=True)
+        raw = t.linalg.solve_triangular(r, q.T @ rhs, upper=True).flatten()
         self.assertGreater(raw.min().item(), .12)
         t.testing.assert_close(mass[206:-6].double(), raw*(1288/raw.sum()), rtol=1e-6, atol=1e-6)
 

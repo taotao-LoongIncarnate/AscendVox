@@ -1,10 +1,10 @@
 {
   "name": "fastconformer",
   "role": "library",
-  "version": "0.1.0.dev6",
+  "version": "0.1.0.dev8",
   "libraries": [],
   "inventory": "deployment/nvidia_speech/fastconformer.sha256",
-  "inventory_sha256": "93f5305b64bb88407ff231f07d1884a77eb94c2d2a8b3d77403525c07bdc94fa",
+  "inventory_sha256": "ab3679c85363eb97fde19da2ef562dc3ad230f523119569218f22391b032f90e",
   "data": [
     "kernels/fusion/causal9.asc",
     "kernels/fusion/decision.asc",

@@ -54,8 +54,8 @@ def download(rows, target):
         path = target.parent / (source + ".lock")
         path.write_text("".join(line(name, *rows[name]) for name in selected), encoding="ascii")
         subprocess.run([sys.executable, "-I", "-m", "pip", "--isolated", "download", "--no-deps",
-                        "--disable-pip-version", "--only-binary=:all:", "--index-url", index,
-                        "--require-hashes", "--dest", str(target), "-r", str(path)], check=True)
+                        "--disable-pip-version-check", "--only-binary=:all:", "--index-url", index,
+                        "--require-hashes", "--dest", str(target), "-r", str(path)], check=True, stdout=sys.stderr)
 
 
 def copy_verified(src, folder, pin):

@@ -7,7 +7,7 @@ Use [START-HERE.md](START-HERE.md) for the first WAV. These examples assume an a
 - In the full ARM64 kit, `host/` contains a private Python 3.11 interpreter. Keep its contents and executable permissions intact. `start.sh` uses it for `native`, `arm-cpu`, Docker and the local client. `installed` and `cpu` use the active environment. See `host/README.md` for provenance.
 - `runtime/` contains the inference code, local model tools, notices, Dockerfile and hash-locked ARM64 wheels. Keep this directory unchanged.
 - `runtime.sha256` identifies that package. `wheels.cdx.json` inventories the bundled Python wheels and hashes. The base operating system, CANN, host drivers, downloaded weights and optional evaluation models have separate provenance and terms.
-- `client/` contains a standard-library Python client, [integration guide](client/README.md) and [OpenAPI 3.1 contract](client/openapi.json). It does not install a model server.
+- `client/` contains a standard-library Python client, [integration guide](CLIENT.md) and [OpenAPI 3.1 contract](api.py). It does not install a model server.
 - A matching offline Docker release also includes `image/` and `image.sha256`. The large file `ascendvox-cosyvoice2-arm64.tar` is delivered separately. Place it directly under `image/` without unpacking it. The Docker backend then selects that image automatically. Otherwise it builds from the runtime. Verify the kit against the external checksum **before** running any code from it.
 
 ```bash
@@ -27,7 +27,7 @@ Save `approved.wav` and, for zero-shot use, a matching `approved.txt`. The expor
 
 ## Voice registry and customer weights
 
-To serve upstream form clients, add `--cosyvoice-api` to the launch command. This opt-in enables `/inference_sft`, `/inference_zero_shot`, `/inference_cross_lingual`, `/inference_instruct2` and `/inference_vc`. Voice conversion accepts two authorized recordings of up to 4 MiB each. Allow 8 MiB plus 64 KiB for the complete multipart request on this route. See [the per-request example](client/README.md) and [the API contract](client/openapi.json). Do not cache form bodies in a gateway. The registered voice used for the first WAV and Studio is unchanged.
+To serve upstream form clients, add `--cosyvoice-api` to the launch command. This opt-in enables `/inference_sft`, `/inference_zero_shot`, `/inference_cross_lingual`, `/inference_instruct2` and `/inference_vc`. Voice conversion accepts two authorized recordings of up to 4 MiB each. Allow 8 MiB plus 64 KiB for the complete multipart request on this route. See [the per-request example](CLIENT.md) and [the API contract](api.py). Do not cache form bodies in a gateway. The registered voice used for the first WAV and Studio is unchanged.
 
 If the users supply their own references, you can start with `--cosyvoice-api` alone in place of `--reference`, `--voices`, `--model-speaker` or an optimization. The launcher prints the Studio URL as soon as the model is ready. Skip `--once` and `--first-request` in this mode. A user can now connect and generate speech without storing a recording in the service directory.
 
@@ -116,13 +116,13 @@ Use `text_language="en-GH"` for Ghana or `text_language="en-NG"` for Nigeria wit
 
 Try `--batch examples/markets.jsonl` with the bundled launcher, a reference WAV and an output directory. Have local listeners verify names, fees and dates. For transaction-critical digits use reviewed recordings.
 
-To review the spoken text before loading weights, see [local reading preview](client/README.md#check-readings-before-synthesis).
+To review the spoken text before loading weights, see [local reading preview](CLIENT.md#check-readings-before-synthesis).
 
-Open Studio and choose **Check reading** to see the active model's segment boundaries, wording and token counts before synthesis. This runs the text frontend on the host. For an authenticated application see the [preview method](client/README.md#check-the-services-actual-text-segments).
+Open Studio and choose **Check reading** to see the active model's segment boundaries, wording and token counts before synthesis. This runs the text frontend on the host. For an authenticated application see the [preview method](CLIENT.md#check-the-services-actual-text-segments).
 
 ### Submit batches without reloading the model
 
-When a compatible service is already running, use [the client batch command](client/README.md#submit-orders-to-a-running-service). With an idle service you can process several short jobs without starting a separate model on the same card. Large jobs benefit from a dedicated server or the offline pipeline below.
+When a compatible service is already running, use [the client batch command](CLIENT.md#submit-orders-to-a-running-service). With an idle service you can process several short jobs without starting a separate model on the same card. Large jobs benefit from a dedicated server or the offline pipeline below.
 
 ### Write a folder of WAVs
 

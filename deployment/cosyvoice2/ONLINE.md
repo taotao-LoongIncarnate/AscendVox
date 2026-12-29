@@ -23,7 +23,7 @@ The launcher verifies the official CosyVoice2-0.5B snapshot and pinned ARM64 dow
 - To download ahead of time, run `bash start.sh --prepare-only`. To use a model you already own, add `--model /absolute/path/to/model` on each run. This skips the official download. The local model should contain cosyvoice2.yaml. See the operations guide for import and calibration.
 - Model sources default to Hugging Face then ModelScope. The default wheel search starts with PyPI, then uses Huawei Cloud and Tsinghua mirrors. Select `--source modelscope` to use ModelScope and the Chinese wheel mirrors. Override separately with `--wheel-source pypi`, `china` or `auto`.
 - If a transfer fails, rerun the same command. Completed wheels and resumable model data remain in `~/.local/share/ascendvox/cv2` or your chosen `--state`. With no internet, supply both `--model DIR` and `--wheel-dir DIR`. The latter must contain the exact ARM64 wheel set listed in `runtime/wheels.sha256`. Use the full kit for Docker.
-- Run `bash start.sh --diagnose` for a local check. For upstream-compatible requests and in-memory reference uploads, launch with `--cosyvoice-api` and see [the client guide](client/README.md).
+- Run `bash start.sh --diagnose` for a local check. For upstream-compatible requests and in-memory reference uploads, launch with `--cosyvoice-api` and see [the client guide](CLIENT.md).
 - To test long leading silences, try `--trim-leading-ms 750` without a saved optimization. This caps how much initial quiet audio can be removed. Listen for soft consonants and measure stalls and time to first sound. The default is off.
 - For frequent reference uploads on Ascend, try `--cosyvoice-api --npu-prompts`. This keeps the official speech tokenizer and CAMPPlus speaker encoder on the device in FP32. A trusted custom speaker encoder stays on the CPU. Omit `--npu-prompts` with CPU, a different speech tokenizer or a saved optimization plan.
 
@@ -54,7 +54,7 @@ bash start.sh --card 0 --source modelscope --reference "$HOME/approved.wav"
 - 仅准备模型和依赖可运行 `bash start.sh --source modelscope --prepare-only`。自备模型每次加 `--model /绝对路径/模型目录`，跳过官方模型下载。目录应包含 cosyvoice2.yaml。导入和校准见操作指南。
 - 指定 `--source modelscope` 时，模型使用魔搭，依赖使用华为云和清华镜像。省略时优先使用 Hugging Face 和 PyPI，可单独用 `--wheel-source pypi`、`china` 或 `auto` 指定依赖源。
 - 中断后重跑原命令，复用已完成的依赖包和可续传的模型数据。默认目录为 `~/.local/share/ascendvox/cv2`，可用 `--state` 指定。离线时同时提供 `--model DIR` 和 `--wheel-dir DIR`，后者须包含 `runtime/wheels.sha256` 所列的完整且唯一一组依赖。Docker 部署请使用完整版。
-- `bash start.sh --diagnose` 仅检查本机。需要原版表单接口及随请求上传参考录音时，启动加 `--cosyvoice-api`，见[客户端指南](client/README.md)。
+- `bash start.sh --diagnose` 仅检查本机。需要原版表单接口及随请求上传参考录音时，启动加 `--cosyvoice-api`，见[客户端指南](CLIENT.md)。
 - 开头静音较长时，可在未加载寻优结果的服务上试用 `--trim-leading-ms 750`。该值限定每句最多移除的前导低能量时长，默认关闭。需对照首个有效声音的播放时间、卡顿和轻声起音。
 - 频繁上传参考音时，可在昇腾上试用 `--cosyvoice-api --npu-prompts`，将官方 FP32 语音分词器和 CAMPPlus 声纹编码器常驻设备。已核准的自定义声纹编码器仍在 CPU 上运行。使用 CPU、其他语音分词器或已保存的寻优方案时，省略 `--npu-prompts`。
 

@@ -23,6 +23,10 @@ from tools.check_models import STAGED, installed_inputs
 from tools.check_sdk_builds import compare_releases
 
 
+def bundle_extras(names):
+    return {name + suffix for name in names for suffix in ("", "-cpu", "-ascend")}
+
+
 class BuildTests(unittest.TestCase):
     def test_independent_installed_suites_need_only_their_test_programs(self):
         for family, cases in STAGED.items():
@@ -68,7 +72,7 @@ class BuildTests(unittest.TestCase):
         joined = plan(ROOT, {"models": families})
         self.assertEqual(joined.libraries, ("fastconformer", "transducer"))
         self.assertEqual(plan(ROOT, {"models": list(reversed(families))}), joined)
-        self.assertEqual(set(joined.project["optional-dependencies"]), set(families))
+        self.assertEqual(set(joined.project["optional-dependencies"]), bundle_extras(set(families)))
         self.assertRegex(joined.project["version"], r"\+bundle\.h[0-9a-f]{64}$")
         self.assertNotEqual(joined.project["version"], plan(ROOT, {"models": families[:-1]}).project["version"])
         owners = {}
@@ -169,7 +173,7 @@ class BuildTests(unittest.TestCase):
             self.assertFalse(provider.project.get("scripts"))
             self.assertEqual(provider.project["name"], "ascendvox-" + family)
             self.assertEqual(provider.project["dependencies"], ["ascendvox===" + core.project["version"]])
-            self.assertEqual(set(provider.project["optional-dependencies"]), {family})
+            self.assertEqual(set(provider.project["optional-dependencies"]), {family, "cpu", "ascend"})
             self.assertEqual(standalone.files, core.files | provider.files)
             self.assertNotEqual(standalone.project["version"], both.project["version"])
             installed.update(provider.files)
@@ -349,13 +353,13 @@ raise SystemExit(main(['models']))
 
     def test_manifest_shape(self):
         project, wheel, source = inputs(ROOT)
-        self.assertEqual(set(project["optional-dependencies"]), {"whisper", "cosyvoice2"})
+        self.assertEqual(set(project["optional-dependencies"]), bundle_extras({"whisper", "cosyvoice2"}))
         self.assertFalse(project.get("dependencies"))
         self.assertNotIn("ascendvox/_nvidia_speech.py", wheel)
         speech = plan(ROOT, {"models": "parakeet,nemotron,canary"})
         self.assertIn("ascendvox/_nvidia_speech.py", speech.files)
         self.assertIn("sdk/nvidia_speech.py", speech.files)
-        self.assertEqual(set(speech.project["optional-dependencies"]), {"parakeet", "nemotron", "canary"})
+        self.assertEqual(set(speech.project["optional-dependencies"]), bundle_extras({"parakeet", "nemotron", "canary"}))
         self.assertIn("ascendvox/_whisper.py", wheel)
         self.assertIn("ascendvox/_cosyvoice2.py", wheel)
         self.assertIn("app/faster_whisper/__init__.py", wheel)

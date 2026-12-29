@@ -1,5 +1,7 @@
 # AscendVox Whisper on one Ascend 910B3
 
+This page assumes a separately generated Whisper native kit. To build the launcher and both archives use [the matching assembly procedure](customer-build.md). For a wheel installation use [the five-family guide](start.md).
+
 Put `ascendvox.sh` and one matching archive in a private directory. Open Bash there. Compare the launcher digest with a trusted release record before running it. Extraction is automatic.
 
 ```bash

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections import Counter, OrderedDict
 from contextlib import contextmanager, nullcontext
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from importlib.util import find_spec
 from threading import RLock
 from weakref import WeakSet
@@ -495,12 +495,19 @@ class Engine:
                 groups, multiples = plan(sizes, ids, batch_size, **limits)
             else:
                 multiples = plan_groups(sizes, groups, **limits)
+        mode = "single" if len(items) == 1 else "batch"
+        # NeMo 2.6.2 merges even a single Canary recording at the end of
+        # transcribe(). A batch tail of one still belongs to a batch request.
+        finish_canary = mode == "single" and self.ref.family == "canary"
         for group, multiple in zip(groups, multiples, strict=True):
             data = batch.select(group, multiple)
             task = data.task()
-            mode = "batch" if len(items) != 1 else "single"
             result = self.client.run_task(self.ref, task, data, mode=mode, width=len(group), profile=self.profile)
             for index, hyp in zip(group, result, strict=True):
+                if finish_canary:
+                    text = hyp.text.strip()
+                    if text != hyp.text:
+                        hyp = replace(hyp, text=text)
                 output[index] = hyp if return_hypotheses else hyp.text
         return output
 

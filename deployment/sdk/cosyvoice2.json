@@ -1,6 +1,6 @@
 {
   "name": "cosyvoice2",
-  "version": "0.1.0.dev3",
+  "version": "0.1.0.dev4",
   "inventory": "deployment/cosyvoice2/sources.sha256",
   "authority": "deployment/cosyvoice2/package.py",
   "constant": "SOURCES_SHA256",
@@ -24,5 +24,18 @@
     "licenses/CosyVoice-NOTICE.md"
   ],
   "role": "model",
-  "libraries": []
+  "libraries": [],
+  "profiles": {
+    "cpu": [
+      "torch==2.7.1",
+      "torchaudio==2.7.1",
+      "tokenizers==0.22.2"
+    ],
+    "ascend": [
+      "torch==2.9.0",
+      "torch-npu==2.9.0",
+      "torchaudio==2.9.0",
+      "tokenizers==0.22.2"
+    ]
+  }
 }

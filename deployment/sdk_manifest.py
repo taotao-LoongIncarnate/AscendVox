@@ -9,7 +9,7 @@ import runpy
 import tomllib
 
 CORE = "deployment/sdk/core.sha256"
-CORE_SHA256 = "ae7305d2f70e04df4bdf528d970a75093afd658074b4a49ef6aaadb71adc479c"
+CORE_SHA256 = "cac062f55cbf96e89dcad94d4545a265d9c49885d199b8583c829fa7f7def7ba"
 LAYOUT = "deployment/layout.json"
 SUPPORT = ("deployment/sdk_wheel.py", "deployment/sdk_backend.py", "deployment/sdk_manifest.py",
            "deployment/profiles.py", "tools/check_dist.py", CORE, LAYOUT, "pyproject.toml")
@@ -89,7 +89,7 @@ def descriptor(root, name):
     file = f"deployment/sdk/{name}.json"
     spec = json.loads(local(root, file).read_bytes(), object_pairs_hook=unique)
     required = {"name", "version", "inventory", "data", "layout_sha256", "requirements", "licenses"}
-    require(isinstance(spec, dict) and set(spec) - {"role", "libraries"} - required in (
+    require(isinstance(spec, dict) and set(spec) - {"role", "libraries", "profiles"} - required in (
         {"authority", "constant"}, {"inventory_sha256"}) and required <= spec.keys() and name == spec["name"]
         and all(isinstance(spec[k], str) for k in ("version", "inventory", "layout_sha256"))
         and VERSION.fullmatch(spec["version"])
@@ -114,9 +114,38 @@ def descriptor(root, name):
     require(all(v.startswith("licenses/") for v in spec["licenses"]), "unexpected notice source")
     constraint = r"(?:==|>=|<=|<|>)[0-9]+(?:\.[0-9]+)*"
     pattern = r"[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?" + constraint + "(?:," + constraint + ")*"
-    require(all(re.fullmatch(pattern, dep) for dep in spec["requirements"]),
-            "only versioned index packages are allowed")
+    profiles = spec.get("profiles", {})
+    require(isinstance(profiles, dict) and (not profiles or spec["role"] == "model")
+            and all(NAME.fullmatch(k) and isinstance(v, list) and v for k, v in profiles.items()),
+            "invalid inference profiles")
+    for group in (spec["requirements"], *profiles.values()):
+        require(all(isinstance(dep, str) and re.fullmatch(pattern, dep) for dep in group),
+                "only versioned index packages are allowed")
+        requirements(group)
     return file, spec
+
+
+def requirements(group):
+    """Replace constraints only by exact normalized package name within one profile."""
+    indexed = {re.sub("[-_.]+", "-", re.split("[=<>]", item, 1)[0]).lower(): item for item in group}
+    require(len(indexed) == len(group), "duplicate dependency name")
+    return indexed
+
+
+def extras(specs, component):
+    groups = {}
+    for family, spec in specs.items():
+        if spec["role"] != "model":
+            continue
+        base = requirements(spec["requirements"])
+        for profile, changes in {"": [], **spec.get("profiles", {})}.items():
+            # Keep legacy extras. Components also support [cpu] and [ascend].
+            # Bundles qualify all groups, so models can choose independent stacks.
+            name = profile if component and profile else "-".join(filter(None, (family, profile)))
+            key = name.replace("_", "-")
+            require(key not in groups, "ambiguous dependency group: " + key)
+            groups[key] = list((base | requirements(changes)).values())
+    return groups
 
 
 def inventory_pin(root, spec):
@@ -147,10 +176,14 @@ def unique(pairs):
 
 
 def metadata(base, choice, specs, sdk_version):
-    project = {k: base[k] for k in ("description", "readme", "requires-python", "keywords", "classifiers")}
+    project = {k: base[k] for k in ("description", "readme", "requires-python", "keywords", "classifiers",
+                                   "license", "urls")}
     project["name"] = "ascendvox"
     project["version"] = sdk_version
     component = choice.get("component")
+    if component:
+        role = "core SDK" if component == "core" else specs[component]["role"] + " component"
+        project["description"] = f"AscendVox {role} ({component}) for local speech inference"
     if component is None:
         # Keep archive and dist-info names bounded as more providers arrive.
         # Hash only the ordered release identities so reusing a version with
@@ -161,7 +194,7 @@ def metadata(base, choice, specs, sdk_version):
             label = "bundle.h" + digest(canonical(releases))
         project["version"] += "+" + label
     if component in (None, "core"):
-        project["scripts"] = {"ascendvox": "ascendvox.cli:main"}
+        project["scripts"] = {"ascendvox": "ascendvox.cli:console"}
     else:
         project["name"] += "-" + component.replace("_", "-")
         project["version"] = specs[component]["version"]
@@ -172,8 +205,7 @@ def metadata(base, choice, specs, sdk_version):
             for key in sorted(specs[component]["libraries"]))]
     project["license-files"] = sorted({"LICENSE", "NOTICE.md", "licenses/Apache-2.0.txt",
                                        *(f for spec in specs.values() for f in spec["licenses"])})
-    project["optional-dependencies"] = {k.replace("_", "-"): v["requirements"] for k, v in specs.items()
-                                        if v["role"] == "model"}
+    project["optional-dependencies"] = extras(specs, component)
     return project
 
 
@@ -184,7 +216,7 @@ def pyproject(project, choice):
                                      for k, v in entries.items()), ""]
     lines = table("build-system", SYSTEM)
     lines += table("project", {k: v for k, v in project.items() if not isinstance(v, dict)})
-    for name in ("scripts", "optional-dependencies"):
+    for name in ("scripts", "optional-dependencies", "urls"):
         if project.get(name):
             lines += table("project." + name, project[name])
     lines += table("tool.ascendvox", {"frozen": True, **choice})

@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT))
 from deployment.cosyvoice2.verify import digest, listing, require, verify
 from deployment.profiles import read_layout
 
-SOURCES_SHA256 = "8d3a2ce033ccc6ba89e9e13c124fbea55a1484d8c2e321ad0f24be7b7f0d99a5"
+SOURCES_SHA256 = "f885653381f28d98f5022699e64c81c42aee89212c999f705f576e6357e167a0"
 
 
 def manifest():

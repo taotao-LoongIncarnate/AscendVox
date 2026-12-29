@@ -11,7 +11,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 from deployment.profiles import compose, read_layout, read_pins
 
-SOURCES_SHA256 = "ee3330fb1617823ef20b566686c151bafb422547afbfe526192b15cb5dca56a5"
+SOURCES_SHA256 = "9ccc66832cb11677a81932c776e6edb8d11b6514ae68a8fe370a17b21b3141a5"
 
 MINIMUM = set("""
 ascendvox/_worker.py ascendvox/_parakeet.py ascendvox/_nemotron.py ascendvox/_canary.py

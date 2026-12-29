@@ -19,7 +19,7 @@ cleanup() {
 trap cleanup EXIT
 base=AscendVox-CosyVoice2-910B3
 bash "$1" --into "$stage/$base" --install-only
-cp -- "$here/FIRST-RUN.md" "$stage/$base/"
+python3 -IBS "$here/guides.py" >"$stage/$base/FIRST-RUN.md"
 part="$(mktemp -- "$(dirname -- "$out")/.offline.XXXXXXXX")"
 LC_ALL=C tar --sort=name --format=gnu --mtime=@0 --owner=0 --group=0 --numeric-owner \
     -cf "$part" -C "$stage" "$base"

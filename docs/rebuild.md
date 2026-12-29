@@ -73,26 +73,29 @@ The native Whisper builder needs 33 external inputs from the earlier public
 These are 29 model support files, three numeric tables and the offline
 runtime archive. The staging script validates their hashes against the
 runtime manifest, compares offline source components and rebuilds two
-Python archives. A normal Git checkout of that revision suffices.
+Python archives. Fetch the exact object. A shallow checkout of the current release may omit it.
 
 ```bash
 export UPSTREAM="$OUT/inputs"
 export STAGE="$OUT/whisper"
-git clone --no-checkout https://github.com/taotao-LoongIncarnate/AscendVox.git "$UPSTREAM"
-git -C "$UPSTREAM" checkout --detach ddcee51df2f29c488bbcd78bb28e89a26d46d76a
+git init -q "$UPSTREAM"
+git -C "$UPSTREAM" fetch --no-tags --depth=1 https://github.com/taotao-LoongIncarnate/AscendVox.git \
+  ddcee51df2f29c488bbcd78bb28e89a26d46d76a
+git -C "$UPSTREAM" checkout --detach FETCH_HEAD
+test "$(git -C "$UPSTREAM" rev-parse HEAD)" = ddcee51df2f29c488bbcd78bb28e89a26d46d76a
 python -B -S tools/stage_runtime.py --upstream "$UPSTREAM" --output "$STAGE"
 python -B -S "$STAGE/tools/check_release.py"
 python -B -S tests/test_framework.py --stage "$STAGE"
 "$ASR_PY" -B tests/test_cpu.py --stage "$STAGE"
 python -B -S tests/test_paths.py "$STAGE"
-"$OUT/builder/bin/python" -m pip install packaging==24.1
+"$OUT/builder/bin/python" -m pip install packaging==24.2
 "$OUT/builder/bin/python" -B deployment/check_layer.py "$STAGE"
 python -B -S "$STAGE/tools/build_release.py" --output "$OUT/native"
 python -B -S "$OUT/native/app/asr.py" doctor
 "$ASR_PY" -B tools/check_models.py whisper --stage "$STAGE" > "$OUT/asr-stage.json"
 ```
 
-For an existing pinned input checkout, omit the clone and checkout and set
+For an existing pinned input checkout, omit the Git commands and set
 `UPSTREAM` to its absolute path. For ARM64 image inputs and the Ascend driver
 requirements see [native and container builds](../tools/README.md).
 The [dual-port checks](online-replay.md) exercise the loaded service.
@@ -106,7 +109,8 @@ build record when moving the package between machines. Build the
 
 ```bash
 export CV2="$OUT/cosyvoice2"
-python -B -S deployment/cosyvoice2/package.py --output "$CV2"
+CODE_SHA256="$(python -B -S deployment/cosyvoice2/package.py --output "$CV2")"
+printf '%s\n' "$CODE_SHA256"
 "$TTS_PY" -B tools/check_models.py cosyvoice2 --stage "$CV2" > "$OUT/tts-stage.json"
 python -B -S deployment/cosyvoice2/client.py --package "$CV2" \
   --expect "$CODE_SHA256" --output "$OUT/client"

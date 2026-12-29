@@ -10,7 +10,7 @@ Use the source-only checks in a fresh source checkout. They exercise the registr
 python -B -S tools/check_research.py
 ```
 
-For a native rebuild, set `UPSTREAM` to a separate local tree of AscendVox revision `ddcee51df2f29c488bbcd78bb28e89a26d46d76a`. Set `STAGE` to a new directory outside both repositories. The staging tool reads only 33 pinned inputs from that tree, compares the offline component sources and regenerates the two zipapps. Do not copy a full working directory or add the staged tree to Git.
+See the [exact fetch and generation steps](../docs/rebuild.md#3-assemble-whisper) for the historical input revision. For a native rebuild, set `UPSTREAM` to a separate local tree of AscendVox revision `ddcee51df2f29c488bbcd78bb28e89a26d46d76a`. Set `STAGE` to a new directory outside both repositories. The staging tool reads only 33 pinned inputs from that tree, compares the offline component sources and regenerates the two zipapps. Do not copy a full working directory or add the staged tree to Git.
 
 ```bash
 python -B -S tools/stage_runtime.py --upstream "$UPSTREAM" --output "$STAGE"

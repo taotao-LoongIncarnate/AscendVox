@@ -182,6 +182,10 @@ def assemble(args, scratch, out):
             for name,value in items.items():
                 check(file_digest(files["docker/"+name])==value, "Docker input changed")
         index[kit]=archive(out/(kit+".tar"),kit,files)
+        if kit == "DirectKit":
+            # The verified tar now owns its copy. Avoid retaining a second
+            # large zipapp while streaming the independent Docker archive.
+            field.unlink()
     (out/"KIT-PINS.json").write_bytes(encoded(index))
     (out/"ascendvox.sh").write_bytes(launcher(ident["release_id"],index))
     (out/"ascendvox.sh").chmod(0o755)

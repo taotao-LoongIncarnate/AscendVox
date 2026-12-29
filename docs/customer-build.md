@@ -4,7 +4,27 @@
 
 1. 在清洁的固定提交上通过源码、装配版和 CPU 检查。记录完整的 `git rev-parse HEAD`、`git rev-parse 'HEAD^{tree}'` 和运行清单摘要。不可将修改的工作区标记为原提交。
 2. 依照 [复建](rebuild.md)、[镜像](../tools/README.md) 和 [现场套件](field.md) 的说明准备 STAGE、RELEASE、DOCKER、LAYER、DEMO_MODEL。RELEASE 含解出的 app 和 app.tgz，DOCKER 是相同装配树的 `tools/build_release.py --image` 新目录。LAYER 包含独立复建并核验的 ARM64 Python 依赖层。DEMO_MODEL 是已锁定的公开英语 Tiny.en CT2 案例，打包前需要有包含 Flite 的 ffmpeg。不要把客户模型、录音或标注用作内置示例。
-3. 使用独立保管的 DOCKER/SHA256SUMS 摘要，按下列步骤构建。脚本检查容器配置和全部层、38 个 ARM64 依赖、应用与装配版本、演示权重和重建所用工具，逐项核对直装包和验收包，再读回两个 tar 中的每个文件。
+3. 先生成缺少的输入。下面在与 `STAGE` 对应的干净 Git 检出根目录执行，承接[复建说明](rebuild.md)中的 `OUT`、`STAGE` 和 `OUT/builder`。准备好 `packaging`、包含 Flite 的 FFmpeg 和足够空间。事先阅读并确认 Tiny.en 的模型条款及转移许可。只有完整交付套件的显式演示选项会装入示例权重，SDK 制品不带权重。
+
+```bash
+set -eu
+test -z "$(git status --porcelain)"
+export COMMIT="$(git rev-parse HEAD)" TREE="$(git rev-parse 'HEAD^{tree}')"
+export RELEASE="$OUT/native" DOCKER="$OUT/docker" LAYER="$OUT/arm-layer"
+export WHEELS="$OUT/wheels" DEMO_MODEL="$OUT/tiny.en"
+export RELEASE_ID="trial-$(git rev-parse --short=12 HEAD)" NEW_OUT="$OUT/delivery"
+BUILD="$OUT/builder/bin/python"
+python3.12 -IBS examples/checkpoint.py whisper --download "$DEMO_MODEL"
+"$BUILD" -B "$STAGE/tools/build_release.py" --image --download --output "$DOCKER" \
+  --cache "$OUT/cann" --wheels "$WHEELS"
+"$BUILD" -B "$STAGE/deployment/image/dependencies.py" --wheels "$WHEELS" --output "$LAYER"
+python3.12 -IBS "$DOCKER/verify_release.py" --deep
+sha256sum "$DOCKER/SHA256SUMS"
+```
+
+已有完整的公开依赖缓存时，省去 `--download`，令 `--cache` 和 `--wheels` 指向已验证缓存。保存最后一行的摘要，在交付侧独立核对后把值传入 `DOCKER_PIN`。不要在不可信输入上现算现信。
+
+4. 使用独立保管的 DOCKER/SHA256SUMS 摘要，按下列步骤构建。脚本检查容器配置和全部层、38 个 ARM64 依赖、应用与装配版本、演示权重和重建所用工具，逐项核对直装包和验收包，再读回两个 tar 中的每个文件。
 
 ```bash
 umask 077

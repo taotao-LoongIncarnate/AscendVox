@@ -43,6 +43,13 @@ def check_metadata(data, project, root=ROOT):
     meta = BytesParser().parsebytes(data)
     for field, key in (("Name", "name"), ("Version", "version"), ("Requires-Python", "requires-python")):
         check(meta.get_all(field) == [project[key]], "wrong SDK metadata: " + field)
+    if "license" in project:
+        check(meta.get_all("License-Expression") == [project["license"]], "wrong license expression")
+    if "urls" in project:
+        check(sorted(meta.get_all("Project-URL", [])) == sorted(k + ", " + v for k, v in project["urls"].items()),
+              "wrong project URLs")
+    if "description" in project:
+        check(meta.get_all("Summary") == [project["description"]], "wrong project summary")
     extras = project["optional-dependencies"]
     check(sorted(meta.get_all("Provides-Extra", [])) == sorted(extras), "wrong optional dependencies")
     check(sorted(meta.get_all("License-File", [])) == sorted(project["license-files"]), "missing third-party notice")
@@ -100,7 +107,7 @@ def verify(directory, settings=None, root=ROOT):
         check_metadata(members[info + "METADATA"], project, root)
         if project.get("scripts"):
             check(members[info + "entry_points.txt"].splitlines() ==
-                  [b"[console_scripts]", b"ascendvox = ascendvox.cli:main"], "unexpected console entry point")
+                  [b"[console_scripts]", b"ascendvox = ascendvox.cli:console"], "unexpected console entry point")
         check(members[info + "WHEEL"].splitlines() == [
             b"Wheel-Version: 1.0", b"Generator: hatchling 1.27.0",
             b"Root-Is-Purelib: true", b"Tag: py3-none-any"], "unexpected wheel metadata")

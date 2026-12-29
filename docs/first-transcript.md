@@ -1,5 +1,7 @@
 # Transcribe a recording
 
+Use [the short path](start.md) for a verified public wheel, a consented checkpoint, generated input and expected output. For target-specific dependencies follow the [package matrix](components.md). This page also covers manual and custom inputs.
+
 Use an isolated Linux environment and a local Whisper checkpoint. Start on CPU
 to check your files. For a 910B3, follow the [Ascend deployment guide](deployment.md)
 or [direct kit guide](customer-direct.md) for the supported driver, CANN,

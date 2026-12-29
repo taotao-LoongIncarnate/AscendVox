@@ -10,7 +10,7 @@ import wave
 from .registry import Endpoint, Provider, Registry, TaskCommand, Unavailable, _activate, _release, registry
 from ._worker import Busy, Worker, outputs
 
-__version__ = "0.1.0.dev1"
+__version__ = "0.1.0.dev2"
 if _release() is not None:
     __version__ = _release()["version"]
 __all__ = [

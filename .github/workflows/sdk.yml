@@ -1,19 +1,54 @@
 name: SDK tests
 
-on:
+'on':
   push:
-    branches: [main, 'release/**']
+    branches: [main, 'integration/**', 'candidate/**', 'release/**']
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      target:
+        description: 'all, core, an admitted model or shared library'
+        type: string
+        default: all
+        required: true
+      exhaustive:
+        description: Exercise every nonempty model selection
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+  PREVIOUS: deployment/releases/v0.1.0.dev1.matrix.json
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+
 jobs:
-  source:
-    name: Source contracts and CPU loopback
+  plan:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 5
+    outputs:
+      models: ${{ steps.select.outputs.models }}
+      shared: ${{ steps.select.outputs.shared }}
+      baseline: ${{ steps.select.outputs.baseline }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - id: select
+        env:
+          TARGET: ${{ inputs.target || 'all' }}
+        run: python3 -IBS tools/ci_matrix.py "$TARGET" >> "$GITHUB_OUTPUT"
+
+  source:
+    name: Source contracts, loopback and documentation
+    if: ${{ !inputs.target || inputs.target == 'all' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -29,11 +64,101 @@ jobs:
       - run: python -m pip install numpy==1.26.4
       - run: python -B tests/test_cpu.py
       - run: python -B examples/stream_nemotron.py --help
+      - name: Build and check the offline documentation
+        run: |
+          python -m pip install --require-hashes -r docs/site/requirements.lock
+          python -IB tools/build_docs.py --output "$RUNNER_TEMP/site"
+          python -IB tests/test_docs.py
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: documentation
+          path: ${{ runner.temp }}/site
+          if-no-files-found: error
+          retention-days: 7
+
+  shared:
+    name: Independent ${{ matrix.component }} component
+    needs: plan
+    if: needs.plan.outputs.shared != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        component: ${{ fromJSON(needs.plan.outputs.shared) }}
+    env:
+      COMPONENT: ${{ matrix.component }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install build==1.2.2.post1 hatchling==1.27.0 packaging==24.2
+      - run: |
+          python -IB tools/check_sdk_builds.py --component "$COMPONENT" --output "$RUNNER_TEMP/dist"
+          python -IBS tools/release_sdk.py --component "$COMPONENT" --previous "$PREVIOUS" --builds "$RUNNER_TEMP/dist" --output "$RUNNER_TEMP/sdk"
+          python -IBS tools/release_sdk.py --component "$COMPONENT" --verify "$RUNNER_TEMP/sdk"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: component-${{ matrix.component }}
+          path: ${{ runner.temp }}/sdk
+          if-no-files-found: error
+          retention-days: 7
+
+  installed:
+    # Independent of integration jobs, even if an unrelated provider cannot build.
+    name: Installed ${{ matrix.family }} on Linux CPU
+    needs: plan
+    if: needs.plan.outputs.models != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        family: ${{ fromJSON(needs.plan.outputs.models) }}
+    env:
+      FAMILY: ${{ matrix.family }}
+      BASELINE: ${{ contains(fromJSON(needs.plan.outputs.baseline), matrix.family) }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install build==1.2.2.post1 hatchling==1.27.0 packaging==24.2
+      - name: Build standalone and split distributions in sparse checkouts
+        run: |
+          python -IB tools/check_sdk_builds.py --models "$FAMILY" --matrix --output "$RUNNER_TEMP/dist"
+          python -IBS tools/release_sdk.py --models "$FAMILY" --previous "$PREVIOUS" --builds "$RUNNER_TEMP/dist" --output "$RUNNER_TEMP/sdk"
+      - name: Verify CPU dependency hashes, resolver and installed suites
+        shell: bash
+        run: |
+          python -IB tools/inference_stack.py cpu "$FAMILY" --download "$RUNNER_TEMP/deps"
+          args=()
+          if [[ "$BASELINE" == true ]]; then
+            python -IBS tools/get_release.py "$FAMILY" --directory "$RUNNER_TEMP/previous"
+            args+=(--previous "$RUNNER_TEMP/previous")
+          fi
+          python -IB tools/check_sdk_lifecycle.py "$RUNNER_TEMP/sdk" --models "$FAMILY" \
+            --family "$FAMILY" --wheelhouse "$RUNNER_TEMP/deps" --suites "${args[@]}" \
+            | tee "$RUNNER_TEMP/installed.json"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: model-${{ matrix.family }}
+          path: |
+            ${{ runner.temp }}/sdk
+            ${{ runner.temp }}/installed.json
+          if-no-files-found: error
+          retention-days: 7
 
   packages:
-    name: Build and verify distributions (Python ${{ matrix.python }})
+    name: Distribution matrix on Python ${{ matrix.python }}
+    if: ${{ !inputs.target || inputs.target == 'all' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -46,33 +171,43 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install build==1.2.2.post1 hatchling==1.27.0 packaging==24.2
-      - name: Exercise independent, combined and component installs
+      - name: Verify every archive, upgrade and integrity check
+        env:
+          EXHAUSTIVE: ${{ matrix.python == '3.12' && (inputs.exhaustive || startsWith(github.ref, 'refs/heads/release/') || startsWith(github.ref, 'refs/heads/candidate/') || startsWith(github.ref, 'refs/tags/')) }}
         run: |
-          python -IB tools/check_sdk_builds.py --matrix --output "$RUNNER_TEMP/verified"
+          scope=--matrix
+          if [ "$EXHAUSTIVE" = true ]; then scope=--all-combinations; fi
+          python -IB tools/check_sdk_builds.py "$scope" --output "$RUNNER_TEMP/dist"
+          python -IBS tools/release_sdk.py --previous "$PREVIOUS" --builds "$RUNNER_TEMP/dist" --output "$RUNNER_TEMP/sdk"
+          python -IBS tools/release_sdk.py --previous "$PREVIOUS" --verify "$RUNNER_TEMP/sdk"
+          python -IB tools/check_sdk_lifecycle.py "$RUNNER_TEMP/sdk"
           mkdir "$RUNNER_TEMP/wheels"
-          for family in whisper cosyvoice2 parakeet nemotron canary; do
-            cp "$RUNNER_TEMP/verified/$family/"*.whl "$RUNNER_TEMP/wheels/"
-          done
-          cd "$RUNNER_TEMP/wheels"
-          sha256sum *.whl
+          cp "$RUNNER_TEMP/sdk"/standalone/*/*.whl "$RUNNER_TEMP/wheels/"
+      - name: Check release metadata
+        run: |
+          python -m pip install twine==6.2.0
+          cd "$RUNNER_TEMP/sdk"
+          python -Im twine check --strict components/* standalone/*/* bundle/*
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: standalone-${{ matrix.python }}
           path: ${{ runner.temp }}/wheels/*.whl
           if-no-files-found: error
-          retention-days: 3
+          retention-days: 7
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: sdk-${{ matrix.python }}
+          path: ${{ runner.temp }}/sdk
+          if-no-files-found: error
+          retention-days: 7
 
-  installed:
-    name: Installed ${{ matrix.family }} on Linux CPU
+  verify:
+    name: Reproducibility, deployment locks and dependency conflicts
+    needs: [packages, plan]
     runs-on: ubuntu-24.04
-    needs: packages
     timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        family: [whisper, cosyvoice2, parakeet, nemotron, canary]
     env:
-      FAMILY: ${{ matrix.family }}
+      FAMILIES: ${{ join(fromJSON(needs.plan.outputs.models), ',') }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -82,33 +217,34 @@ jobs:
           python-version: '3.12'
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: standalone-3.12
-          path: ${{ runner.temp }}/wheels
-      - name: Install one wheel with its own dependencies
+          pattern: sdk-*
+          path: ${{ runner.temp }}/candidates
+      - name: Compare all bytes against independently built releases
         run: |
-          python -m venv "$RUNNER_TEMP/app"
-          . "$RUNNER_TEMP/app/bin/activate"
-          if [ "$FAMILY" = cosyvoice2 ]; then
-            python -m pip install --index-url https://download.pytorch.org/whl/cpu \
-              'torch==2.7.1+cpu' 'torchaudio==2.7.1+cpu'
-          else
-            python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.9.0+cpu'
-          fi
-          set -- "$RUNNER_TEMP/wheels/"*"$FAMILY"*.whl
-          test "$#" -eq 1
-          python -m pip install "$1[$FAMILY]"
-          python -m pip check
-          cd "$RUNNER_TEMP"
-          ascendvox models
-          ascendvox doctor "$FAMILY" --files
-          if [ "$FAMILY" = cosyvoice2 ]; then
-            ascendvox preview --text-language en-NG --text 'Send ₦2.50 today.' | grep -F 'two naira and fifty kobo'
-          fi
-      - name: Run outside the source tree with isolated fixtures
+          cd "$RUNNER_TEMP/candidates"
+          diff -qr sdk-3.11 sdk-3.12
+          (cd sdk-3.12 && sha256sum --strict --check SHA256SUMS)
+      - name: Check ARM64 wheel ABI, CPU isolation and corrupted neighbors
         run: |
-          APP_PY="$RUNNER_TEMP/app/bin/python"
-          TESTS="$(mktemp -d)"
-          python -B -S tools/check_models.py "$FAMILY" --installed --inputs > "$TESTS/paths"
-          tar -cf - -T "$TESTS/paths" | tar -xf - -C "$TESTS"
-          cd "$TESTS"
-          "$APP_PY" -IB tools/check_models.py "$FAMILY" --installed
+          python -m pip install build==1.2.2.post1 hatchling==1.27.0 packaging==24.2
+          python -IB tools/inference_stack.py ascend "$FAMILIES" --download "$RUNNER_TEMP/arm64"
+          python -IB tools/inference_stack.py cpu whisper --download "$RUNNER_TEMP/w-asr"
+          python -IB tools/inference_stack.py cpu cosyvoice2 --download "$RUNNER_TEMP/tts"
+          python -IB tools/check_sdk_lifecycle.py "$RUNNER_TEMP/candidates/sdk-3.12" \
+            --conflicts "$RUNNER_TEMP/w-asr" "$RUNNER_TEMP/tts"
+          python -IB tests/test_sdk_isolation.py parakeet
+      - name: Build and run a read-only CPU container without a model download
+        env:
+          FAMILY: whisper
+        run: |
+          set -euo pipefail
+          sdk="$RUNNER_TEMP/candidates/sdk-3.12"
+          python -IBS tools/release_sdk.py --verify "$sdk" --previous "$PREVIOUS"
+          wheel=("$sdk"/standalone/"$FAMILY"/*.whl)
+          test "${#wheel[@]}" = 1
+          digest=$(awk -v name="standalone/$FAMILY/${wheel[0]##*/}" '$2 == name {print $1}' "$sdk/SHA256SUMS")
+          python -IBS deployment/cpu/prepare.py "$FAMILY" --sdk "${wheel[0]}" --sha256 "$digest" \
+            --wheelhouse "$RUNNER_TEMP/w-asr" --output "$RUNNER_TEMP/context"
+          docker build --network=none --tag ascendvox-local:ci "$RUNNER_TEMP/context"
+          docker run --rm --read-only --network=none --tmpfs /tmp --cap-drop ALL \
+            --security-opt=no-new-privileges ascendvox-local:ci doctor "$FAMILY" --files --probe

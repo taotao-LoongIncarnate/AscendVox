@@ -1,5 +1,7 @@
 # Five speech models on Ascend 910B3
 
+**Historical integration record for dev1.** Preserve its model versions, checkpoints and comparison criteria when citing it. See [the current candidate protocol](validation.md) for separate package checks. This page contains no new external benchmark results.
+
 [Choose a package](quickstart.md) · [CPU evidence](evidence.md) · [Production checklist](production-readiness.md)
 
 The **0.1.0.dev1** integration check compares each model's dedicated inference

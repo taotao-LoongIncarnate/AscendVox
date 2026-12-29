@@ -1,5 +1,7 @@
 # 按模型构建、安装和验收 Python 包
 
+[直接安装发行组件](components.zh-CN.md) · [组装候选目录](maintenance.md#build-a-candidate) · [昇腾与 CPU 依赖锁](installation.zh-CN.md)
+
 [English](python-builds.md) · [统一 SDK](sdk.md) · [模型与权重](compatibility.md) · [原生部署](rebuild.md)
 
 所有安装方式都使用 `import ascendvox`、`python -m ascendvox` 和 `ascendvox` 命令。推理模型、权重、服务和昇腾运行环境分别准备。
