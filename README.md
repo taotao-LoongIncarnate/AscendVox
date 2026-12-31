@@ -59,6 +59,8 @@ print(result.text, result.execution.model_id)
 
 The [910B3 guide](docs/profiles.md) includes all eight Whisper checkpoints, synthesis quality trade-offs and NeMo model settings. Each row uses a separate deployment. The [SDK defaults](docs/compatibility.md) use different settings.
 
+Use the tools on `main` with the dev2 downloads. Check [offline library requirements](docs/profiles.md#stage-the-dev2-deployment-guards) before using Large-v3 or NaijaVox DHI. The [fixed-load example](docs/profiles.md#check-a-live-run-at-a-fixed-load) separates live performance from automatic preset selection.
+
 | Model | Workload | Result |
 | --- | --- | --- |
 | Whisper Medium | 192 streams, 2 × 120 s | First text P95 98.4 ms overall, 110.7 ms worst stream or window |

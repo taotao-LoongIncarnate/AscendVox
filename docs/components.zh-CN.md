@@ -14,10 +14,12 @@
 
 ## 版本关系
 
+下表对应当前源码构建。dev2 下载包仍含 `ascendvox-whisper` 0.1.0.dev3。安装时以包内的 `compatibility.json` 为准。
+
 | 发行名 | 版本 | 依赖的项目组件 |
 | --- | --- | --- |
 | `ascendvox` | 0.1.0.dev2 | 核心、注册和 CLI |
-| `ascendvox-whisper` | 0.1.0.dev3 | 核心 |
+| `ascendvox-whisper` | 0.1.0.dev4 | 核心 |
 | `ascendvox-cosyvoice2` | 0.1.0.dev4 | 核心 |
 | `ascendvox-parakeet` | 0.1.0.dev8 | 核心、FastConformer、transducer |
 | `ascendvox-nemotron` | 0.1.0.dev8 | 核心、FastConformer、transducer |

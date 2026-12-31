@@ -1,5 +1,12 @@
 # Changes
 
+## Unreleased
+
+* Bump the Whisper source component to 0.1.0.dev4 for vector decoder load diagnostics. The core and numerical kernels are unchanged.
+
+* Check the [Whisper DHI loader and compiler](docs/profiles.md#check-whisper-native-libraries) against the selected ARM64 host. Guard local selections and require explicit consent for an eligible full-graph fallback. Keep dev2 media unchanged.
+* Report live tuning misses separately from inference failures. [Stage the NeMo launchers](docs/profiles.md#build-the-speech-kernels) outside the standard library module name `profile`.
+
 ## 0.1.0.dev2 · Ascend deployment profiles
 
 * Download [per-model deployments](docs/profiles.md) for eight Whisper checkpoints, CosyVoice 2, Parakeet, Nemotron Speech and Canary. Use a separate environment for each runtime.

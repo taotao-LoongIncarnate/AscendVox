@@ -14,10 +14,12 @@ All forms use `import ascendvox` and the `ascendvox` CLI. A bundled wheel, inclu
 
 ## Component versions
 
+This table tracks source builds. The dev2 download still contains `ascendvox-whisper` 0.1.0.dev3. Check its own `compatibility.json` when installing it.
+
 | Distribution | Version | Required AscendVox dependencies |
 | --- | --- | --- |
 | `ascendvox` | 0.1.0.dev2 | Core, registry and CLI |
-| `ascendvox-whisper` | 0.1.0.dev3 | Core |
+| `ascendvox-whisper` | 0.1.0.dev4 | Core |
 | `ascendvox-cosyvoice2` | 0.1.0.dev4 | Core |
 | `ascendvox-parakeet` | 0.1.0.dev8 | Core, FastConformer and transducer |
 | `ascendvox-nemotron` | 0.1.0.dev8 | Core, FastConformer and transducer |

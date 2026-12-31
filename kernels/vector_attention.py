@@ -39,7 +39,13 @@ class VectorAttention:
             if cross_rows == 256:
                 command.insert(1, "-DAV_CROSS_256=1")
             subprocess.run(command, cwd=folder, check=True, stdout=subprocess.DEVNULL)
-            self.library = ctypes.CDLL(str(dst))
+            try:
+                self.library = ctypes.CDLL(str(dst))
+            except OSError as error:
+                raise OSError(
+                    "Cannot load freshly compiled decode64.so. Check that bisheng uses the same "
+                    f"glibc and libstdc++ target as the Python process. {error}"
+                ) from error
         self.self_op = self.library.av_self64
         self.cross_op = getattr(self.library, name)
         for fn, n in ((self.self_op, 3), (self.cross_op, 2)):

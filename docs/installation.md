@@ -92,6 +92,64 @@ docker run --rm --read-only --network=none --tmpfs /tmp --cap-drop ALL \
   translate --family canary /model.nemo /example.wav --language en --target-language es --device cpu
 ```
 
+## Whisper offline native libraries
+
+For the dev2 Large-v3 and NaijaVox DHI workers, follow [the download steps](profiles.md#get-the-runtime) with the tools from `main` and the original dev2 downloads. Set `SRC` to the source root and `RUN` to the absolute download directory. From the extracted `whisper/` directory, run this check after `prepare.py`. It checks the installer hash, resolves host symbols and tests a local build of the vector attention library without allocating an NPU.
+
+```bash
+export ASCENDVOX_PYTHON="$(command -v python3.11)"
+python3.11 -BS "$SRC/tools/check_dhi_abi.py" --kit "$PWD/kit" --check-compiler "$PWD/kit"
+```
+
+The original `bucket8.so`, `sa.so` and `libsmallln.so` require both `GLIBC_2.34` and `GLIBCXX_3.4.29`. Use a compatible ARM64 environment. Keep the system loader intact. For a `decode64.so` error, check that bisheng targets the same runtime as the service Python.
+
+### Stage the dev2 guards
+
+Keep the archive and prepared installer. Choose a fresh output path. This example retains the original binaries.
+
+```bash
+python3.11 -BS "$SRC/tools/install_whisper_dev2.py" \
+  --archive "$RUN/AscendVox-whisper-0.1.0.dev2.tar.gz" \
+  --installer "$RUN/whisper/kit/Direct/AscendVox-Direct-2026.12.27-rc3.run" \
+  --out "$RUN/checked" --diagnostics-only
+cd "$RUN/checked"
+python3.11 -BS compare/deploy.py bulk --key large --plan
+```
+
+The dev2 media do not include the optional ARM64 extension. If you have the pinned update, replace `--diagnostics-only` with `--runtime "$UPDATE/runtime"` in a fresh directory. Check the replacement with `python3.11 -BS compare/check_dhi_abi.py --portable compare/dhi/arm64 --check-compiler "$PWD/kit"`. See [the selection rules](profiles.md#stage-the-dev2-deployment-guards) for NaijaVox, saved selections and explicit full-graph fallback. A static plan cannot verify a device.
+
+### Review live performance
+
+[Prepare the English inputs](profiles.md#reproduce-a-preset) first. Run with the original Large-v3 checkpoint and a fresh output path. The initial seed 1579 schedules 44,929 requests over 300 seconds. The tuner can run a second seed.
+
+```bash
+python3.11 -BS compare/weights.py large "$RUN/large" --fetch
+out="$RUN/live-136"
+rc=0
+python3.11 -BS compare/npu.py large tune-live --model "$RUN/large" \
+  --kit "$PWD/kit" --inputs "$RUN/inputs" --out "$out" --wait-idle 120 \
+  --lanes 136 --seconds 300 || rc=$?
+printf 'tuning exit %s\n' "$rc"
+test -s "$out/tune-live/report.json"
+python3.11 -BS compare/deploy.py live --key large --kit "$PWD/kit" \
+  --tuning "$out/tune-live" --plan
+```
+
+Keep the stage logs and review per-lane failures, rejects, missing finals, delivered throughput, latency and WER separately. A local selection miss alone cannot establish capacity.
+
+## Launch Parakeet, Canary and Nemotron
+
+The original launcher shadows the standard `profile` module during `cProfile` imports. Stage it under a distinct name and verify all 77 sources.
+
+```bash
+python3.11 -IBS "$SRC/tools/stage_speech.py" \
+  "$RUN/AscendVox-nvidia-speech-0.1.0.dev2.tar.gz" "$RUN/speech-fixed"
+cd "$RUN/speech-fixed"
+python3.11 -BS run_profile.py --plan parakeet
+```
+
+Follow the [kernel build and run steps](profiles.md#build-the-speech-kernels) in this new directory. Keep the old launcher outside it.
+
 ## Native kits and services
 
 - [Whisper build inputs](rebuild.md#3-assemble-whisper) pin the historical support files. Build the staged runtime first. [Docker on ARM64](../tools/README.md#arm64-docker-image) and [direct service](customer-direct.md) use different launcher inputs.

@@ -6,10 +6,18 @@ Use the [SDK](start.md) for a portable API. For a dedicated Ascend 910B3, the [d
 
 ## Get the runtime
 
-Start at the root of the dev2 checkout on Linux ARM64, with the Ascend driver, CANN 8.5.1 environment, Bash and CPython 3.11. Use absolute paths for local files. Choose `direct` for Whisper, `voice` for CosyVoice 2 or `nvidia-speech` for any of the three NeMo families. This helper checks the [published file digests](../deployment/releases/v0.1.0.dev2.json).
+Use Linux ARM64 with the Ascend driver, CANN 8.5.1, Bash and CPython 3.11. Start from a fresh checkout of `main` for the compatibility tools. Keep the release downloads pinned to `v0.1.0.dev2`. That tag predates these tools.
 
 ```bash
-export RUN="$(mktemp -d)" KIT=direct
+git clone --depth 1 --branch main https://github.com/taotao-LoongIncarnate/AscendVox.git AscendVox-tools
+cd AscendVox-tools
+git rev-parse HEAD
+```
+
+Use absolute paths for local files. Choose `direct` for Whisper, `voice` for CosyVoice 2 or `nvidia-speech` for any of the three NeMo families. This helper checks the [published file digests](../deployment/releases/v0.1.0.dev2.json).
+
+```bash
+export SRC="$PWD" RUN="$(mktemp -d)" KIT=direct
 python3.11 -IBS tools/get_release.py --tag v0.1.0.dev2 "$KIT" sdk --directory "$RUN"
 for f in "$RUN"/*.tar.gz; do tar -C "$RUN" -xzf "$f"; done
 python3.11 -m venv "$RUN/env"
@@ -41,6 +49,56 @@ python prepare.py "$RUN/cache" --fetch
 bash kit/start.sh check direct
 ```
 
+### Check Whisper native libraries
+
+After preparing Direct, run the following from the extracted Whisper directory.
+Use the same CPython executable and CANN environment that will start the service.
+
+```bash
+export ASCENDVOX_PYTHON="$(command -v python3.11)"
+python3.11 -BS "$SRC/tools/check_dhi_abi.py" --kit "$PWD/kit" --check-compiler "$PWD/kit"
+```
+
+The original dev2 Large-v3 DHI worker ships `bucket8.so`, `sa.so` and
+`libsmallln.so`. All three require **GLIBC_2.34 and GLIBCXX_3.4.29**.
+A successful `check direct` alone does not confirm these symbols. The additional
+compiler check builds and loads the fixed decoder locally. Neither test runs inference.
+For older images use a matched ARM64 build and runtime with the required symbols.
+Do not replace the operating system loader or globally export another libc.
+If a run selects a different worker, inspect `batch/report.json` and
+`batch/dhi/inference.log` under the local tuning directory. Keep the alternate
+route and its measured rate separate. Rerun with a fresh `--work` after a change.
+
+### Stage the dev2 deployment guards
+
+Keep the downloaded archive and Direct installer. From the prepared Whisper
+directory, use a new output path for each deployment.
+
+```bash
+python3.11 -BS "$SRC/tools/install_whisper_dev2.py" \
+  --archive "$RUN/AscendVox-whisper-0.1.0.dev2.tar.gz" \
+  --installer "$PWD/kit/Direct/AscendVox-Direct-2026.12.27-rc3.run" \
+  --out "$RUN/checked" --diagnostics-only
+cd "$RUN/checked"
+python3.11 -BS compare/deploy.py bulk --key large --plan
+```
+
+This keeps the original binaries. The dev2 archive does not ship an ABI update.
+If you separately received the pinned ARM64 extension, use a different output
+folder and replace `--diagnostics-only` with `--runtime "$UPDATE/runtime"`.
+Check it inside that folder with
+`python3.11 -BS compare/check_dhi_abi.py --portable compare/dhi/arm64 --check-compiler "$PWD/kit"`.
+The guarded DHI route stops on load failure by default. A caller who can accept
+a slower worker may explicitly request `--allow-full-graph` for the bulk command.
+It must still be eligible and selected by local tuning. A plan alone never
+certifies the target device. Keep the fallback's measured rate separate.
+
+With `--runtime`, the compatible DHI host also handles NaijaVox bulk work. Remeasure it locally.
+To run the original NaijaVox bulk worker, explicitly add `--stock-dhi` to that bulk command.
+The loader check follows the actual host, including when using a customer tuning directory.
+If a saved selection requires DHI, a fallback flag cannot rewrite it. Repair the loader
+or start a new tuning directory. `DEPLOYMENT.json` records the installed module hashes.
+
 ### Reproduce a preset
 
 Review `compare/models.json` for the expected Hugging Face revisions. The example below downloads OpenAI Medium and reconstructs the English tracks from [LibriSpeech](https://www.openslr.org/12/) by Panayotov et al. (2015), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). PCM is repackaged as mono 16 kHz WAV. Omit `--fetch` for an existing cache. Use an empty output directory for each new experiment.
@@ -69,6 +127,13 @@ python -BS compare/deploy.py live --reuse "$RUN/local"
 
 ### Streaming results
 
+Treat the recorded stream count as a local selection. In particular a single
+connection can miss the preset while every request succeeds. For comparisons,
+fix the client schedule and duration, report achieved requests per second over
+the entire replay including drain, and compare first, first nonempty and final
+percentiles, failures and WER. The selector’s 120 ms setting does not measure
+the throughput limit of a card.
+
 One 910B3, English, two paced replays per checkpoint, 155 short test-other clips (476.81 s, 1,328 words) repeated under load. Each stream sends at one-second boundaries. First text starts when the first second is available. Final latency starts at the last frame. Values are the slower overall P95 and the worst individual stream or 30-second window P95 across the two runs, in ms. The checks require first response and first text ≤120 ms, final ≤200 ms and WER within 0.5 percentage points of the per-model reference. No failed requests at these loads. WER is the worse replay. These are tested loads with reused audio. Network and endpoint detection are excluded.
 
 | Key | Streams | Seconds × runs | Workers × batch | First / final | Worst first / final | WER |
@@ -83,6 +148,31 @@ One 910B3, English, two paced replays per checkpoint, 155 short test-other clips
 | naija | 176 | 1800 × 2 | native | 110.9 / 128.9 | 118.6 / 139.1 | 11.61% |
 
 `naija` is NaijaVox-2.0, `large` is OpenAI Large-v3, `turbo` is Large-v3 Turbo, `distil` is Distil-small.en and `base` and `tiny` are English-only exports. The two native Large-v3 paths use a pipelined scheduler. Other paths use fitted or graded short windows. Medium uses a 256-frame fitted window, one worker, a queue of 64 and no batch delay. Its latencies are measured under load. Two minutes per run gives limited evidence of endurance.
+
+### Check a live run at a fixed load
+
+Use the prepared English inputs above and the same Direct kit on the same machine.
+Run in a fresh directory. The first pass uses seed 1579 and schedules 44,929 requests.
+The tuner may run a second seed for confirmation.
+
+```bash
+python3.11 -BS compare/weights.py large "$RUN/large" --fetch
+out="$RUN/live-136"
+rc=0
+python3.11 -BS compare/npu.py large tune-live --model "$RUN/large" \
+  --kit "$PWD/kit" --inputs "$RUN/inputs" --out "$out" --wait-idle 120 \
+  --lanes 136 --seconds 300 || rc=$?
+printf 'tuning exit %s\n' "$rc"
+test -s "$out/tune-live/report.json"
+python3.11 -BS compare/deploy.py live --key large --kit "$PWD/kit" \
+  --tuning "$out/tune-live" --plan
+```
+
+Keep the stage log and the `native` or `short` report. A `stream_miss` flags a per-connection
+check. Inspect counts for that connection, global and per-window percentiles, rejected
+requests, missing finals and WER independently. Sweep loads with the same duration and
+seeds and report delivered throughput. A ratio of selected presets cannot establish a
+capacity difference. A successful plan does not start a service.
 
 ### Single stream
 
@@ -151,10 +241,18 @@ Startup was 69.80 s for fit2 and 66.83 s for cond2, followed by 4.68 and 4.77 s 
 
 ## Build the speech kernels
 
-The `nvidia-speech` archive contains the three independent model paths, a shared FastConformer runtime and 77 pinned sources. Run from the extracted directory with the matching model environment. Parakeet and Nemotron require the CANN compiler for these profiles. Canary can skip the build. Use `python profile.py --plan parakeet` to inspect arguments.
+The `nvidia-speech` archive contains the three independent model paths, a shared FastConformer runtime and 77 pinned sources. Run from the extracted directory with the matching model environment. Parakeet and Nemotron require the CANN compiler for these profiles. Canary can skip the build. Use `python run_profile.py --plan parakeet` in the new directory to inspect arguments.
+
+The dev2 archive has a top-level `profile.py` launcher. On import, torch_npu can
+load TorchDynamo and `cProfile`, which then imports that launcher in place of
+Python’s standard library and runs a second argument parser. Stage a fresh
+copy from the pinned archive. This renames only the launcher, checks the
+77 source hashes, and verifies that the interpreter resolves the standard module.
 
 ```bash
-cd "$RUN/nvidia-speech"
+python3.11 -IBS "$SRC/tools/stage_speech.py" \
+  "$RUN/AscendVox-nvidia-speech-0.1.0.dev2.tar.gz" "$RUN/speech-fixed"
+cd "$RUN/speech-fixed"
 sha256sum -c --quiet sources.sha256
 export KERNELS="$RUN/kernels"
 KERNEL_ID=$(python -BS -m kernels.temporal --output "$KERNELS")
@@ -164,7 +262,7 @@ export KERNEL_ID
 ## Parakeet
 
 ```bash
-python profile.py parakeet "$MODEL" "$WAV_DIR"/*.wav
+python run_profile.py parakeet "$MODEL" "$WAV_DIR"/*.wav
 ```
 
 TDT 0.6B v3, FP16 graph, DFT, eight-frame buckets, 12 graph slots, batch 48, `head_pipeline` with a 64 MiB buffer. Two measured processes, each 16 passes of 366 clips (3,757.445 s per pass). Load took 13.23 / 13.12 s. First pass with graph capture reached 807.59× pooled, the following 15 passes 5,294.13×, and the full processes 1,756.01×. WER was 823/6,978. Text and tokens matched NeMo on 361/366 clips. Use `--order pipeline` to preserve the earlier timing behavior. Six recordings shifted an emission by one frame and seven changed duration predictions. The newer tail limit stays disabled. The measured 77-file source inventory starts with `31f018a1f947`. The shipped revision (`dadea42d7043`) adds opt-in tail controls and includes the same schedule.
@@ -172,7 +270,7 @@ TDT 0.6B v3, FP16 graph, DFT, eight-frame buckets, 12 graph slots, batch 48, `he
 ## Nemotron Speech
 
 ```bash
-python profile.py nemotron "$MODEL"
+python run_profile.py nemotron "$MODEL"
 ```
 
 Streaming EN 0.6B, FP16 graph, context 70/1, fixed batch 16, 72 session slots. Send 100 ms first, then 160 ms packets in real time. The test reused 77 recordings (569.16 s) eleven times per run, two runs, 1,694 finals, about 60.2 active streams on average. Graph warm-up took 0.971 s. Packet P95 was 105.23 / 131.15 ms and final P95 144.76 / 159.95 ms from the audio clock. First text from session start took 1,447.91 / 1,443.26 ms at P95. Each group had 45 errors in 1,497 words and stable final tokens. The measurement excludes startup.
@@ -180,8 +278,8 @@ Streaming EN 0.6B, FP16 graph, context 70/1, fixed batch 16, 72 session slots. S
 ## Canary
 
 ```bash
-cd "$RUN/nvidia-speech"
-python profile.py canary "$MODEL" "$WAV_DIR"/*.wav --source-lang en --target-lang en
+cd "$RUN/speech-fixed"
+python run_profile.py canary "$MODEL" "$WAV_DIR"/*.wav --source-lang en --target-lang en
 ```
 
 180M Flash, FP16 packed execution, contiguous cross-attention cache. Use a different supported target for translation. The mixed-task test processed four recordings twice (ASR and translation, 61.06 s total per round), batch 4, two warm rounds after priming both orders. FIFO took 0.947 / 0.952 s, 64.29×, with 8/8 matching NeMo CPU FP32. Duration sorting reached 64.52× with 7/8 matches. Use `--order duration` only after checking your own outputs. The single-task CLI example does not recreate the mixed order. Separate batch-1 tests included the first call, excluded 21.86 s of loading and measured ASR WER 28/595 on 24 clips. Translation chrF2 was 55.564 on 16 referenced clips.

@@ -144,6 +144,8 @@ def main():
                  ("tests/test_customer_direct.py",),
                  ("tests/test_customer_builder.py",), ("tests/test_regional_score.py",),
                  ("tests/test_voice_table.py",), ("tests/test_sweep_short.py",), ("tests/test_voice_trial.py",),
+                 ("tests/test_host_abi.py",), ("tests/test_dhi_selection.py",),
+                 ("tests/test_live_review.py",), ("tests/test_speech_stage.py",),
                  ("tests/test_auto_whisper.py",), ("tests/test_auto_batch.py",), ("tests/test_auto_live.py",),
                  ("tests/test_resident_batch.py",), ("tests/test_resident_client.py",), ("tests/test_dhi_teacher.py",),
                  ("tests/test_resident_whisper.py",), ("tests/test_tuning_report.py",),

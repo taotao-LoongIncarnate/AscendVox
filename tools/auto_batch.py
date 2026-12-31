@@ -8,6 +8,7 @@ from pathlib import Path
 import hashlib
 import json
 import math
+import re
 import runpy
 import shlex
 import time
@@ -304,6 +305,28 @@ def measure(folder, arm, clips, expected_id, repeats, window, receipt):
     return first
 
 
+def loader_failure(folder, route):
+    """Only expose allowlisted library names and ABI versions from private logs."""
+    files = [(route+".log", folder/(route+".log"))]
+    if route == "dhi":
+        files.insert(0, ("dhi/inference.log", folder/"dhi/inference.log"))
+    for label, path in files:
+        try:
+            with path.open("rb") as stream:
+                stream.seek(max(0, path.stat().st_size - 131072))
+                lines = stream.read().decode("utf-8", "replace").splitlines()
+        except OSError:
+            continue
+        for line in reversed(lines):
+            match = re.search(r"\b((?:GLIBCXX|GLIBC|CXXABI)_\d+(?:\.\d+)+)"+r"['\x60]?\s+not found\b", line)
+            if not match:
+                continue
+            library = next((x for x in ("bucket8.so", "sa.so", "libsmallln.so", "decode64.so")
+                            if "/"+x in line), "native library")
+            return dict(library=library, missing=match.group(1), log=label)
+
+
+
 def failed_ordinary(a, clips):
     """Surface confirmed model loops without scoring a partial baseline or retrying customer audio."""
     here = Path(__file__).parent
@@ -352,6 +375,12 @@ def trial(a, arm, clips, repeats):
     arm.update(exit_code=proc.returncode, command_wall_s=(after - before) / 1e9)
     if proc.returncode:
         arm["reason"] = f"Direct exited {proc.returncode}, see private {route}.log and {route}.stdout"
+        if route in ("dhi", "full-graph", *SHORT):
+            failure = loader_failure(a.out, route)
+            if failure:
+                arm["loader_error"] = failure
+                arm["reason"] = (f'{failure["library"]} requires {failure["missing"]}. '
+                                 f'Check the build and runtime ABI. See private {failure["log"]}.')
         if route == "ordinary":
             try:
                 diagnosis = failed_ordinary(a, clips)

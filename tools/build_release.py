@@ -15,7 +15,7 @@ import urllib.request
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
 IMAGE = ROOT / "deployment" / "image"
-INVENTORY = "7c44a0c01ec7474450f827557c157bb15e2d93a10e788a25d96570a0ac966f24"
+INVENTORY = "fb5d74a150400d52e95892acde65fd4aa56fb19e9db1a2022f0cd209891d4c98"
 
 
 def check(condition, message):

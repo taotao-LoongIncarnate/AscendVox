@@ -57,6 +57,8 @@ print(result.text, result.execution.model_id)
 
 ## 单卡性能
 
+单卡部署的兼容工具来自 `main`，原始安装包仍用 dev2。Whisper Large-v3 和 NaijaVox 离线部署前请先[检查 DHI 与编译器依赖](docs/installation.zh-CN.md#whisper-离线原生库检查)。[复核流式性能](docs/installation.zh-CN.md#复核流式性能)时请保留每轮的到达计划、拒绝数和逐连接时延。
+
 [选择 910B3 配置](docs/profiles.md)可查看 Whisper 八套权重的在线与离线结果、语音合成质量取舍和三种 NeMo 模型的运行参数。下表来自独立部署，均为单卡、分开运行。通用 SDK 的默认配置另见[兼容性](docs/compatibility.md)。
 
 | 模型 | 负载 | 结果 |
